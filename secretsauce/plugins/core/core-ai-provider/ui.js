@@ -1,146 +1,156 @@
-import { defineComponent as K, ref as _, computed as q, onMounted as H, resolveComponent as m, openBlock as c, createElementBlock as y, createBlock as J, withCtx as Q, createTextVNode as W, toDisplayString as b, createCommentVNode as T, createElementVNode as l, createVNode as s, Fragment as N, renderList as O } from "vue";
-import { useSecretSauce as X } from "@secretsauce/ui";
-const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-key" }, le = { class: "models-section" }, oe = { class: "models-header" }, te = { class: "model-rows" }, ne = { class: "model-row default-row" }, ae = { class: "budget-toggle" }, se = { class: "actions" }, ie = { class: "usage-header" }, de = { class: "stats" }, ue = {
+import { defineComponent as H, ref as f, computed as J, onMounted as Q, resolveComponent as c, openBlock as b, createElementBlock as k, createBlock as W, withCtx as X, createTextVNode as Y, toDisplayString as V, createCommentVNode as O, createElementVNode as l, createVNode as i, Fragment as T, renderList as N } from "vue";
+import { useSecretSauce as Z } from "@secretsauce/ui";
+const ee = { class: "ai-settings" }, le = { class: "fields" }, oe = { class: "api-key" }, se = { class: "models-section" }, te = { class: "models-header" }, ie = { class: "model-rows" }, ne = { class: "model-row default-row" }, ae = { class: "model-row decision-row" }, de = { class: "budget-toggle" }, ue = { class: "actions" }, me = { class: "usage-header" }, re = { class: "stats" }, ce = {
   key: 1,
   class: "usage-list"
-}, re = /* @__PURE__ */ K({
+}, pe = /* @__PURE__ */ H({
   __name: "AiSettings",
-  setup(g) {
-    const u = X(), p = _(!1), i = _(""), n = _({
+  setup(y) {
+    const m = Z(), p = f(!1), d = f(""), a = f({
       provider: "gemini",
       model: "gemini-3.8-flash",
       models: { default: "gemini-3.8-flash" },
+      model_classes: { default: "llm" },
       gemini_api_key: "",
       openai_api_key: "",
       openrouter_api_key: "",
       enforce_budget: !1,
       monthly_budget: 10
-    }), V = _("gemini-3.8-flash"), k = _([]);
-    let h = 1;
+    }), M = f("gemini-3.8-flash"), S = f(""), I = f([]);
+    let $ = 1;
     const R = [
+      { id: "llm", label: "LLM" },
+      { id: "decision", label: "Decision Model" }
+    ], j = [
       { id: "gemini", label: "Google Gemini" },
       { id: "openai", label: "OpenAI" },
       { id: "openrouter", label: "OpenRouter" }
-    ], w = q(() => `${n.value.provider}_api_key`), v = _({
+    ], w = J(() => `${a.value.provider}_api_key`), v = f({
       total_cost_usd: 0,
       month_cost_usd: 0,
       total_input_tokens: 0,
       total_output_tokens: 0,
       breakdown_by_plugin: []
     });
-    function $(o) {
-      const e = o != null && o.models && typeof o.models == "object" ? o.models : { default: (o == null ? void 0 : o.model) || "gemini-3.8-flash" };
-      V.value = e.default || (o == null ? void 0 : o.model) || "gemini-3.8-flash", k.value = Object.entries(e).filter(([a]) => a !== "default").map(([a, d]) => ({ id: h++, key: a, value: String(d) }));
+    function U(o) {
+      const e = o != null && o.models && typeof o.models == "object" ? o.models : { default: (o == null ? void 0 : o.model) || "gemini-3.8-flash" }, g = o != null && o.model_classes && typeof o.model_classes == "object" ? o.model_classes : {};
+      M.value = e.default || (o == null ? void 0 : o.model) || "gemini-3.8-flash", S.value = e.decision ? String(e.decision) : "", I.value = Object.entries(e).filter(([u]) => u !== "default" && u !== "decision").map(([u, t]) => ({
+        id: $++,
+        key: u,
+        value: String(t),
+        modelClass: g[u] === "decision" ? "decision" : "llm"
+      }));
     }
     function B() {
-      k.value.push({ id: h++, key: "", value: "" });
+      I.value.push({ id: $++, key: "", value: "", modelClass: "llm" });
     }
-    function D(o) {
-      k.value.splice(o, 1);
+    function P(o) {
+      I.value.splice(o, 1);
     }
-    async function L() {
+    async function E() {
       try {
-        const o = await u.api.get("/api/x/core-ai-provider/settings");
-        Object.assign(n.value, o), $(o);
+        const o = await m.api.get("/api/x/core-ai-provider/settings");
+        Object.assign(a.value, o), U(o);
       } catch (o) {
-        i.value = (o == null ? void 0 : o.message) || "Failed to load AI settings";
+        d.value = (o == null ? void 0 : o.message) || "Failed to load AI settings";
       }
     }
-    async function M() {
+    async function h() {
       try {
-        v.value = await u.api.get("/api/x/core-ai-provider/usage");
+        v.value = await m.api.get("/api/x/core-ai-provider/usage");
       } catch (o) {
-        i.value = (o == null ? void 0 : o.message) || "Failed to load AI usage";
+        d.value = (o == null ? void 0 : o.message) || "Failed to load AI usage";
       }
     }
-    async function j() {
+    async function G() {
       if (p.value) return;
-      i.value = "";
-      const o = V.value.trim();
+      d.value = "";
+      const o = M.value.trim();
       if (!o) {
-        i.value = "The default fallback model name must not be empty";
+        d.value = "The default fallback model name must not be empty";
         return;
       }
-      const e = { default: o };
-      for (const a of k.value) {
-        const d = a.key.trim(), r = a.value.trim();
-        if (!d || !r) {
-          i.value = "All model keys and model names must be non-empty";
+      const e = { default: o }, g = { default: "llm" }, u = S.value.trim();
+      u && (e.decision = u, g.decision = "decision");
+      for (const t of I.value) {
+        const n = t.key.trim(), C = t.value.trim();
+        if (!n || !C) {
+          d.value = "All model keys and model names must be non-empty";
           return;
         }
-        if (d in e) {
-          i.value = `Duplicate model key: ${d}`;
+        if (n === "default" || n === "decision" || n in e) {
+          d.value = `Duplicate model key: ${n}`;
           return;
         }
-        e[d] = r;
+        e[n] = C, g[n] = t.modelClass === "decision" ? "decision" : "llm";
       }
       p.value = !0;
       try {
-        const a = { ...n.value, model: e.default, models: e }, d = await u.api.put("/api/x/core-ai-provider/settings", a);
-        Object.assign(n.value, d), $(d), u.notify({ level: "success", message: "AI settings updated successfully." });
-      } catch (a) {
-        i.value = (a == null ? void 0 : a.message) || "Failed to update AI settings";
+        const t = { ...a.value, model: e.default, models: e, model_classes: g }, n = await m.api.put("/api/x/core-ai-provider/settings", t);
+        Object.assign(a.value, n), U(n), m.notify({ level: "success", message: "AI settings updated successfully." });
+      } catch (t) {
+        d.value = (t == null ? void 0 : t.message) || "Failed to update AI settings";
       } finally {
         p.value = !1;
       }
     }
-    return H(() => {
-      L(), M();
+    return Q(() => {
+      E(), h();
     }), (o, e) => {
-      var x, A, U, F, C;
-      const a = m("Message"), d = m("Select"), r = m("InputText"), S = m("Button"), P = m("ToggleSwitch"), E = m("InputNumber"), G = m("Divider"), z = m("Tag");
-      return c(), y("div", Y, [
-        i.value ? (c(), J(a, {
+      var A, F, x, D, L;
+      const g = c("Message"), u = c("Select"), t = c("InputText"), n = c("Button"), C = c("ToggleSwitch"), z = c("InputNumber"), K = c("Divider"), q = c("Tag");
+      return b(), k("div", ee, [
+        d.value ? (b(), W(g, {
           key: 0,
           severity: "error"
         }, {
-          default: Q(() => [
-            W(
-              b(i.value),
+          default: X(() => [
+            Y(
+              V(d.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : T("v-if", !0),
-        l("div", Z, [
+        })) : O("v-if", !0),
+        l("div", le, [
           l("div", null, [
-            e[5] || (e[5] = l(
+            e[6] || (e[6] = l(
               "label",
               { for: "ai-provider" },
               "Provider engine",
               -1
               /* CACHED */
             )),
-            s(d, {
+            i(u, {
               inputId: "ai-provider",
               "aria-label": "Provider engine",
-              modelValue: n.value.provider,
-              "onUpdate:modelValue": e[0] || (e[0] = (t) => n.value.provider = t),
-              options: R,
+              modelValue: a.value.provider,
+              "onUpdate:modelValue": e[0] || (e[0] = (s) => a.value.provider = s),
+              options: j,
               optionLabel: "label",
               optionValue: "id",
               fluid: ""
             }, null, 8, ["modelValue"])
           ]),
-          l("div", ee, [
-            e[6] || (e[6] = l(
+          l("div", oe, [
+            e[7] || (e[7] = l(
               "label",
               { for: "ai-key" },
               "API key",
               -1
               /* CACHED */
             )),
-            s(r, {
+            i(t, {
               id: "ai-key",
-              modelValue: n.value[w.value],
-              "onUpdate:modelValue": e[1] || (e[1] = (t) => n.value[w.value] = t),
+              modelValue: a.value[w.value],
+              "onUpdate:modelValue": e[1] || (e[1] = (s) => a.value[w.value] = s),
               type: "password",
               autocomplete: "new-password",
               fluid: ""
             }, null, 8, ["modelValue"]),
-            e[7] || (e[7] = l(
+            e[8] || (e[8] = l(
               "small",
               null,
               "Stored keys are masked. Leave the mask unchanged to keep the saved key.",
@@ -148,16 +158,16 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
               /* CACHED */
             ))
           ]),
-          l("div", le, [
-            l("div", oe, [
-              e[8] || (e[8] = l(
+          l("div", se, [
+            l("div", te, [
+              e[9] || (e[9] = l(
                 "span",
                 { class: "models-title" },
-                "Model definitions (key / provider model)",
+                "Model definitions (key / class / provider model)",
                 -1
                 /* CACHED */
               )),
-              s(S, {
+              i(n, {
                 label: "Add model",
                 icon: "pi pi-plus",
                 size: "small",
@@ -166,9 +176,9 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
                 onClick: B
               })
             ]),
-            l("div", te, [
+            l("div", ie, [
               l("div", ne, [
-                s(r, {
+                i(t, {
                   id: "ai-model-key-default",
                   modelValue: "default",
                   "aria-label": "Fallback model key",
@@ -176,15 +186,23 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
                   readonly: "",
                   fluid: ""
                 }),
-                s(r, {
+                i(t, {
+                  id: "ai-model-class-default",
+                  modelValue: "LLM",
+                  "aria-label": "Fallback model class",
+                  disabled: "",
+                  readonly: "",
+                  fluid: ""
+                }),
+                i(t, {
                   id: "ai-model",
                   "aria-label": "Model name",
-                  modelValue: V.value,
-                  "onUpdate:modelValue": e[2] || (e[2] = (t) => V.value = t),
+                  modelValue: M.value,
+                  "onUpdate:modelValue": e[2] || (e[2] = (s) => M.value = s),
                   class: "model-input",
                   fluid: ""
                 }, null, 8, ["modelValue"]),
-                e[9] || (e[9] = l(
+                e[10] || (e[10] = l(
                   "span",
                   {
                     class: "row-spacer",
@@ -195,39 +213,87 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
                   /* CACHED */
                 ))
               ]),
-              (c(!0), y(
-                N,
+              l("div", ae, [
+                i(t, {
+                  id: "ai-model-key-decision",
+                  modelValue: "decision",
+                  "aria-label": "Decision model key",
+                  disabled: "",
+                  readonly: "",
+                  fluid: ""
+                }),
+                i(t, {
+                  id: "ai-model-class-decision",
+                  modelValue: "Decision Model",
+                  "aria-label": "Decision model class",
+                  disabled: "",
+                  readonly: "",
+                  fluid: ""
+                }),
+                i(t, {
+                  id: "ai-model-decision",
+                  "aria-label": "Decision model name",
+                  modelValue: S.value,
+                  "onUpdate:modelValue": e[3] || (e[3] = (s) => S.value = s),
+                  class: "decision-model-input",
+                  placeholder: "Optional (e.g. gemini-decision-1, typesafe/jev-1.14)",
+                  fluid: ""
+                }, null, 8, ["modelValue"]),
+                e[11] || (e[11] = l(
+                  "span",
+                  {
+                    class: "row-spacer",
+                    "aria-hidden": "true"
+                  },
+                  null,
+                  -1
+                  /* CACHED */
+                ))
+              ]),
+              (b(!0), k(
+                T,
                 null,
-                O(k.value, (t, f) => (c(), y("div", {
-                  key: t.id,
+                N(I.value, (s, r) => (b(), k("div", {
+                  key: s.id,
                   class: "model-row"
                 }, [
-                  s(r, {
-                    id: `ai-model-key-${f}`,
-                    "aria-label": `Model key ${f + 1}`,
-                    modelValue: t.key,
-                    "onUpdate:modelValue": (I) => t.key = I,
+                  i(t, {
+                    id: `ai-model-key-${r}`,
+                    "aria-label": `Model key ${r + 1}`,
+                    modelValue: s.key,
+                    "onUpdate:modelValue": (_) => s.key = _,
                     class: "model-key-input",
                     placeholder: "Key (e.g. fast)",
                     fluid: ""
                   }, null, 8, ["id", "aria-label", "modelValue", "onUpdate:modelValue"]),
-                  s(r, {
-                    id: `ai-model-value-${f}`,
-                    "aria-label": `Model name ${f + 1}`,
-                    modelValue: t.value,
-                    "onUpdate:modelValue": (I) => t.value = I,
+                  i(u, {
+                    inputId: `ai-model-class-${r}`,
+                    "aria-label": `Model class ${r + 1}`,
+                    modelValue: s.modelClass,
+                    "onUpdate:modelValue": (_) => s.modelClass = _,
+                    options: R,
+                    optionLabel: "label",
+                    optionValue: "id",
+                    class: "model-class-select",
+                    fluid: ""
+                  }, null, 8, ["inputId", "aria-label", "modelValue", "onUpdate:modelValue"]),
+                  i(t, {
+                    id: `ai-model-value-${r}`,
+                    "aria-label": `Model name ${r + 1}`,
+                    modelValue: s.value,
+                    "onUpdate:modelValue": (_) => s.value = _,
                     class: "model-value-input",
                     placeholder: "Provider model name",
                     fluid: ""
                   }, null, 8, ["id", "aria-label", "modelValue", "onUpdate:modelValue"]),
-                  s(S, {
+                  i(n, {
                     icon: "pi pi-trash",
                     severity: "danger",
                     text: "",
                     rounded: "",
-                    "aria-label": `Remove model ${t.key || f + 1}`,
+                    "aria-label": `Remove model ${s.key || r + 1}`,
                     class: "btn-remove-model",
-                    onClick: (I) => D(f)
+                    onClick: (_) => P(r)
                   }, null, 8, ["aria-label", "onClick"])
                 ]))),
                 128
@@ -235,13 +301,13 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
               ))
             ])
           ]),
-          l("div", ae, [
-            s(P, {
+          l("div", de, [
+            i(C, {
               inputId: "enforce-budget",
-              modelValue: n.value.enforce_budget,
-              "onUpdate:modelValue": e[3] || (e[3] = (t) => n.value.enforce_budget = t)
+              modelValue: a.value.enforce_budget,
+              "onUpdate:modelValue": e[4] || (e[4] = (s) => a.value.enforce_budget = s)
             }, null, 8, ["modelValue"]),
-            e[10] || (e[10] = l(
+            e[12] || (e[12] = l(
               "label",
               { for: "enforce-budget" },
               "Enforce monthly budget limit",
@@ -250,17 +316,17 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             ))
           ]),
           l("div", null, [
-            e[11] || (e[11] = l(
+            e[13] || (e[13] = l(
               "label",
               { for: "ai-budget" },
               "Monthly budget limit ($)",
               -1
               /* CACHED */
             )),
-            s(E, {
+            i(z, {
               inputId: "ai-budget",
-              modelValue: n.value.monthly_budget,
-              "onUpdate:modelValue": e[4] || (e[4] = (t) => n.value.monthly_budget = t),
+              modelValue: a.value.monthly_budget,
+              "onUpdate:modelValue": e[5] || (e[5] = (s) => a.value.monthly_budget = s),
               min: 0,
               step: 0.5,
               maxFractionDigits: 2,
@@ -268,34 +334,34 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             }, null, 8, ["modelValue"])
           ])
         ]),
-        l("div", se, [
-          s(S, {
+        l("div", ue, [
+          i(n, {
             label: "Save Settings",
             class: "save-btn",
             icon: "pi pi-check",
             loading: p.value,
-            onClick: j
+            onClick: G
           }, null, 8, ["loading"])
         ]),
-        s(G),
-        l("div", ie, [
-          e[12] || (e[12] = l(
+        i(K),
+        l("div", me, [
+          e[14] || (e[14] = l(
             "h4",
             null,
             "Usage & cost",
             -1
             /* CACHED */
           )),
-          s(S, {
+          i(n, {
             label: "Refresh",
             icon: "pi pi-refresh",
             text: "",
-            onClick: M
+            onClick: h
           })
         ]),
-        l("div", de, [
+        l("div", re, [
           l("div", null, [
-            e[13] || (e[13] = l(
+            e[15] || (e[15] = l(
               "span",
               null,
               "Month spend",
@@ -305,13 +371,13 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             l(
               "strong",
               null,
-              "$" + b(((x = v.value.month_cost_usd) == null ? void 0 : x.toFixed(4)) || "0.0000"),
+              "$" + V(((A = v.value.month_cost_usd) == null ? void 0 : A.toFixed(4)) || "0.0000"),
               1
               /* TEXT */
             )
           ]),
           l("div", null, [
-            e[14] || (e[14] = l(
+            e[16] || (e[16] = l(
               "span",
               null,
               "All-time spend",
@@ -321,13 +387,13 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             l(
               "strong",
               null,
-              "$" + b(((A = v.value.total_cost_usd) == null ? void 0 : A.toFixed(4)) || "0.0000"),
+              "$" + V(((F = v.value.total_cost_usd) == null ? void 0 : F.toFixed(4)) || "0.0000"),
               1
               /* TEXT */
             )
           ]),
           l("div", null, [
-            e[15] || (e[15] = l(
+            e[17] || (e[17] = l(
               "span",
               null,
               "Input tokens",
@@ -337,13 +403,13 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             l(
               "strong",
               null,
-              b(((U = v.value.total_input_tokens) == null ? void 0 : U.toLocaleString()) || "0"),
+              V(((x = v.value.total_input_tokens) == null ? void 0 : x.toLocaleString()) || "0"),
               1
               /* TEXT */
             )
           ]),
           l("div", null, [
-            e[16] || (e[16] = l(
+            e[18] || (e[18] = l(
               "span",
               null,
               "Output tokens",
@@ -353,53 +419,53 @@ const Y = { class: "ai-settings" }, Z = { class: "fields" }, ee = { class: "api-
             l(
               "strong",
               null,
-              b(((F = v.value.total_output_tokens) == null ? void 0 : F.toLocaleString()) || "0"),
+              V(((D = v.value.total_output_tokens) == null ? void 0 : D.toLocaleString()) || "0"),
               1
               /* TEXT */
             )
           ])
         ]),
-        (C = v.value.breakdown_by_plugin) != null && C.length ? (c(), y("ul", ue, [
-          (c(!0), y(
-            N,
+        (L = v.value.breakdown_by_plugin) != null && L.length ? (b(), k("ul", ce, [
+          (b(!0), k(
+            T,
             null,
-            O(v.value.breakdown_by_plugin, (t) => (c(), y("li", {
-              key: t.calling_plugin
+            N(v.value.breakdown_by_plugin, (s) => (b(), k("li", {
+              key: s.calling_plugin
             }, [
               l(
                 "span",
                 null,
-                b(t.calling_plugin),
+                V(s.calling_plugin),
                 1
                 /* TEXT */
               ),
-              s(z, {
-                value: `$${t.cost.toFixed(4)} (${t.call_count} calls)`,
+              i(q, {
+                value: `$${s.cost.toFixed(4)} (${s.call_count} calls)`,
                 severity: "secondary"
               }, null, 8, ["value"])
             ]))),
             128
             /* KEYED_FRAGMENT */
           ))
-        ])) : T("v-if", !0)
+        ])) : O("v-if", !0)
       ]);
     };
   }
-}), me = (g, u) => {
-  const p = g.__vccOpts || g;
-  for (const [i, n] of u)
-    p[i] = n;
+}), ve = (y, m) => {
+  const p = y.__vccOpts || y;
+  for (const [d, a] of m)
+    p[d] = a;
   return p;
-}, pe = /* @__PURE__ */ me(re, [["__scopeId", "data-v-56d5ced1"]]);
-function ge(g) {
-  var u;
-  (u = g.settings) != null && u.section && g.settings.section({
+}, ge = /* @__PURE__ */ ve(pe, [["__scopeId", "data-v-212bc5f7"]]);
+function ye(y) {
+  var m;
+  (m = y.settings) != null && m.section && y.settings.section({
     id: "core-ai-provider",
     title: "AI & Budget",
-    component: pe,
+    component: ge,
     order: 80
   });
 }
 export {
-  ge as default
+  ye as default
 };

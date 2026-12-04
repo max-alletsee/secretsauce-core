@@ -1,55 +1,55 @@
-import { defineComponent as J, ref as n, computed as re, watch as Q, resolveComponent as g, openBlock as d, createElementBlock as _, createVNode as u, withCtx as f, createTextVNode as O, createElementVNode as a, createCommentVNode as b, createBlock as F, toDisplayString as I, Fragment as j, renderList as H } from "vue";
+import { defineComponent as J, ref as n, computed as se, watch as Q, resolveComponent as g, openBlock as p, createElementBlock as b, createVNode as u, withCtx as f, createTextVNode as O, createElementVNode as a, createCommentVNode as x, createBlock as F, toDisplayString as I, Fragment as M, renderList as H } from "vue";
 import { useSecretSauce as X } from "@secretsauce/ui";
-const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve = { class: "import-source-editor" }, me = { class: "import-source-grid" }, ce = { key: 0 }, fe = { key: 1 }, ge = {
+const re = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve = { class: "import-source-editor" }, me = { class: "import-source-grid" }, ce = { key: 0 }, fe = { key: 1 }, ge = {
   key: 2,
   class: "import-source-full"
-}, ye = { class: "dialog-actions" }, ke = /* @__PURE__ */ J({
+}, ye = { class: "dialog-actions" }, _e = /* @__PURE__ */ J({
   inheritAttrs: !1,
   __name: "ImportRecipeDialog",
   props: {
     context: {}
   },
   emits: ["resolve", "cancel"],
-  setup(x, { emit: T }) {
-    const m = T, y = X(), s = n("url"), U = n(""), r = n(""), R = n(""), N = n("image/jpeg"), h = n(""), l = n(null), t = n(!1), p = n(!1), c = n(""), V = n(!1), v = n("website"), L = n(""), S = n(""), C = n(""), w = n(""), $ = n(""), P = [
+  setup(V, { emit: T }) {
+    const m = T, y = X(), r = n("url"), U = n(""), s = n(""), R = n(""), N = n("image/jpeg"), h = n(""), l = n(null), t = n(!1), c = n(!1), d = n(""), k = n(!1), v = n("website"), L = n(""), S = n(""), C = n(""), w = n(""), $ = n(""), P = [
       { value: "cookbook", label: "Cookbook" },
       { value: "website", label: "Website" },
       { value: "person", label: "Person" },
       { value: "other", label: "Other" }
-    ], z = re(() => s.value === "url" ? !!U.value.trim() : s.value === "text" ? !!r.value.trim() : !!R.value);
+    ], z = se(() => r.value === "url" ? !!U.value.trim() : r.value === "text" ? !!s.value.trim() : !!R.value);
     function W(o) {
-      o && o.name ? (v.value = ["website", "cookbook", "person", "other"].includes(o.type) ? o.type : "other", L.value = o.name || "", S.value = o.author || "", C.value = o.page || "", w.value = o.url || "", $.value = o.notes || "") : (v.value = s.value === "url" ? "website" : "cookbook", L.value = "", S.value = "", C.value = "", w.value = "", $.value = "");
+      o && o.name ? (v.value = ["website", "cookbook", "person", "other"].includes(o.type) ? o.type : "other", L.value = o.name || "", S.value = o.author || "", C.value = o.page || "", w.value = o.url || "", $.value = o.notes || "") : (v.value = r.value === "url" ? "website" : "cookbook", L.value = "", S.value = "", C.value = "", w.value = "", $.value = "");
     }
-    Q(s, () => {
-      l.value = null, c.value = "", V.value = !1, W(null);
+    Q(r, () => {
+      l.value = null, d.value = "", k.value = !1, W(null);
     });
     function Z(o) {
       var A;
-      R.value = "", h.value = "", l.value = null, c.value = "", V.value = !1;
+      R.value = "", h.value = "", l.value = null, d.value = "", k.value = !1;
       const e = (A = o.target.files) == null ? void 0 : A[0];
       if (!e) return;
       if (!e.type.startsWith("image/")) {
-        c.value = "Choose an image file";
+        d.value = "Choose an image file";
         return;
       }
       N.value = e.type;
-      const k = new FileReader();
-      k.onload = () => {
-        h.value = String(k.result), R.value = h.value.split(",")[1];
-      }, k.onerror = () => {
-        c.value = "Could not read the photo";
-      }, k.readAsDataURL(e);
+      const _ = new FileReader();
+      _.onload = () => {
+        h.value = String(_.result), R.value = h.value.split(",")[1];
+      }, _.onerror = () => {
+        d.value = "Could not read the photo";
+      }, _.readAsDataURL(e);
     }
     function q(o) {
-      V.value = (o == null ? void 0 : o.code) === "unavailable" || (o == null ? void 0 : o.status) === 503, c.value = (o == null ? void 0 : o.message) || "Could not import the recipe";
+      k.value = (o == null ? void 0 : o.code) === "unavailable" || (o == null ? void 0 : o.status) === 503, d.value = (o == null ? void 0 : o.message) || "Could not import the recipe";
     }
     async function K() {
       var o;
       if (!(!z.value || t.value)) {
-        t.value = !0, l.value = null, c.value = "", V.value = !1;
+        t.value = !0, l.value = null, d.value = "", k.value = !1;
         try {
-          const e = s.value === "photo" ? "image" : s.value, k = e === "url" ? { url: U.value.trim() } : e === "text" ? { text: r.value.trim() } : { image_base64: R.value, mime_type: N.value };
-          l.value = await y.api.post(`/api/x/core-recipe-importer/parse-${e}`, { ...k, auto_save: !1 }), W((o = l.value) == null ? void 0 : o.source);
+          const e = r.value === "photo" ? "image" : r.value, _ = e === "url" ? { url: U.value.trim() } : e === "text" ? { text: s.value.trim() } : { image_base64: R.value, mime_type: N.value };
+          l.value = await y.api.post(`/api/x/core-recipe-importer/parse-${e}`, { ..._, auto_save: !1 }), W((o = l.value) == null ? void 0 : o.source);
         } catch (e) {
           q(e);
         } finally {
@@ -65,17 +65,17 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
     }
     async function le() {
       var o;
-      if (!(!l.value || p.value)) {
-        p.value = !0, c.value = "";
+      if (!(!l.value || c.value)) {
+        c.value = !0, d.value = "";
         try {
-          const e = ee(), k = { ...l.value, language: l.value.language || ((o = y.store.household.value) == null ? void 0 : o.languages.primary) || "en" };
-          (e !== null || l.value.source !== void 0) && (k.source = e);
-          const A = await y.api.post("/api/recipes", k);
+          const e = ee(), _ = { ...l.value, language: l.value.language || ((o = y.store.household.value) == null ? void 0 : o.languages.primary) || "en" };
+          (e !== null || l.value.source !== void 0) && (_.source = e);
+          const A = await y.api.post("/api/recipes", _);
           y.notify({ level: "success", message: "Recipe imported" }), m("resolve", A), y.navigate(`/recipes/${A.id}`);
         } catch (e) {
           q(e);
         } finally {
-          p.value = !1;
+          c.value = !1;
         }
       }
     }
@@ -83,16 +83,16 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
       m("cancel"), y.navigate("/settings?section=core-ai-provider");
     }
     return (o, e) => {
-      const k = g("Tab"), A = g("TabList"), B = g("InputText"), E = g("TabPanel"), oe = g("Textarea"), ae = g("TabPanels"), ue = g("Tabs"), D = g("Button"), G = g("Message"), ie = g("Select"), ne = g("Card");
-      return d(), _("div", se, [
+      const _ = g("Tab"), A = g("TabList"), B = g("InputText"), j = g("TabPanel"), oe = g("Textarea"), ae = g("TabPanels"), ue = g("Tabs"), D = g("Button"), G = g("Message"), ie = g("Select"), ne = g("Card");
+      return p(), b("div", re, [
         u(ue, {
-          value: s.value,
-          "onUpdate:value": e[2] || (e[2] = (i) => s.value = i)
+          value: r.value,
+          "onUpdate:value": e[2] || (e[2] = (i) => r.value = i)
         }, {
           default: f(() => [
             u(A, null, {
               default: f(() => [
-                u(k, { value: "url" }, {
+                u(_, { value: "url" }, {
                   default: f(() => [...e[9] || (e[9] = [
                     O(
                       "URL",
@@ -103,7 +103,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   _: 1
                   /* STABLE */
                 }),
-                u(k, { value: "text" }, {
+                u(_, { value: "text" }, {
                   default: f(() => [...e[10] || (e[10] = [
                     O(
                       "Paste text",
@@ -114,7 +114,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   _: 1
                   /* STABLE */
                 }),
-                u(k, { value: "photo" }, {
+                u(_, { value: "photo" }, {
                   default: f(() => [...e[11] || (e[11] = [
                     O(
                       "Photo",
@@ -131,7 +131,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
             }),
             u(ae, null, {
               default: f(() => [
-                u(E, { value: "url" }, {
+                u(j, { value: "url" }, {
                   default: f(() => [
                     e[12] || (e[12] = a(
                       "label",
@@ -152,7 +152,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   _: 1
                   /* STABLE */
                 }),
-                u(E, { value: "text" }, {
+                u(j, { value: "text" }, {
                   default: f(() => [
                     e[13] || (e[13] = a(
                       "label",
@@ -163,8 +163,8 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                     )),
                     u(oe, {
                       id: "import-text",
-                      modelValue: r.value,
-                      "onUpdate:modelValue": e[1] || (e[1] = (i) => r.value = i),
+                      modelValue: s.value,
+                      "onUpdate:modelValue": e[1] || (e[1] = (i) => s.value = i),
                       rows: "6",
                       fluid: ""
                     }, null, 8, ["modelValue"])
@@ -172,7 +172,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   _: 1
                   /* STABLE */
                 }),
-                u(E, { value: "photo" }, {
+                u(j, { value: "photo" }, {
                   default: f(() => [
                     e[14] || (e[14] = a(
                       "label",
@@ -193,12 +193,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                       32
                       /* NEED_HYDRATION */
                     ),
-                    h.value ? (d(), _("img", {
+                    h.value ? (p(), b("img", {
                       key: 0,
                       src: h.value,
                       alt: "Selected recipe photo",
                       class: "photo-preview"
-                    }, null, 8, de)) : b("v-if", !0)
+                    }, null, 8, de)) : x("v-if", !0)
                   ]),
                   _: 1
                   /* STABLE */
@@ -211,7 +211,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
           _: 1
           /* STABLE */
         }, 8, ["value"]),
-        V.value ? (d(), F(G, {
+        k.value ? (p(), F(G, {
           key: 0,
           severity: "warn"
         }, {
@@ -229,28 +229,28 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
           ]),
           _: 1
           /* STABLE */
-        })) : c.value ? (d(), F(G, {
+        })) : d.value ? (p(), F(G, {
           key: 1,
           severity: "error"
         }, {
           default: f(() => [
             O(
-              I(c.value),
+              I(d.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : b("v-if", !0),
+        })) : x("v-if", !0),
         u(D, {
           label: "Extract recipe",
           icon: "pi pi-sparkles",
           loading: t.value,
-          disabled: !z.value || p.value,
+          disabled: !z.value || c.value,
           onClick: K
         }, null, 8, ["loading", "disabled"]),
-        l.value ? (d(), F(ne, {
+        l.value ? (p(), F(ne, {
           key: 2,
           class: "draft-preview"
         }, {
@@ -262,13 +262,13 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
             )
           ]),
           content: f(() => [
-            l.value.description ? (d(), _(
+            l.value.description ? (p(), b(
               "p",
               pe,
               I(l.value.description),
               1
               /* TEXT */
-            )) : b("v-if", !0),
+            )) : x("v-if", !0),
             a(
               "p",
               null,
@@ -319,7 +319,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                     fluid: ""
                   }, null, 8, ["modelValue"])
                 ]),
-                v.value !== "person" ? (d(), _("div", ce, [
+                v.value !== "person" ? (p(), b("div", ce, [
                   e[18] || (e[18] = a(
                     "label",
                     { for: "import-source-author" },
@@ -334,8 +334,8 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                     placeholder: "Optional",
                     fluid: ""
                   }, null, 8, ["modelValue"])
-                ])) : b("v-if", !0),
-                v.value === "cookbook" ? (d(), _("div", fe, [
+                ])) : x("v-if", !0),
+                v.value === "cookbook" ? (p(), b("div", fe, [
                   e[19] || (e[19] = a(
                     "label",
                     { for: "import-source-page" },
@@ -350,8 +350,8 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                     placeholder: "e.g. 142",
                     fluid: ""
                   }, null, 8, ["modelValue"])
-                ])) : b("v-if", !0),
-                v.value === "website" || v.value === "other" ? (d(), _("div", ge, [
+                ])) : x("v-if", !0),
+                v.value === "website" || v.value === "other" ? (p(), b("div", ge, [
                   e[20] || (e[20] = a(
                     "label",
                     { for: "import-source-url" },
@@ -367,7 +367,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                     placeholder: "https://…",
                     fluid: ""
                   }, null, 8, ["modelValue"])
-                ])) : b("v-if", !0)
+                ])) : x("v-if", !0)
               ])
             ]),
             e[22] || (e[22] = a(
@@ -378,12 +378,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
               /* CACHED */
             )),
             a("ul", null, [
-              (d(!0), _(
-                j,
+              (p(!0), b(
+                M,
                 null,
-                H(l.value.ingredients, (i, M) => (d(), _(
+                H(l.value.ingredients, (i, E) => (p(), b(
                   "li",
-                  { key: M },
+                  { key: E },
                   I(i.quantity) + " " + I(i.unit) + " " + I(i.name),
                   1
                   /* TEXT */
@@ -400,12 +400,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
               /* CACHED */
             )),
             a("ol", null, [
-              (d(!0), _(
-                j,
+              (p(!0), b(
+                M,
                 null,
-                H(l.value.steps, (i, M) => (d(), _(
+                H(l.value.steps, (i, E) => (p(), b(
                   "li",
-                  { key: M },
+                  { key: E },
                   I(i.instruction || i.text),
                   1
                   /* TEXT */
@@ -417,31 +417,31 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
           ]),
           _: 1
           /* STABLE */
-        })) : b("v-if", !0),
+        })) : x("v-if", !0),
         a("div", ye, [
           u(D, {
             label: "Cancel",
             severity: "secondary",
-            disabled: p.value,
+            disabled: c.value,
             onClick: e[8] || (e[8] = (i) => m("cancel"))
           }, null, 8, ["disabled"]),
-          l.value ? (d(), F(D, {
+          l.value ? (p(), F(D, {
             key: 0,
             label: "Save recipe",
             icon: "pi pi-check",
-            loading: p.value,
+            loading: c.value,
             onClick: le
-          }, null, 8, ["loading"])) : b("v-if", !0)
+          }, null, 8, ["loading"])) : x("v-if", !0)
         ])
       ]);
     };
   }
-}), Y = (x, T) => {
-  const m = x.__vccOpts || x;
-  for (const [y, s] of T)
-    m[y] = s;
+}), Y = (V, T) => {
+  const m = V.__vccOpts || V;
+  for (const [y, r] of T)
+    m[y] = r;
   return m;
-}, _e = /* @__PURE__ */ Y(ke, [["__scopeId", "data-v-7df02437"]]), be = {
+}, ke = /* @__PURE__ */ Y(_e, [["__scopeId", "data-v-7df02437"]]), be = {
   key: 0,
   class: "plugin-inline-settings"
 }, xe = { class: "settings-grid" }, Ve = { class: "settings-actions" }, Se = /* @__PURE__ */ J({
@@ -450,30 +450,30 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
   props: {
     context: {}
   },
-  setup(x) {
-    const T = X(), m = n(!1), y = n(!1), s = n(""), U = n(["default"]), r = n({
+  setup(V) {
+    const T = X(), m = n(!1), y = n(!1), r = n(""), U = n(["default"]), s = n({
       url_model_key: "default",
       text_model_key: "default",
       image_model_key: "default"
     });
     function R(l) {
-      const t = U.value.length ? U.value : ["default"], p = t.map((c) => ({ value: c, label: c }));
-      return l && !t.includes(l) && p.unshift({ value: l, label: `${l} (missing — uses default)` }), p;
+      const t = U.value.length ? U.value : ["default"], c = t.map((d) => ({ value: d, label: d }));
+      return l && !t.includes(l) && c.unshift({ value: l, label: `${l} (missing — uses default)` }), c;
     }
     async function N() {
-      s.value = "";
+      r.value = "";
       try {
         const [l, t] = await Promise.all([
           T.api.get("/api/x/core-ai-provider/settings").catch(() => ({ models: { default: "gemini-3.8-flash" } })),
           T.api.get("/api/plugins/core-recipe-importer/config")
-        ]), p = l != null && l.models && typeof l.models == "object" ? Object.keys(l.models) : ["default"];
-        U.value = p.length ? p : ["default"], r.value = {
+        ]), c = l != null && l.model_classes && typeof l.model_classes == "object" ? l.model_classes : {}, d = l != null && l.models && typeof l.models == "object" ? Object.keys(l.models).filter((k) => k === "default" || (c[k] || "llm") === "llm") : ["default"];
+        U.value = d.length ? d : ["default"], s.value = {
           url_model_key: (t == null ? void 0 : t.url_model_key) || "default",
           text_model_key: (t == null ? void 0 : t.text_model_key) || "default",
           image_model_key: (t == null ? void 0 : t.image_model_key) || "default"
         };
       } catch (l) {
-        s.value = (l == null ? void 0 : l.message) || "Failed to load importer settings";
+        r.value = (l == null ? void 0 : l.message) || "Failed to load importer settings";
       }
     }
     Q(m, (l) => {
@@ -481,16 +481,16 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
     });
     async function h() {
       if (!y.value) {
-        y.value = !0, s.value = "";
+        y.value = !0, r.value = "";
         try {
-          const l = await T.api.put("/api/plugins/core-recipe-importer/config", { ...r.value });
-          r.value = {
-            url_model_key: (l == null ? void 0 : l.url_model_key) || r.value.url_model_key,
-            text_model_key: (l == null ? void 0 : l.text_model_key) || r.value.text_model_key,
-            image_model_key: (l == null ? void 0 : l.image_model_key) || r.value.image_model_key
+          const l = await T.api.put("/api/plugins/core-recipe-importer/config", { ...s.value });
+          s.value = {
+            url_model_key: (l == null ? void 0 : l.url_model_key) || s.value.url_model_key,
+            text_model_key: (l == null ? void 0 : l.text_model_key) || s.value.text_model_key,
+            image_model_key: (l == null ? void 0 : l.image_model_key) || s.value.image_model_key
           }, T.notify({ level: "success", message: "Recipe importer settings updated." });
         } catch (l) {
-          s.value = (l == null ? void 0 : l.message) || "Failed to save importer settings";
+          r.value = (l == null ? void 0 : l.message) || "Failed to save importer settings";
         } finally {
           y.value = !1;
         }
@@ -498,35 +498,35 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
     }
     return (l, t) => {
       var v, L, S, C, w, $;
-      const p = g("Button"), c = g("Message"), V = g("Select");
-      return ((L = (v = x.context) == null ? void 0 : v.plugin) == null ? void 0 : L.id) === "core-recipe-importer" ? (d(), _(
-        j,
+      const c = g("Button"), d = g("Message"), k = g("Select");
+      return ((L = (v = V.context) == null ? void 0 : v.plugin) == null ? void 0 : L.id) === "core-recipe-importer" ? (p(), b(
+        M,
         { key: 0 },
         [
-          u(p, {
+          u(c, {
             label: m.value ? "Close Settings" : "Settings",
             icon: m.value ? "pi pi-chevron-up" : "pi pi-cog",
             size: "small",
             outlined: !m.value,
-            disabled: ((C = (S = x.context) == null ? void 0 : S.plugin) == null ? void 0 : C.state) !== "active",
+            disabled: ((C = (S = V.context) == null ? void 0 : S.plugin) == null ? void 0 : C.state) !== "active",
             class: "btn-importer-settings-toggle",
             onClick: t[0] || (t[0] = (P) => m.value = !m.value)
           }, null, 8, ["label", "icon", "outlined", "disabled"]),
-          m.value && (($ = (w = x.context) == null ? void 0 : w.plugin) == null ? void 0 : $.state) === "active" ? (d(), _("div", be, [
-            s.value ? (d(), F(c, {
+          m.value && (($ = (w = V.context) == null ? void 0 : w.plugin) == null ? void 0 : $.state) === "active" ? (p(), b("div", be, [
+            r.value ? (p(), F(d, {
               key: 0,
               severity: "error"
             }, {
               default: f(() => [
                 O(
-                  I(s.value),
+                  I(r.value),
                   1
                   /* TEXT */
                 )
               ]),
               _: 1
               /* STABLE */
-            })) : b("v-if", !0),
+            })) : x("v-if", !0),
             a("div", xe, [
               a("div", null, [
                 t[4] || (t[4] = a(
@@ -536,12 +536,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   -1
                   /* CACHED */
                 )),
-                u(V, {
+                u(k, {
                   inputId: "importer-url-model-key",
                   "aria-label": "URL import model key",
-                  modelValue: r.value.url_model_key,
-                  "onUpdate:modelValue": t[1] || (t[1] = (P) => r.value.url_model_key = P),
-                  options: R(r.value.url_model_key),
+                  modelValue: s.value.url_model_key,
+                  "onUpdate:modelValue": t[1] || (t[1] = (P) => s.value.url_model_key = P),
+                  options: R(s.value.url_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
@@ -555,12 +555,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   -1
                   /* CACHED */
                 )),
-                u(V, {
+                u(k, {
                   inputId: "importer-text-model-key",
                   "aria-label": "Text import model key",
-                  modelValue: r.value.text_model_key,
-                  "onUpdate:modelValue": t[2] || (t[2] = (P) => r.value.text_model_key = P),
-                  options: R(r.value.text_model_key),
+                  modelValue: s.value.text_model_key,
+                  "onUpdate:modelValue": t[2] || (t[2] = (P) => s.value.text_model_key = P),
+                  options: R(s.value.text_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
@@ -574,12 +574,12 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                   -1
                   /* CACHED */
                 )),
-                u(V, {
+                u(k, {
                   inputId: "importer-image-model-key",
                   "aria-label": "Image / OCR import model key",
-                  modelValue: r.value.image_model_key,
-                  "onUpdate:modelValue": t[3] || (t[3] = (P) => r.value.image_model_key = P),
-                  options: R(r.value.image_model_key),
+                  modelValue: s.value.image_model_key,
+                  "onUpdate:modelValue": t[3] || (t[3] = (P) => s.value.image_model_key = P),
+                  options: R(s.value.image_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
@@ -587,7 +587,7 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
               ])
             ]),
             a("div", Ve, [
-              u(p, {
+              u(c, {
                 label: "Save Settings",
                 icon: "pi pi-check",
                 size: "small",
@@ -595,27 +595,27 @@ const se = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
                 onClick: h
               }, null, 8, ["loading"])
             ])
-          ])) : b("v-if", !0)
+          ])) : x("v-if", !0)
         ],
         64
         /* STABLE_FRAGMENT */
-      )) : b("v-if", !0);
+      )) : x("v-if", !0);
     };
   }
-}), Ce = /* @__PURE__ */ Y(Se, [["__scopeId", "data-v-3b1f8aba"]]);
-function Te(x) {
-  x.intent.provider({
+}), Ce = /* @__PURE__ */ Y(Se, [["__scopeId", "data-v-1778c0a4"]]);
+function Te(V) {
+  V.intent.provider({
     hub: "recipe:create",
     id: "ai-import",
     kind: "ui",
     title: "Import with AI…",
     icon: "sparkles",
     order: 15,
-    component: _e
-  }), x.slot("plugin_manager.plugin.actions", Ce, { order: 10 });
+    component: ke
+  }), V.slot("plugin_manager.plugin.actions", Ce, { order: 10 });
 }
 export {
-  _e as ImportRecipeDialog,
+  ke as ImportRecipeDialog,
   Ce as ImporterPluginSettings,
   Te as default
 };

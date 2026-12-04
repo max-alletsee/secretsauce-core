@@ -4,8 +4,9 @@ import { useSecretSauce } from '@secretsauce/ui'
 const emit = defineEmits<{ scheduled: [entry: any] }>()
 const ss = useSecretSauce()
 const days = ref(5), mealType = ref(''), promptText = ref(''), showForm = ref(true)
-const loading = ref(false), pending = ref<string | null>(null), errorMessage = ref('')
+const loading = ref(false), pending = ref<string | null>(null), errorMessage = ref(''), emptyMessage = ref('')
 const suggestions = ref<any[]>([]), scheduleDates = ref<Record<string, string>>({})
+const visibleCount = ref(5), batchSize = ref(5)
 const resolvedSlots = ref<Record<string, any[]>>({})
 const scheduleMealTypes = ref<Record<string, string>>({})
 function availableForDate(date: string) { return (resolvedSlots.value[date] || ss.store.household.value?.meal_types || []).filter(slot => !slot.skipped) }
@@ -42,16 +43,32 @@ const stopSlots = ss.on('core-timeline:slots-changed', () => {
 })
 onBeforeUnmount(() => { stopped = true; ++slotRevision; if (typeof stopSlots === 'function') stopSlots() })
 watch(mealTypes, choices => { if (!choices.some(slot => slot.id === mealType.value)) mealType.value = choices.find(slot => slot.id === 'dinner')?.id || choices[0]?.id || '' }, { immediate: true })
-const activeSuggestions = computed(() => suggestions.value.filter(s => s.status === 'suggested'))
+const visibleSuggestions = computed(() => suggestions.value.slice(0, visibleCount.value))
+const hasMoreSuggestions = computed(() => visibleCount.value < suggestions.value.length)
 function today() { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` }
+function showMore() {
+  visibleCount.value = Math.min(suggestions.value.length, visibleCount.value + batchSize.value)
+}
 async function generateCandidates() {
   if (loading.value || !mealType.value) return
-  loading.value = true; errorMessage.value = ''
+  loading.value = true; errorMessage.value = ''; emptyMessage.value = ''
   try {
-    const result = await ss.api.post<any>('/api/x/core-meal-planner-ai/generate', { days: days.value, prompt: promptText.value.trim() || undefined, meal_types: [mealType.value] })
-    suggestions.value = result.suggestions
-    showForm.value = false
-    for (const suggestion of result.suggestions) { scheduleDates.value[suggestion.id] = suggestion.suggested_date || today(); scheduleMealTypes.value[suggestion.id] = mealType.value }
+    const step = Math.max(1, Number(days.value) || 5)
+    const result = await ss.api.post<any>('/api/x/core-meal-planner-ai/generate', { days: step, prompt: promptText.value.trim() || undefined, meal_types: [mealType.value] })
+    const items = Array.isArray(result?.suggestions) ? result.suggestions : []
+    suggestions.value = items
+    batchSize.value = step
+    visibleCount.value = Math.min(items.length, step)
+    if (!items.length) {
+      emptyMessage.value = result?.message || 'No eligible recipes available for suggestions.'
+      showForm.value = true
+    } else {
+      showForm.value = false
+      for (const suggestion of items) {
+        scheduleDates.value[suggestion.id] = suggestion.suggested_date || today()
+        scheduleMealTypes.value[suggestion.id] = mealType.value
+      }
+    }
   } catch (error: any) { errorMessage.value = error?.message || 'Failed to generate meal suggestions' }
   finally { loading.value = false }
 }
@@ -91,22 +108,27 @@ async function dismissSuggestion(suggestion: any) {
       <div class="actions"><Button v-if="suggestions.length" label="Cancel" severity="secondary" @click="showForm = false" /><Button label="Generate suggestions" icon="pi pi-sparkles" :loading="loading" :disabled="!mealType" @click="generateCandidates" /></div>
     </div>
     <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
+    <Message v-if="emptyMessage" severity="info">{{ emptyMessage }}</Message>
     <div v-if="suggestions.length" class="suggestions-pool">
-      <div class="actions"><span>{{ activeSuggestions.length }} suggestions</span><Button :label="showForm ? 'Close form' : 'Generate more'" text @click="showForm = !showForm" /></div>
-      <Card v-for="suggestion in suggestions" :key="suggestion.id" class="sug-card">
+      <div class="actions">
+        <span>Showing {{ visibleSuggestions.length }} of {{ suggestions.length }}</span>
+        <Button :label="showForm ? 'Close form' : 'New suggestions'" text @click="showForm = !showForm" />
+      </div>
+      <Card v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="sug-card">
         <template #title>{{ suggestion.recipe_title }}</template>
         <template #content>
-          <p v-if="suggestion.reasoning">{{ suggestion.reasoning }}</p>
           <Tag v-if="suggestion.status === 'accepted'" value="Scheduled" severity="success" icon="pi pi-check" />
           <Tag v-else-if="suggestion.status === 'dismissed'" value="Dismissed" severity="secondary" />
           <div v-else class="suggestion-actions">
-            <Tag v-if="suggestion.confidence" :value="`${Math.round(suggestion.confidence * 100)}% match`" severity="secondary" />
             <label :for="`schedule-${suggestion.id}`">Schedule date</label><InputText :id="`schedule-${suggestion.id}`" v-model="scheduleDates[suggestion.id]" type="date" fluid />
             <Select :inputId="`schedule-slot-${suggestion.id}`" aria-label="Schedule meal slot" v-model="scheduleMealTypes[suggestion.id]" :options="availableForDate(scheduleDates[suggestion.id] || today())" optionLabel="label" optionValue="id" fluid />
             <div class="actions"><Button label="Dismiss" size="small" severity="secondary" :disabled="!!pending" @click="dismissSuggestion(suggestion)" /><Button label="Add to schedule" size="small" :loading="pending === suggestion.id" :disabled="!!pending || !mealType" @click="acceptSuggestion(suggestion)" /></div>
           </div>
         </template>
       </Card>
+      <div v-if="hasMoreSuggestions" class="show-more-row">
+        <Button label="Show more" icon="pi pi-angle-down" size="small" severity="secondary" outlined class="btn-show-more" @click="showMore" />
+      </div>
     </div>
   </section>
 </template>
@@ -117,4 +139,5 @@ h3 { margin: 0; font-size: .9rem; }
 .sug-card :deep(.p-card-body) { padding: .5rem .625rem; gap: .25rem; }
 label, p { color: var(--p-text-muted-color); margin: 0; font-size: .85rem; }
 .actions { display: flex; gap: .375rem; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.show-more-row { display: flex; justify-content: center; }
 </style>

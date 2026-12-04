@@ -2,10 +2,13 @@
 import { ref, computed, onMounted } from 'vue'
 import { useSecretSauce } from '@secretsauce/ui'
 
+type ModelClass = 'llm' | 'decision'
+
 interface ModelRow {
   id: number
   key: string
   value: string
+  modelClass: ModelClass
 }
 
 const ss = useSecretSauce(), saving = ref(false), error = ref('')
@@ -13,6 +16,7 @@ const form = ref<any>({
   provider: 'gemini',
   model: 'gemini-3.8-flash',
   models: { default: 'gemini-3.8-flash' },
+  model_classes: { default: 'llm' },
   gemini_api_key: '',
   openai_api_key: '',
   openrouter_api_key: '',
@@ -20,8 +24,14 @@ const form = ref<any>({
   monthly_budget: 10,
 })
 const defaultModel = ref('gemini-3.8-flash')
+const decisionModel = ref('')
 const customModels = ref<ModelRow[]>([])
 let nextRowId = 1
+
+const modelClassOptions = [
+  { id: 'llm', label: 'LLM' },
+  { id: 'decision', label: 'Decision Model' },
+]
 
 const providers = [
   { id: 'gemini', label: 'Google Gemini' },
@@ -42,14 +52,24 @@ function syncRowsFromSettings(data: any) {
     data?.models && typeof data.models === 'object'
       ? data.models
       : { default: data?.model || 'gemini-3.8-flash' }
+  const classes: Record<string, string> =
+    data?.model_classes && typeof data.model_classes === 'object'
+      ? data.model_classes
+      : {}
   defaultModel.value = models.default || data?.model || 'gemini-3.8-flash'
+  decisionModel.value = models.decision ? String(models.decision) : ''
   customModels.value = Object.entries(models)
-    .filter(([k]) => k !== 'default')
-    .map(([key, value]) => ({ id: nextRowId++, key, value: String(value) }))
+    .filter(([k]) => k !== 'default' && k !== 'decision')
+    .map(([key, value]) => ({
+      id: nextRowId++,
+      key,
+      value: String(value),
+      modelClass: classes[key] === 'decision' ? 'decision' : 'llm',
+    }))
 }
 
 function addModelRow() {
-  customModels.value.push({ id: nextRowId++, key: '', value: '' })
+  customModels.value.push({ id: nextRowId++, key: '', value: '', modelClass: 'llm' })
 }
 
 function removeModelRow(index: number) {
@@ -83,6 +103,12 @@ async function saveSettings() {
     return
   }
   const models: Record<string, string> = { default: defVal }
+  const modelClasses: Record<string, ModelClass> = { default: 'llm' }
+  const decVal = decisionModel.value.trim()
+  if (decVal) {
+    models.decision = decVal
+    modelClasses.decision = 'decision'
+  }
   for (const row of customModels.value) {
     const k = row.key.trim()
     const v = row.value.trim()
@@ -90,15 +116,16 @@ async function saveSettings() {
       error.value = 'All model keys and model names must be non-empty'
       return
     }
-    if (k in models) {
+    if (k === 'default' || k === 'decision' || k in models) {
       error.value = `Duplicate model key: ${k}`
       return
     }
     models[k] = v
+    modelClasses[k] = row.modelClass === 'decision' ? 'decision' : 'llm'
   }
   saving.value = true
   try {
-    const payload = { ...form.value, model: models.default, models }
+    const payload = { ...form.value, model: models.default, models, model_classes: modelClasses }
     const saved = await ss.api.put('/api/x/core-ai-provider/settings', payload)
     Object.assign(form.value, saved)
     syncRowsFromSettings(saved)
@@ -123,17 +150,25 @@ onMounted(() => {
       <div class="api-key"><label for="ai-key">API key</label><InputText id="ai-key" v-model="form[keyName]" type="password" autocomplete="new-password" fluid /><small>Stored keys are masked. Leave the mask unchanged to keep the saved key.</small></div>
       <div class="models-section">
         <div class="models-header">
-          <span class="models-title">Model definitions (key / provider model)</span>
+          <span class="models-title">Model definitions (key / class / provider model)</span>
           <Button label="Add model" icon="pi pi-plus" size="small" outlined class="btn-add-model" @click="addModelRow" />
         </div>
         <div class="model-rows">
           <div class="model-row default-row">
             <InputText id="ai-model-key-default" modelValue="default" aria-label="Fallback model key" disabled readonly fluid />
+            <InputText id="ai-model-class-default" modelValue="LLM" aria-label="Fallback model class" disabled readonly fluid />
             <InputText id="ai-model" aria-label="Model name" v-model="defaultModel" class="model-input" fluid />
+            <span class="row-spacer" aria-hidden="true" />
+          </div>
+          <div class="model-row decision-row">
+            <InputText id="ai-model-key-decision" modelValue="decision" aria-label="Decision model key" disabled readonly fluid />
+            <InputText id="ai-model-class-decision" modelValue="Decision Model" aria-label="Decision model class" disabled readonly fluid />
+            <InputText id="ai-model-decision" aria-label="Decision model name" v-model="decisionModel" class="decision-model-input" placeholder="Optional (e.g. gemini-decision-1, typesafe/jev-1.14)" fluid />
             <span class="row-spacer" aria-hidden="true" />
           </div>
           <div v-for="(row, idx) in customModels" :key="row.id" class="model-row">
             <InputText :id="`ai-model-key-${idx}`" :aria-label="`Model key ${idx + 1}`" v-model="row.key" class="model-key-input" placeholder="Key (e.g. fast)" fluid />
+            <Select :inputId="`ai-model-class-${idx}`" :aria-label="`Model class ${idx + 1}`" v-model="row.modelClass" :options="modelClassOptions" optionLabel="label" optionValue="id" class="model-class-select" fluid />
             <InputText :id="`ai-model-value-${idx}`" :aria-label="`Model name ${idx + 1}`" v-model="row.value" class="model-value-input" placeholder="Provider model name" fluid />
             <Button icon="pi pi-trash" severity="danger" text rounded :aria-label="`Remove model ${row.key || idx + 1}`" class="btn-remove-model" @click="removeModelRow(idx)" />
           </div>
@@ -152,8 +187,8 @@ onMounted(() => {
 <style scoped>
 .ai-settings { display: grid; gap: 1rem; }.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }.fields label { display: block; margin-bottom: .5rem; }.api-key, .models-section { grid-column: 1 / -1; }small, .stats span { color: var(--p-text-muted-color); }
 .models-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }.models-title { font-weight: 500; }
-.model-rows { display: grid; gap: .5rem; }.model-row { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr auto; gap: .5rem; align-items: center; }.row-spacer { width: 2.5rem; }
+.model-rows { display: grid; gap: .5rem; }.model-row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8.5rem, 1fr) 2fr auto; gap: .5rem; align-items: center; }.row-spacer { width: 2.5rem; }
 .budget-toggle, .actions, .usage-header, .usage-list li { display: flex; align-items: center; gap: .75rem; justify-content: space-between; }.budget-toggle label { margin: 0; }.actions { justify-content: flex-end; }h4 { margin: 0; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }.stats > div { padding: .75rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); background: var(--p-surface-50); }.stats strong { display: block; margin-top: .5rem; }.usage-list { padding: 0; list-style: none; display: grid; gap: .5rem; }
-@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.model-row { grid-template-columns: 1fr 1fr auto; } }
+@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.model-row { grid-template-columns: 1fr 1fr; } }
 </style>

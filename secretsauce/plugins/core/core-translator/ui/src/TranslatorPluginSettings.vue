@@ -42,7 +42,10 @@ async function loadSettings() {
       ss.api.get<any>('/api/x/core-ai-provider/settings').catch(() => ({ models: { default: 'gemini-3.8-flash' } })),
       ss.api.get<any>('/api/plugins/core-translator/config'),
     ])
-    const models = aiSettings?.models && typeof aiSettings.models === 'object' ? Object.keys(aiSettings.models) : ['default']
+    const classes = aiSettings?.model_classes && typeof aiSettings.model_classes === 'object' ? aiSettings.model_classes : {}
+    const models = aiSettings?.models && typeof aiSettings.models === 'object'
+      ? Object.keys(aiSettings.models).filter(k => k === 'default' || (classes[k] || 'llm') === 'llm')
+      : ['default']
     availableKeys.value = models.length ? models : ['default']
     form.value = {
       auto_translate_members: Boolean(cfg?.auto_translate_members),

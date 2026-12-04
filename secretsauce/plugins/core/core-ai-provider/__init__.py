@@ -13,6 +13,7 @@ from secretsauce.errors import SecretSauceError, ValidationError
 from secretsauce.secrets import MASK_STRING
 
 DEFAULT_MODEL = "gemini-3.8-flash"
+MODEL_CLASSES = ("llm", "decision")
 
 PLUGIN = {
     "id": "core-ai-provider",
@@ -34,6 +35,11 @@ PLUGIN = {
                 "type": "object",
                 "additionalProperties": {"type": "string"},
                 "default": {"default": DEFAULT_MODEL},
+            },
+            "model_classes": {
+                "type": "object",
+                "additionalProperties": {"type": "string", "enum": list(MODEL_CLASSES)},
+                "default": {"default": "llm"},
             },
             "model": {
                 "type": "string",
@@ -66,7 +72,13 @@ class BudgetExceededError(RuntimeError):
 
 def estimate_cost(provider: str, model: str, in_tokens: int, out_tokens: int) -> float:
     m_lower = model.lower()
-    if "flash" in m_lower:
+    if "jev" in m_lower:
+        in_rate = 0.042 / 1_000_000
+        out_rate = 0.0
+    elif "decision" in m_lower or "luna" in m_lower:
+        in_rate = 0.10 / 1_000_000
+        out_rate = 0.0
+    elif "flash" in m_lower:
         in_rate = 0.15 / 1_000_000
         out_rate = 0.60 / 1_000_000
     elif "pro" in m_lower:
@@ -118,6 +130,36 @@ def _validate_models(raw_models: Any) -> dict[str, str]:
     return cleaned
 
 
+def _validate_model_classes(raw_classes: Any, models: dict[str, str]) -> dict[str, str]:
+    if raw_classes is None:
+        raw_classes = {}
+    if not isinstance(raw_classes, dict):
+        raise ValidationError("model_classes must be a key/value object")
+    validated_raw: dict[str, str] = {}
+    for k, v in raw_classes.items():
+        if not isinstance(k, str) or not isinstance(v, str):
+            raise ValidationError("Model class keys and values must be strings")
+        key = k.strip()
+        cls = v.strip().lower()
+        if cls not in MODEL_CLASSES:
+            raise ValidationError(f"Invalid model class '{v}' for key '{key}'; must be one of {MODEL_CLASSES}")
+        if key == "default" and cls != "llm":
+            raise ValidationError("The 'default' model key must use class 'llm'")
+        if key == "decision" and cls != "decision":
+            raise ValidationError("The 'decision' model key must use class 'decision'")
+        validated_raw[key] = cls
+
+    resolved: dict[str, str] = {}
+    for key in models:
+        if key == "default":
+            resolved[key] = "llm"
+        elif key == "decision":
+            resolved[key] = "decision"
+        else:
+            resolved[key] = validated_raw.get(key, "llm")
+    return resolved
+
+
 class AIService:
     def __init__(self, ctx: PluginContext):
         self.ctx = ctx
@@ -141,7 +183,21 @@ class AIService:
             ):
                 models["default"] = trimmed_legacy
         models.setdefault("default", DEFAULT_MODEL)
+
+        raw_classes = settings.get("model_classes")
+        model_classes: dict[str, str] = {}
+        for key in models:
+            if key == "default":
+                model_classes[key] = "llm"
+            elif key == "decision":
+                model_classes[key] = "decision"
+            elif isinstance(raw_classes, dict) and raw_classes.get(key) in MODEL_CLASSES:
+                model_classes[key] = str(raw_classes[key])
+            else:
+                model_classes[key] = "llm"
+
         settings["models"] = models
+        settings["model_classes"] = model_classes
         settings["model"] = models["default"]
         settings["monthly_budget"] = float(settings.get("monthly_budget", 10.0))
         return settings
@@ -152,6 +208,7 @@ class AIService:
             k: v for k, v in updates.items()
             if not (k in SECRET_KEYS and v == MASK_STRING)
         }
+        current = await self.get_settings()
         if "models" in cleaned:
             models = _validate_models(cleaned["models"])
             cleaned["models"] = models
@@ -160,13 +217,31 @@ class AIService:
             raw_model = cleaned["model"]
             if not isinstance(raw_model, str) or not raw_model.strip():
                 raise ValidationError("Model name must not be empty")
-            current = await self.get_settings()
             models = dict(current.get("models") or {"default": DEFAULT_MODEL})
             models["default"] = raw_model.strip()
             cleaned["models"] = models
             cleaned["model"] = models["default"]
+        else:
+            models = dict(current.get("models") or {"default": DEFAULT_MODEL})
+
+        if "model_classes" in cleaned or "models" in cleaned:
+            base_classes = cleaned.get("model_classes") if "model_classes" in cleaned else current.get("model_classes")
+            cleaned["model_classes"] = _validate_model_classes(base_classes, models)
+
         await self.ctx.save_config(cleaned)
         return await self.get_settings()
+
+    async def get_model_definition(self, model_key: str) -> dict[str, str] | None:
+        settings = await self.get_settings()
+        models = settings.get("models") or {}
+        if model_key not in models:
+            return None
+        model_classes = settings.get("model_classes") or {}
+        return {
+            "key": model_key,
+            "model": models[model_key],
+            "model_class": model_classes.get(model_key, "llm"),
+        }
 
     def _api_key(self, settings: dict[str, Any], key: str) -> str:
         # The environment is a fallback read at call time; it is never copied into the database.
@@ -201,8 +276,12 @@ class AIService:
         settings = await self.get_settings()
         provider = settings.get("provider", "gemini")
         models = settings.get("models") or {}
+        model_classes = settings.get("model_classes") or {}
         default_model = models.get("default") or settings.get("model") or DEFAULT_MODEL
-        model = models.get(model_key) or default_model
+        if model_key in models and model_classes.get(model_key, "llm") == "llm":
+            model = models[model_key]
+        else:
+            model = default_model
         key_name = {"gemini": "gemini_api_key", "openai": "openai_api_key", "openrouter": "openrouter_api_key"}.get(provider)
         if key_name and not self._api_key(settings, key_name):
             raise AIUnavailableError(f"AI isn’t set up yet: configure a key for {provider}")
@@ -244,6 +323,312 @@ class AIService:
             (call_id, _now_iso(), calling_plugin, provider, model, call_type, in_tokens, out_tokens, cost),
         )
         return result
+
+    async def decide(
+        self,
+        state: Any,
+        questions: dict[str, dict[str, Any]],
+        call_type: str = "decision",
+        calling_plugin: str = "core-ai-provider",
+        model_key: str = "decision",
+    ) -> dict[str, dict[str, Any]]:
+        settings = await self.get_settings()
+        provider = settings.get("provider", "gemini")
+        models = settings.get("models") or {}
+        model_classes = settings.get("model_classes") or {}
+        if model_key not in models or model_classes.get(model_key) != "decision":
+            raise ValidationError(f"Decision model '{model_key}' is not configured")
+        model = models[model_key]
+
+        key_name = {"gemini": "gemini_api_key", "openai": "openai_api_key", "openrouter": "openrouter_api_key"}.get(provider)
+        if key_name and not self._api_key(settings, key_name):
+            raise AIUnavailableError(f"AI isn’t set up yet: configure a key for {provider}")
+        await self.check_budget()
+
+        reported_cost: float | None = None
+        if provider == "gemini":
+            api_key = self._api_key(settings, "gemini_api_key")
+            answers, in_tokens, out_tokens = await self._decide_gemini(
+                api_key=api_key,
+                model=model,
+                state=state,
+                questions=questions,
+            )
+        elif provider == "openrouter":
+            api_key = self._api_key(settings, "openrouter_api_key")
+            answers, in_tokens, out_tokens, reported_cost = await self._decide_openrouter(
+                api_key=api_key,
+                model=model,
+                state=state,
+                questions=questions,
+            )
+        elif provider == "openai":
+            api_key = self._api_key(settings, "openai_api_key")
+            answers, in_tokens, out_tokens = await self._decide_openai(
+                api_key=api_key,
+                model=model,
+                state=state,
+                questions=questions,
+            )
+        else:
+            raise ValueError(f"Unsupported AI provider: {provider}")
+
+        cost = float(reported_cost) if reported_cost is not None else estimate_cost(provider, model, in_tokens, out_tokens)
+        call_id = str(uuid.uuid4())
+        await self.ctx.db.write(
+            """
+            INSERT INTO plugin_core_ai_provider_usage
+            (id, timestamp, calling_plugin, provider, model, call_type, input_tokens, output_tokens, estimated_cost_usd)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (call_id, _now_iso(), calling_plugin, provider, model, call_type, in_tokens, out_tokens, cost),
+        )
+        return answers
+
+    async def _decide_gemini(
+        self,
+        api_key: str,
+        model: str,
+        state: Any,
+        questions: dict[str, dict[str, Any]],
+    ) -> tuple[dict[str, dict[str, Any]], int, int]:
+        input_value = state if isinstance(state, str) else json.dumps(state, ensure_ascii=False)
+        formatted_questions: dict[str, dict[str, Any]] = {}
+        for q_id, q in questions.items():
+            q_copy: dict[str, Any] = {
+                "type": q["type"],
+                "instructions": q["instructions"],
+            }
+            if "criteria" in q and q["criteria"] is not None:
+                criteria = q["criteria"]
+                if q["type"] == "noul" and isinstance(criteria, dict):
+                    mapped: dict[str, str] = {}
+                    if "true_description" in criteria:
+                        mapped["true_description"] = str(criteria["true_description"])
+                    elif "true" in criteria:
+                        mapped["true_description"] = str(criteria["true"])
+                    if "false_description" in criteria:
+                        mapped["false_description"] = str(criteria["false_description"])
+                    elif "false" in criteria:
+                        mapped["false_description"] = str(criteria["false"])
+                    if mapped:
+                        q_copy["criteria"] = mapped
+                else:
+                    q_copy["criteria"] = criteria
+            formatted_questions[q_id] = q_copy
+
+        payload = {
+            "model": model,
+            "input": input_value,
+            "questions": formatted_questions,
+        }
+        headers = {
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=60.0) as http_client:
+            resp = await http_client.post(
+                "https://generativelanguage.googleapis.com/v1beta/decisions",
+                json=payload,
+                headers=headers,
+            )
+            if resp.status_code >= 400:
+                raise RuntimeError(f"Gemini Decisions API error ({resp.status_code}): {resp.text}")
+            data = resp.json()
+
+        answers = data.get("answers")
+        if not isinstance(answers, dict):
+            raise RuntimeError("Gemini Decisions API returned no answers")
+        usage = data.get("usage") or {}
+        in_tokens = int(usage.get("total_input_tokens") or usage.get("input_tokens") or max(len(input_value) // 4, 1))
+        out_tokens = int(usage.get("total_output_tokens") or usage.get("output_tokens") or 0)
+        return answers, in_tokens, out_tokens
+
+    async def _decide_openrouter(
+        self,
+        api_key: str,
+        model: str,
+        state: Any,
+        questions: dict[str, dict[str, Any]],
+    ) -> tuple[dict[str, dict[str, Any]], int, int, float | None]:
+        formatted_questions: dict[str, dict[str, Any]] = {}
+        for q_id, q in questions.items():
+            q_copy: dict[str, Any] = {
+                "type": q["type"],
+                "instructions": q["instructions"],
+            }
+            if "criteria" in q and q["criteria"] is not None:
+                criteria = q["criteria"]
+                if q["type"] == "noul" and isinstance(criteria, dict):
+                    mapped: dict[str, str] = {}
+                    if "true" in criteria:
+                        mapped["true"] = str(criteria["true"])
+                    elif "true_description" in criteria:
+                        mapped["true"] = str(criteria["true_description"])
+                    if "false" in criteria:
+                        mapped["false"] = str(criteria["false"])
+                    elif "false_description" in criteria:
+                        mapped["false"] = str(criteria["false_description"])
+                    if mapped:
+                        q_copy["criteria"] = mapped
+                else:
+                    q_copy["criteria"] = criteria
+            formatted_questions[q_id] = q_copy
+
+        payload = {
+            "model": model,
+            "state": state,
+            "questions": formatted_questions,
+        }
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=60.0) as http_client:
+            resp = await http_client.post(
+                "https://openrouter.ai/api/alpha/decisions",
+                json=payload,
+                headers=headers,
+            )
+            if resp.status_code >= 400:
+                raise RuntimeError(f"OpenRouter Decisions API error ({resp.status_code}): {resp.text}")
+            data = resp.json()
+
+        answers = data.get("answers")
+        if not isinstance(answers, dict):
+            raise RuntimeError("OpenRouter Decisions API returned no answers")
+        usage = data.get("usage") or {}
+        raw_state = state if isinstance(state, str) else json.dumps(state, ensure_ascii=False)
+        in_tokens = int(usage.get("input_tokens") or usage.get("prompt_tokens") or max(len(raw_state) // 4, 1))
+        out_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+        reported_cost = float(usage["cost"]) if usage.get("cost") is not None else None
+        return answers, in_tokens, out_tokens, reported_cost
+
+    async def _decide_openai(
+        self,
+        api_key: str,
+        model: str,
+        state: Any,
+        questions: dict[str, dict[str, Any]],
+    ) -> tuple[dict[str, dict[str, Any]], int, int]:
+        input_value = state if isinstance(state, str) else json.dumps(state, ensure_ascii=False)
+        formatted_questions: list[dict[str, Any]] = []
+        question_order: list[str] = []
+        for q_id, q in questions.items():
+            question_order.append(q_id)
+            q_type = q["type"]
+            if q_type == "noul":
+                formatted_questions.append({
+                    "type": "predicate",
+                    "name": q_id,
+                    "instructions": q["instructions"],
+                })
+            elif q_type == "choice":
+                criteria = q.get("criteria") or {}
+                formatted_questions.append({
+                    "type": "choice",
+                    "name": q_id,
+                    "instructions": q["instructions"],
+                    "choices": [
+                        {"value": str(opt_key), "description": str(opt_desc)}
+                        for opt_key, opt_desc in criteria.items()
+                    ],
+                })
+            elif q_type == "score":
+                criteria = q.get("criteria") or []
+                formatted_questions.append({
+                    "type": "score",
+                    "name": q_id,
+                    "instructions": q["instructions"],
+                    "levels": [
+                        {"label": str(idx), "description": str(desc)}
+                        for idx, desc in enumerate(criteria)
+                    ],
+                })
+            else:
+                raise ValidationError(f"Unsupported decision question type: {q_type}")
+
+        payload = {
+            "model": model,
+            "input": input_value,
+            "questions": formatted_questions,
+        }
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=60.0) as http_client:
+            resp = await http_client.post(
+                "https://api.openai.com/v1/decisions",
+                json=payload,
+                headers=headers,
+            )
+            if resp.status_code >= 400:
+                raise RuntimeError(f"OpenAI Decisions API error ({resp.status_code}): {resp.text}")
+            data = resp.json()
+
+        raw_answers = data.get("answers")
+        if not isinstance(raw_answers, list):
+            raise RuntimeError("OpenAI Decisions API returned no answers")
+
+        normalized: dict[str, dict[str, Any]] = {}
+        for idx, ans in enumerate(raw_answers):
+            q_id = ans.get("name") or (question_order[idx] if idx < len(question_order) else str(idx))
+            ans_type = ans.get("type")
+            if ans_type == "refusal":
+                raise RuntimeError(f"OpenAI Decisions API refused question '{q_id}'")
+            if ans_type == "predicate":
+                prob = float(ans.get("probability", 0.0))
+                normalized[q_id] = {
+                    "type": "noul",
+                    "noul": prob,
+                    "confidence": max(prob, 1.0 - prob),
+                }
+            elif ans_type == "choice":
+                probs_raw = ans.get("probabilities") or {}
+                if isinstance(probs_raw, list):
+                    probs = {
+                        str(item["value"]): float(item["probability"])
+                        for item in probs_raw
+                        if isinstance(item, dict) and "value" in item
+                    }
+                elif isinstance(probs_raw, dict):
+                    probs = {str(k): float(v) for k, v in probs_raw.items()}
+                else:
+                    probs = {}
+                normalized[q_id] = {
+                    "type": "choice",
+                    "choice": str(ans.get("choice", "")),
+                    "probabilities": probs,
+                    "confidence": float(ans.get("confidence", 0.0)),
+                }
+            elif ans_type == "score":
+                probs_raw = ans.get("probabilities") or {}
+                if isinstance(probs_raw, list):
+                    probs = {
+                        str(i): float(item["probability"] if isinstance(item, dict) else item)
+                        for i, item in enumerate(probs_raw)
+                    }
+                elif isinstance(probs_raw, dict):
+                    probs = {str(k): float(v) for k, v in probs_raw.items()}
+                else:
+                    probs = {}
+                src_criteria = questions.get(q_id, {}).get("criteria") or []
+                legend = {str(i): str(d) for i, d in enumerate(src_criteria)}
+                normalized[q_id] = {
+                    "type": "score",
+                    "score": float(ans.get("score", 0.0)),
+                    "probabilities": probs,
+                    "legend": ans.get("legend") or legend,
+                    "confidence": float(ans.get("confidence", 0.0)),
+                }
+            else:
+                normalized[q_id] = ans
+
+        usage = data.get("usage") or {}
+        in_tokens = int(usage.get("input_tokens") or usage.get("prompt_tokens") or max(len(input_value) // 4, 1))
+        out_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+        return normalized, in_tokens, out_tokens
 
     async def _complete_gemini(
         self,

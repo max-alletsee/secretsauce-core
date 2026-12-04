@@ -93,12 +93,98 @@ test('planner uses household slots and schedules through its rendered sidebar', 
     const entry = await (await page.request.get(`/api/timeline/${suggestion.timeline_entry_id}`)).json()
     expect(entry.recipe_id).toBe(suggestion.recipe_id)
     expect(entry.meal_type).toBe('supper')
+    expect(entry.note).toBeNull()
   } finally {
     await page.request.patch('/api/household', { data: { meal_types: household.meal_types } })
     if (suggestion?.timeline_entry_id) {
       const entry = await (await page.request.get(`/api/timeline/${suggestion.timeline_entry_id}`)).json()
       await page.request.delete(`/api/timeline/${entry.id}?revision=${entry.revision}`)
     }
+  }
+})
+
+test('planner uses configured decision model and reveals more choices without rerunning AI', async ({ page }) => {
+  await login(page)
+  const originalAi = await (await page.request.get('/api/x/core-ai-provider/settings')).json()
+  const originalPlanner = await (await page.request.get('/api/plugins/core-meal-planner-ai/config')).json()
+  const created: any[] = []
+  let acceptedEntry: any = null
+
+  try {
+    // Configure built-in decision model via AI & Budget UI
+    await page.goto('/settings?section=core-ai-provider')
+    const aiPanel = page.locator('#settings-core-ai-provider')
+    await expect(aiPanel.getByLabel('Decision model key', { exact: true })).toHaveValue('decision')
+    await aiPanel.getByLabel('Decision model name', { exact: true }).fill('gpt-6-luna')
+    await aiPanel.getByRole('button', { name: 'Save Settings', exact: true }).click()
+    await expect.poll(async () => (await (await page.request.get('/api/x/core-ai-provider/settings')).json()).models.decision).toBe('gpt-6-luna')
+
+    // Ensure meal planner uses default 'decision'
+    await page.request.put('/api/plugins/core-meal-planner-ai/config', {
+      data: { generate_model_key: 'decision', condense_model_key: 'default' },
+    })
+
+    // Seed 3 additional recipes (plus seeded Grandma's Tomato Pasta = 4 total)
+    for (const title of ['Decision Chili', 'Decision Stir Fry', 'Decision Tacos']) {
+      created.push(await createRecipe(page, {
+        title,
+        total_time_minutes: 30,
+        ingredients: [{ name: 'Olive Oil', quantity: 1, unit: 'tbsp' }],
+        steps: [{ instruction: `Cook ${title} until done.` }],
+      }))
+    }
+
+    await page.goto('/timeline')
+    const planner = page.locator('.meal-planner-widget')
+    await expect(planner).toBeVisible()
+
+    // Track number of /generate calls
+    let generateCount = 0
+    page.on('request', req => {
+      if (req.url().endsWith('/core-meal-planner-ai/generate') && req.method() === 'POST') {
+        generateCount += 1
+      }
+    })
+
+    // Set days to 2 so initial reveal shows 2 and "Show more" reveals the rest
+    const daysInput = planner.locator('#planner-days')
+    await daysInput.fill('2')
+
+    const generated = page.waitForResponse(r => r.url().endsWith('/core-meal-planner-ai/generate') && r.request().method() === 'POST')
+    await planner.getByRole('button', { name: 'Generate suggestions', exact: true }).click()
+    const payload = await (await generated).json()
+    expect(payload.mode).toBe('decision')
+    expect(payload.suggestions.length).toBeGreaterThanOrEqual(4)
+    expect(generateCount).toBe(1)
+
+    // Initially displays 2 cards, no probability badge, and has "Show more" button
+    await expect(planner.locator('.sug-card')).toHaveCount(2)
+    await expect(planner).not.toContainText('% match')
+    const showMoreBtn = planner.getByRole('button', { name: 'Show more', exact: true })
+    await expect(showMoreBtn).toBeVisible()
+
+    // Clicking "Show more" reveals remaining items WITHOUT another /generate request
+    await showMoreBtn.click()
+    await expect(planner.locator('.sug-card')).toHaveCount(payload.suggestions.length)
+    expect(generateCount).toBe(1)
+
+    // Accept one suggestion and confirm Timeline Entry has no AI note
+    const accepted = page.waitForResponse(r => r.url().includes('/core-meal-planner-ai/suggestions/') && r.url().endsWith('/accept'))
+    await planner.getByRole('button', { name: 'Add to schedule', exact: true }).first().click()
+    const acceptedSug = await (await accepted).json()
+    acceptedEntry = await (await page.request.get(`/api/timeline/${acceptedSug.timeline_entry_id}`)).json()
+    expect(acceptedEntry.note).toBeNull()
+  } finally {
+    if (acceptedEntry) {
+      await page.request.delete(`/api/timeline/${acceptedEntry.id}?revision=${acceptedEntry.revision}`)
+    }
+    for (const r of created) {
+      await page.request.delete(`/api/recipes/${r.group_id}`)
+    }
+    await page.request.put('/api/x/core-ai-provider/settings', {
+      data: { ...originalAi, openai_api_key: 'e2e-test-key' },
+    })
+    await page.request.put('/api/plugins/core-meal-planner-ai/config', { data: originalPlanner })
   }
 })
 

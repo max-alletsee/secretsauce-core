@@ -69,7 +69,7 @@ const ze = /* @__PURE__ */ Z({
   },
   emits: ["customized", "openSettings"],
   setup(e, { expose: d, emit: n }) {
-    const y = e, r = n, u = J(), k = B([]), _ = B(""), R = B(""), A = B(null), I = B([]), v = B(!1), o = B(""), f = B(!1);
+    const y = e, r = n, u = J(), k = B([]), _ = B(""), $ = B(""), A = B(null), I = B([]), v = B(!1), o = B(""), f = B(!1);
     async function b() {
       o.value = "";
       try {
@@ -86,22 +86,22 @@ const ze = /* @__PURE__ */ Z({
       { immediate: !0 }
     );
     async function c(m) {
-      var $;
-      _.value = m.id, R.value = m.prompt || m.title || "", await ke(), ($ = A.value) == null || $.focus();
+      var C;
+      _.value = m.id, $.value = m.prompt || m.title || "", await ke(), (C = A.value) == null || C.focus();
     }
     async function t() {
-      const m = R.value.trim();
+      const m = $.value.trim();
       if (!m || v.value) return;
       v.value = !0, o.value = "", f.value = !1;
-      const $ = k.value.find((g) => g.id === _.value), O = $ && ($.prompt === m || $.title === m) ? $.id : _.value || "custom", N = [...I.value];
+      const C = k.value.find((g) => g.id === _.value), O = C && (C.prompt === m || C.title === m) ? C.id : _.value || "custom", N = [...I.value];
       try {
         const g = {
           action_id: O,
           custom_prompt: m,
           messages: N,
           recipe: y.recipe
-        }, C = await u.api.post("/api/x/core-customize-recipe/customize", g);
-        I.value.push({ role: "user", content: m }), C != null && C.adaptation_summary && I.value.push({ role: "assistant", content: C.adaptation_summary }), R.value = "", _.value = "", r("customized", C);
+        }, R = await u.api.post("/api/x/core-customize-recipe/customize", g);
+        I.value.push({ role: "user", content: m }), R != null && R.adaptation_summary && I.value.push({ role: "assistant", content: R.adaptation_summary }), $.value = "", _.value = "", r("customized", R);
       } catch (g) {
         (g == null ? void 0 : g.code) === "unavailable" || (g == null ? void 0 : g.status) === 503 ? f.value = !0 : o.value = (g == null ? void 0 : g.message) || "Customization failed";
       } finally {
@@ -112,13 +112,13 @@ const ze = /* @__PURE__ */ Z({
       m.key === "Enter" && !m.shiftKey && (m.preventDefault(), t());
     }
     function z() {
-      I.value = [], R.value = "", _.value = "", o.value = "", f.value = !1;
+      I.value = [], $.value = "", _.value = "", o.value = "", f.value = !1;
     }
-    return d({ clearHistory: z, selectShorthand: c, sendPrompt: t }), (m, $) => {
+    return d({ clearHistory: z, selectShorthand: c, sendPrompt: t }), (m, C) => {
       const O = V("Button"), N = V("Message"), g = V("ProgressSpinner");
       return i(), s("div", xe, [
         a("div", Ce, [
-          $[2] || ($[2] = a(
+          C[2] || (C[2] = a(
             "label",
             { class: "shorthand-label" },
             "Quick Shorthands",
@@ -129,25 +129,25 @@ const ze = /* @__PURE__ */ Z({
             (i(!0), s(
               w,
               null,
-              E(k.value, (C) => (i(), s("button", {
-                key: C.id,
+              E(k.value, (R) => (i(), s("button", {
+                key: R.id,
                 type: "button",
-                class: W(["action-chip", { active: _.value === C.id }]),
-                "data-action-id": C.id,
+                class: W(["action-chip", { active: _.value === R.id }]),
+                "data-action-id": R.id,
                 disabled: v.value,
-                onClick: (T) => c(C)
+                onClick: (T) => c(R)
               }, [
                 a(
                   "strong",
                   null,
-                  h(C.title),
+                  h(R.title),
                   1
                   /* TEXT */
                 ),
-                C.description ? (i(), s(
+                R.description ? (i(), s(
                   "small",
                   Ie,
-                  h(C.description),
+                  h(R.description),
                   1
                   /* TEXT */
                 )) : x("v-if", !0)
@@ -161,24 +161,24 @@ const ze = /* @__PURE__ */ Z({
           (i(!0), s(
             w,
             null,
-            E(I.value, (C, T) => (i(), s(
+            E(I.value, (R, T) => (i(), s(
               "div",
               {
                 key: T,
-                class: W(["chat-bubble", `chat-bubble-${C.role}`])
+                class: W(["chat-bubble", `chat-bubble-${R.role}`])
               },
               [
                 a(
                   "span",
                   we,
-                  h(C.role === "user" ? "You" : "Chef AI"),
+                  h(R.role === "user" ? "You" : "Chef AI"),
                   1
                   /* TEXT */
                 ),
                 a(
                   "p",
                   null,
-                  h(C.content),
+                  h(R.content),
                   1
                   /* TEXT */
                 )
@@ -194,21 +194,21 @@ const ze = /* @__PURE__ */ Z({
           he(a("textarea", {
             ref_key: "chatInputEl",
             ref: A,
-            "onUpdate:modelValue": $[0] || ($[0] = (C) => R.value = C),
+            "onUpdate:modelValue": C[0] || (C[0] = (R) => $.value = R),
             class: "chat-input",
             rows: "2",
             placeholder: "Describe how to customize this recipe, or click a shorthand above…",
             disabled: v.value,
             onKeydown: l
           }, null, 40, Be), [
-            [ye, R.value]
+            [ye, $.value]
           ]),
           S(O, {
             label: "Customize",
             icon: "pi pi-send",
             class: "btn-send-customize",
             loading: v.value,
-            disabled: v.value || !R.value.trim(),
+            disabled: v.value || !$.value.trim(),
             onClick: t
           }, null, 8, ["loading", "disabled"])
         ]),
@@ -217,7 +217,7 @@ const ze = /* @__PURE__ */ Z({
           severity: "warn"
         }, {
           default: D(() => [
-            $[3] || ($[3] = P(
+            C[3] || (C[3] = P(
               " AI isn’t set up yet. ",
               -1
               /* CACHED */
@@ -226,7 +226,7 @@ const ze = /* @__PURE__ */ Z({
               label: "Open AI settings",
               severity: "secondary",
               size: "small",
-              onClick: $[1] || ($[1] = (C) => r("openSettings"))
+              onClick: C[1] || (C[1] = (R) => r("openSettings"))
             })
           ]),
           _: 1
@@ -247,7 +247,7 @@ const ze = /* @__PURE__ */ Z({
         })) : x("v-if", !0),
         v.value ? (i(), s("div", Te, [
           S(g, { style: { width: "2rem", height: "2rem" } }),
-          $[4] || ($[4] = a(
+          C[4] || (C[4] = a(
             "p",
             null,
             "Customizing recipe…",
@@ -288,14 +288,14 @@ function X(e, d) {
     return [{ type: "added", text: y }];
   if (!y)
     return [{ type: "removed", text: n }];
-  const r = n.split(/\s+/), u = y.split(/\s+/), k = r.length, _ = u.length, R = Array.from({ length: k + 1 }, () => Array(_ + 1).fill(0));
+  const r = n.split(/\s+/), u = y.split(/\s+/), k = r.length, _ = u.length, $ = Array.from({ length: k + 1 }, () => Array(_ + 1).fill(0));
   for (let f = k - 1; f >= 0; f--)
     for (let b = _ - 1; b >= 0; b--)
-      r[f] === u[b] ? R[f][b] = 1 + R[f + 1][b + 1] : R[f][b] = Math.max(R[f + 1][b], R[f][b + 1]);
+      r[f] === u[b] ? $[f][b] = 1 + $[f + 1][b + 1] : $[f][b] = Math.max($[f + 1][b], $[f][b + 1]);
   const A = [];
   let I = 0, v = 0;
   for (; I < k && v < _; )
-    r[I] === u[v] ? (A.push({ type: "same", word: r[I] }), I++, v++) : R[I + 1][v] >= R[I][v + 1] ? (A.push({ type: "removed", word: r[I] }), I++) : (A.push({ type: "added", word: u[v] }), v++);
+    r[I] === u[v] ? (A.push({ type: "same", word: r[I] }), I++, v++) : $[I + 1][v] >= $[I][v + 1] ? (A.push({ type: "removed", word: r[I] }), I++) : (A.push({ type: "added", word: u[v] }), v++);
   for (; I < k; )
     A.push({ type: "removed", word: r[I++] });
   for (; v < _; )
@@ -335,7 +335,7 @@ function Oe(e = [], d = []) {
     const l = r.get(t);
     l !== void 0 && l > _ && (k.push({ oIdx: l, cIdx: t }), _ = l);
   }
-  const R = [];
+  const $ = [];
   function A(t, l) {
     const z = Number((t == null ? void 0 : t.quantity) ?? 0) !== Number((l == null ? void 0 : l.quantity) ?? 0) || Number((t == null ? void 0 : t.quantity_max) ?? 0) !== Number((l == null ? void 0 : l.quantity_max) ?? 0) || ((t == null ? void 0 : t.unit) || "") !== ((l == null ? void 0 : l.unit) || ""), m = ((t == null ? void 0 : t.notes) || "").trim() !== ((l == null ? void 0 : l.notes) || "").trim();
     return z || m ? {
@@ -352,34 +352,34 @@ function Oe(e = [], d = []) {
   }
   e.length - k.length, d.length - k.length;
   function I(t, l, z, m) {
-    const $ = [];
-    for (let g = t; g < l; g++) $.push(g);
+    const C = [];
+    for (let g = t; g < l; g++) C.push(g);
     const O = [];
     for (let g = z; g < m; g++) O.push(g);
-    const N = Math.min($.length, O.length);
+    const N = Math.min(C.length, O.length);
     for (let g = 0; g < N; g++) {
-      const C = e[$[g]], T = d[O[g]];
-      Q(C == null ? void 0 : C.name) === Q(T == null ? void 0 : T.name) ? R.push(A(C, T)) : R.push({
+      const R = e[C[g]], T = d[O[g]];
+      Q(R == null ? void 0 : R.name) === Q(T == null ? void 0 : T.name) ? $.push(A(R, T)) : $.push({
         kind: "substituted",
-        original: C,
+        original: R,
         customized: T
       });
     }
-    for (let g = N; g < $.length; g++)
-      R.push({
+    for (let g = N; g < C.length; g++)
+      $.push({
         kind: "removed",
-        original: e[$[g]]
+        original: e[C[g]]
       });
     for (let g = N; g < O.length; g++)
-      R.push({
+      $.push({
         kind: "added",
         customized: d[O[g]]
       });
   }
   let v = 0, o = 0;
   for (const t of k)
-    I(v, t.oIdx, o, t.cIdx), R.push(A(e[t.oIdx], d[t.cIdx])), v = t.oIdx + 1, o = t.cIdx + 1;
-  return I(v, e.length, o, d.length), R;
+    I(v, t.oIdx, o, t.cIdx), $.push(A(e[t.oIdx], d[t.cIdx])), v = t.oIdx + 1, o = t.cIdx + 1;
+  return I(v, e.length, o, d.length), $;
 }
 const Me = { class: "customized-recipe-preview" }, Ne = {
   key: 0,
@@ -483,7 +483,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
         var v, o;
         return X(((v = n.originalRecipe) == null ? void 0 : v.description) || "", ((o = n.customizedRecipe) == null ? void 0 : o.description) || "");
       }
-    ), R = F(
+    ), $ = F(
       () => {
         var v, o;
         return Oe(
@@ -520,7 +520,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       y("update:checkedIngredients", f);
     }
     return (v, o) => {
-      var c, t, l, z, m, $, O, N, g, C, T, L, ee, te, ie, ne, se, oe, ae;
+      var c, t, l, z, m, C, O, N, g, R, T, L, ee, te, ie, ne, se, oe, ae;
       const f = V("Checkbox"), b = V("Tag");
       return i(), s("div", Me, [
         (c = e.customizedRecipe) != null && c.adaptation_summary ? (i(), s("div", Ne, [
@@ -678,7 +678,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 /* TEXT */
               ))
             ]),
-            (($ = e.originalRecipe) == null ? void 0 : $.prep_time_minutes) != null || ((O = e.customizedRecipe) == null ? void 0 : O.prep_time_minutes) != null ? (i(), s("span", Je, [
+            ((C = e.originalRecipe) == null ? void 0 : C.prep_time_minutes) != null || ((O = e.customizedRecipe) == null ? void 0 : O.prep_time_minutes) != null ? (i(), s("span", Je, [
               o[3] || (o[3] = a(
                 "strong",
                 null,
@@ -690,7 +690,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 w,
                 { key: 0 },
                 [
-                  ((C = e.originalRecipe) == null ? void 0 : C.prep_time_minutes) != null ? (i(), s(
+                  ((R = e.originalRecipe) == null ? void 0 : R.prep_time_minutes) != null ? (i(), s(
                     "s",
                     Xe,
                     h(e.originalRecipe.prep_time_minutes) + " min",
@@ -767,7 +767,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               (i(!0), s(
                 w,
                 null,
-                E(R.value, (p, M) => {
+                E($.value, (p, M) => {
                   var j, K, le, ce, ue, de, re, me;
                   return i(), s(
                     "li",
@@ -1056,7 +1056,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
     function _(o) {
       r.value = "", d.context.applyCustomization(o);
     }
-    function R() {
+    function $() {
       var o;
       r.value = "", (o = u.value) == null || o.clearHistory(), d.context.resetCustomization();
     }
@@ -1170,7 +1170,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                   outlined: "",
                   class: "btn-reset-customization",
                   disabled: y.value,
-                  onClick: R
+                  onClick: $
                 }, null, 8, ["disabled"]),
                 S(b, {
                   label: "Save as New Recipe",
@@ -1198,8 +1198,8 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               interactiveCheckboxes: !0,
               checkedIngredients: e.context.checkedIngredients,
               "onUpdate:checkedIngredients": f[1] || (f[1] = (z) => {
-                var m, $;
-                return ($ = (m = e.context).setCheckedIngredients) == null ? void 0 : $.call(m, z);
+                var m, C;
+                return (C = (m = e.context).setCheckedIngredients) == null ? void 0 : C.call(m, z);
               })
             }, null, 8, ["originalRecipe", "customizedRecipe", "currentServings", "checkedIngredients"])
           ],
@@ -1221,7 +1221,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
   },
   emits: ["update:visible", "resolved"],
   setup(e, { emit: d }) {
-    const n = e, y = d, r = J(), u = B(null), k = B(!1), _ = B(""), R = B(null), A = F(() => {
+    const n = e, y = d, r = J(), u = B(null), k = B(!1), _ = B(""), $ = B(null), A = F(() => {
       var c;
       return u.value || ((c = n.context) == null ? void 0 : c.recipe);
     });
@@ -1229,7 +1229,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       () => n.visible,
       (c) => {
         var t;
-        c && (_.value = "", u.value = null, (t = R.value) == null || t.clearHistory());
+        c && (_.value = "", u.value = null, (t = $.value) == null || t.clearHistory());
       }
     );
     function I(c) {
@@ -1272,7 +1272,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
         "append-to": "self",
         class: "customize-recipe-dialog",
         style: { width: "min(56rem, 95vw)" },
-        "onUpdate:visible": t[0] || (t[0] = ($) => y("update:visible", $))
+        "onUpdate:visible": t[0] || (t[0] = (C) => y("update:visible", C))
       }, {
         header: D(() => [...t[1] || (t[1] = [
           a(
@@ -1332,7 +1332,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           a("div", Nt, [
             S(ve, {
               ref_key: "chatRef",
-              ref: R,
+              ref: $,
               recipe: A.value,
               active: n.visible,
               onCustomized: I,
@@ -1430,7 +1430,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
   __name: "CustomizeSettings",
   setup(e) {
     const d = J(), n = B([]), y = B("default"), r = B(["default"]), u = B(!1), k = B(!1), _ = B("");
-    function R(c) {
+    function $(c) {
       const t = r.value.length ? r.value : ["default"], l = t.map((z) => ({ value: z, label: z }));
       return c && !t.includes(c) && l.unshift({ value: c, label: `${c} (missing — uses default)` }), l;
     }
@@ -1443,8 +1443,8 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           d.api.get("/api/plugins/core-customize-recipe/config").catch(() => ({ adapt_model_key: "default" }))
         ]);
         n.value = Array.isArray(c) ? c : [];
-        const z = t != null && t.models && typeof t.models == "object" ? Object.keys(t.models) : ["default"];
-        r.value = z.length ? z : ["default"], y.value = (l == null ? void 0 : l.adapt_model_key) || "default";
+        const z = t != null && t.model_classes && typeof t.model_classes == "object" ? t.model_classes : {}, m = t != null && t.models && typeof t.models == "object" ? Object.keys(t.models).filter((C) => C === "default" || (z[C] || "llm") === "llm") : ["default"];
+        r.value = m.length ? m : ["default"], y.value = (l == null ? void 0 : l.adapt_model_key) || "default";
       } catch (c) {
         _.value = (c == null ? void 0 : c.message) || "Failed to load actions";
       } finally {
@@ -1499,7 +1499,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
     return _e(() => {
       A();
     }), (c, t) => {
-      const l = V("Button"), z = V("Message"), m = V("Select"), $ = V("ProgressSpinner"), O = V("InputText"), N = V("Textarea");
+      const l = V("Button"), z = V("Message"), m = V("Select"), C = V("ProgressSpinner"), O = V("InputText"), N = V("Textarea");
       return i(), s("div", Zt, [
         a("div", Ht, [
           t[1] || (t[1] = a(
@@ -1561,19 +1561,19 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             "aria-label": "Recipe customization model key",
             modelValue: y.value,
             "onUpdate:modelValue": t[0] || (t[0] = (g) => y.value = g),
-            options: R(y.value),
+            options: $(y.value),
             optionLabel: "label",
             optionValue: "value",
             fluid: ""
           }, null, 8, ["modelValue", "options"])
         ]),
         u.value ? (i(), s("div", Qt, [
-          S($, { style: { width: "2rem", height: "2rem" } })
+          S(C, { style: { width: "2rem", height: "2rem" } })
         ])) : (i(), s("div", Wt, [
           (i(!0), s(
             w,
             null,
-            E(n.value, (g, C) => (i(), s("div", {
+            E(n.value, (g, R) => (i(), s("div", {
               key: g.id,
               class: "action-card"
             }, [
@@ -1582,7 +1582,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                   a(
                     "span",
                     Xt,
-                    "#" + h(C + 1),
+                    "#" + h(R + 1),
                     1
                     /* TEXT */
                   ),
@@ -1603,8 +1603,8 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     size: "small",
                     class: "btn-move-up",
                     "aria-label": "Move up",
-                    disabled: C === 0,
-                    onClick: (T) => I(C, -1)
+                    disabled: R === 0,
+                    onClick: (T) => I(R, -1)
                   }, null, 8, ["disabled", "onClick"]),
                   S(l, {
                     icon: "pi pi-arrow-down",
@@ -1613,8 +1613,8 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     size: "small",
                     class: "btn-move-down",
                     "aria-label": "Move down",
-                    disabled: C === n.value.length - 1,
-                    onClick: (T) => I(C, 1)
+                    disabled: R === n.value.length - 1,
+                    onClick: (T) => I(R, 1)
                   }, null, 8, ["disabled", "onClick"]),
                   S(l, {
                     icon: "pi pi-trash",
@@ -1625,7 +1625,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     class: "btn-remove-action",
                     "aria-label": "Remove action",
                     disabled: n.value.length <= 1,
-                    onClick: (T) => v(C)
+                    onClick: (T) => v(R)
                   }, null, 8, ["disabled", "onClick"])
                 ])
               ]),
@@ -1683,7 +1683,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), oi = /* @__PURE__ */ H(si, [["__scopeId", "data-v-16a92ea2"]]), ai = {
+}), oi = /* @__PURE__ */ H(si, [["__scopeId", "data-v-9b051ddd"]]), ai = {
   key: 0,
   class: "customize-inline-settings"
 }, li = /* @__PURE__ */ Z({
@@ -1698,7 +1698,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       d.value = !d.value;
     }
     return (y, r) => {
-      var k, _, R, A, I, v;
+      var k, _, $, A, I, v;
       const u = V("Button");
       return ((_ = (k = e.context) == null ? void 0 : k.plugin) == null ? void 0 : _.id) === "core-customize-recipe" ? (i(), s(
         w,
@@ -1709,7 +1709,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             icon: d.value ? "pi pi-chevron-up" : "pi pi-cog",
             size: "small",
             outlined: !d.value,
-            disabled: ((A = (R = e.context) == null ? void 0 : R.plugin) == null ? void 0 : A.state) !== "active",
+            disabled: ((A = ($ = e.context) == null ? void 0 : $.plugin) == null ? void 0 : A.state) !== "active",
             class: "btn-customize-settings-toggle",
             onClick: n
           }, null, 8, ["label", "icon", "outlined", "disabled"]),

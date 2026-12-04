@@ -350,3 +350,231 @@ async def test_model_key_resolution_and_default_fallback(tmp_path: Path):
         ]
 
 
+@pytest.mark.asyncio
+async def test_model_classes_settings_and_validation(tmp_path: Path):
+    async with make_kernel(tmp_path, auto_setup=True) as k:
+        client = k.client
+
+        # Defaults: default is llm, no decision model configured
+        initial = (await client.get("/api/x/core-ai-provider/settings")).json()
+        assert initial["models"] == {"default": "gemini-3.8-flash"}
+        assert initial["model_classes"] == {"default": "llm"}
+
+        # Configure default decision model + custom decision and llm models
+        put_res = await client.put(
+            "/api/x/core-ai-provider/settings",
+            json={
+                "models": {
+                    "default": "gemini-3.8-flash",
+                    "decision": "gemini-decision-1",
+                    "fast": "gemini-2.5-flash-lite",
+                    "jev": "typesafe/jev-1.14",
+                },
+                "model_classes": {
+                    "default": "llm",
+                    "decision": "decision",
+                    "fast": "llm",
+                    "jev": "decision",
+                },
+            },
+        )
+        assert put_res.status_code == 200, put_res.text
+        saved = put_res.json()
+        assert saved["models"]["decision"] == "gemini-decision-1"
+        assert saved["model_classes"] == {
+            "default": "llm",
+            "decision": "decision",
+            "fast": "llm",
+            "jev": "decision",
+        }
+
+        # Validation rejects invalid class values or swapping reserved key classes
+        for bad_payload in (
+            {
+                "models": {"default": "gemini-3.8-flash"},
+                "model_classes": {"default": "decision"},
+            },
+            {
+                "models": {"default": "gemini-3.8-flash", "decision": "gemini-decision-1"},
+                "model_classes": {"default": "llm", "decision": "llm"},
+            },
+            {
+                "models": {"default": "gemini-3.8-flash", "custom": "x"},
+                "model_classes": {"default": "llm", "custom": "vision"},
+            },
+        ):
+            bad_res = await client.put("/api/x/core-ai-provider/settings", json=bad_payload)
+            assert bad_res.status_code == 422, bad_res.text
+
+
+@pytest.mark.asyncio
+async def test_decide_gemini_openrouter_openai_and_budget(tmp_path: Path):
+    async with make_kernel(tmp_path, auto_setup=True) as k:
+        svc = k.services.get("core-ai-provider")
+        assert hasattr(svc, "decide")
+
+        # 1. Gemini Decisions (choice, noul, score)
+        await svc.update_settings({
+            "provider": "gemini",
+            "gemini_api_key": "gm-key",
+            "models": {"default": "gemini-3.8-flash", "decision": "gemini-decision-1"},
+            "model_classes": {"default": "llm", "decision": "decision"},
+        })
+
+        gemini_payload = {
+            "answers": {
+                "pick": {
+                    "type": "choice",
+                    "choice": "r2",
+                    "probabilities": {"r1": 0.2, "r2": 0.8},
+                    "confidence": 0.8,
+                },
+                "ok": {"type": "noul", "noul": 0.91, "confidence": 0.91},
+                "fit": {
+                    "type": "score",
+                    "score": 1.7,
+                    "probabilities": {"0": 0.1, "1": 0.1, "2": 0.8},
+                    "legend": {"0": "Low", "1": "Medium", "2": "High"},
+                    "confidence": 0.8,
+                },
+            },
+            "usage": {"total_input_tokens": 250, "total_output_tokens": 0},
+        }
+        with patch("httpx.AsyncClient.post") as mock_post:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.json.return_value = gemini_payload
+            mock_post.return_value = mock_resp
+
+            answers = await svc.decide(
+                state={"prompt": "Quick dinner"},
+                questions={
+                    "pick": {"type": "choice", "instructions": "Pick best", "criteria": {"r1": "Soup", "r2": "Pasta"}},
+                    "ok": {"type": "noul", "instructions": "Is fast?", "criteria": {"true": "Yes", "false": "No"}},
+                    "fit": {"type": "score", "instructions": "How well?", "criteria": ["Low", "Medium", "High"]},
+                },
+                call_type="decision_test",
+                calling_plugin="test-plugin",
+                model_key="decision",
+            )
+            assert answers["pick"]["choice"] == "r2"
+            assert answers["pick"]["probabilities"] == {"r1": 0.2, "r2": 0.8}
+            assert answers["ok"]["noul"] == 0.91
+            assert answers["fit"]["score"] == 1.7
+            url = mock_post.call_args[0][0]
+            body = mock_post.call_args.kwargs["json"]
+            assert "generativelanguage.googleapis.com/v1beta/decisions" in url
+            assert body["model"] == "gemini-decision-1"
+            assert body["questions"]["ok"]["criteria"] == {
+                "true_description": "Yes",
+                "false_description": "No",
+            }
+
+        # 2. OpenRouter Decisions (Jev) — uses reported usage.cost
+        await svc.update_settings({
+            "provider": "openrouter",
+            "openrouter_api_key": "or-key",
+            "models": {"default": "openai/gpt-4o-mini", "decision": "typesafe/jev-1.14"},
+            "model_classes": {"default": "llm", "decision": "decision"},
+        })
+        or_payload = {
+            "model": "typesafe/jev-1.14",
+            "answers": {
+                "pick": {
+                    "type": "choice",
+                    "choice": "r1",
+                    "probabilities": {"r1": 0.65, "r2": 0.35},
+                    "confidence": 0.65,
+                }
+            },
+            "usage": {"input_tokens": 300, "output_tokens": 0, "cost": 0.000126},
+        }
+        with patch("httpx.AsyncClient.post") as mock_post:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.json.return_value = or_payload
+            mock_post.return_value = mock_resp
+
+            answers = await svc.decide(
+                state={"prompt": "Warm meal"},
+                questions={"pick": {"type": "choice", "instructions": "Pick", "criteria": {"r1": "Soup", "r2": "Salad"}}},
+                call_type="or_decision",
+                calling_plugin="test-plugin",
+                model_key="decision",
+            )
+            assert answers["pick"]["choice"] == "r1"
+            assert "openrouter.ai/api/alpha/decisions" in mock_post.call_args[0][0]
+
+        or_row = await k.db.fetch_one(
+            "SELECT * FROM plugin_core_ai_provider_usage WHERE call_type = 'or_decision'"
+        )
+        assert or_row is not None
+        assert or_row["input_tokens"] == 300
+        assert or_row["output_tokens"] == 0
+        assert abs(or_row["estimated_cost_usd"] - 0.000126) < 1e-9
+
+        # 3. OpenAI Decisions — normalizes list-based questions/answers
+        await svc.update_settings({
+            "provider": "openai",
+            "openai_api_key": "oa-key",
+            "models": {"default": "gpt-4o-mini", "decision": "gpt-6-luna"},
+            "model_classes": {"default": "llm", "decision": "decision"},
+        })
+        openai_payload = {
+            "answers": [
+                {
+                    "type": "choice",
+                    "name": "pick",
+                    "choice": "r2",
+                    "probabilities": [
+                        {"value": "r1", "probability": 0.25},
+                        {"value": "r2", "probability": 0.75},
+                    ],
+                    "confidence": 0.75,
+                },
+                {
+                    "type": "predicate",
+                    "name": "ok",
+                    "probability": 0.88,
+                },
+            ],
+            "usage": {"input_tokens": 180, "output_tokens": 0},
+        }
+        with patch("httpx.AsyncClient.post") as mock_post:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.json.return_value = openai_payload
+            mock_post.return_value = mock_resp
+
+            answers = await svc.decide(
+                state="Dinner context",
+                questions={
+                    "pick": {"type": "choice", "instructions": "Pick one", "criteria": {"r1": "Soup", "r2": "Pasta"}},
+                    "ok": {"type": "noul", "instructions": "Is quick?"},
+                },
+                call_type="openai_decision",
+                calling_plugin="test-plugin",
+                model_key="decision",
+            )
+            assert answers["pick"]["choice"] == "r2"
+            assert answers["pick"]["probabilities"] == {"r1": 0.25, "r2": 0.75}
+            assert answers["ok"]["type"] == "noul"
+            assert answers["ok"]["noul"] == 0.88
+            assert "api.openai.com/v1/decisions" in mock_post.call_args[0][0]
+            sent = mock_post.call_args.kwargs["json"]
+            assert isinstance(sent["questions"], list)
+            assert sent["questions"][0]["choices"] == [
+                {"value": "r1", "description": "Soup"},
+                {"value": "r2", "description": "Pasta"},
+            ]
+
+        # 4. Budget enforcement blocks decide()
+        await svc.update_settings({"enforce_budget": True, "monthly_budget": 0.00001})
+        with pytest.raises(RuntimeError, match="AI budget exceeded"):
+            await svc.decide(
+                state="Dinner",
+                questions={"pick": {"type": "choice", "instructions": "Pick", "criteria": {"r1": "A", "r2": "B"}}},
+            )
+
+
+

@@ -15,7 +15,7 @@ afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); document.body.in
 describe('Registered import/translate/plan/shopping components (API boundary doubles, not E2E)', () => {
   it('uses rendered providers and sidebar to complete the component workflow', async () => {
     const translated = { ...savedRecipe, id: 'cake_de', language: 'de', title: 'Schokoladenkuchen' }
-    const suggestion = { id: 'suggestion-1', plan_id: 'plan-1', recipe_id: savedRecipe.id, recipe_title: savedRecipe.title, meal_type: 'dinner', suggested_date: null, reasoning: 'Easy dessert', confidence: .95, status: 'suggested', created_at: '2026-09-28T12:00:00Z' }
+    const suggestion = { id: 'suggestion-1', plan_id: 'plan-1', recipe_id: savedRecipe.id, recipe_title: savedRecipe.title, meal_type: 'dinner', suggested_date: null, reasoning: null, confidence: null, status: 'suggested', created_at: '2026-09-28T12:00:00Z' }
     let imported = false, scheduled = false, checked = false
     const harness = pluginHarness({ get: async (path: string, query: any) => {
       if (path === '/api/recipes') return { items: imported ? [savedRecipe] : [], total: imported ? 1 : 0, limit: 50, offset: 0 }
@@ -45,7 +45,7 @@ describe('Registered import/translate/plan/shopping components (API boundary dou
     await wrapper.find('.ss-intent-trigger').trigger('click'); await flushPromises()
     Array.from(document.querySelectorAll<HTMLElement>('[role=menuitem]')).find(item => item.textContent?.includes('Translate…'))!.querySelector<HTMLElement>('a')!.click(); await flushPromises()
     await clickButton('Translate recipe'); expect(wrapper.text()).toContain('Schokoladenkuchen')
-    await harness.router.push('/timeline'); await flushPromises(); await clickButton('Generate suggestions'); expect(wrapper.text()).toContain('Easy dessert')
+    await harness.router.push('/timeline'); await flushPromises(); await clickButton('Generate suggestions'); expect(wrapper.text()).toContain('Chocolate cake'); expect(wrapper.text()).not.toContain('% match')
     await clickButton('Add to schedule'); expect(wrapper.text()).toContain('Scheduled')
     await harness.router.push('/shopping-list'); await flushPromises(); expect(wrapper.text()).toContain('100 g')
     await wrapper.find('input[type=checkbox]').setValue(true); await flushPromises(); expect((wrapper.find('input[type=checkbox]').element as HTMLInputElement).checked).toBe(true)

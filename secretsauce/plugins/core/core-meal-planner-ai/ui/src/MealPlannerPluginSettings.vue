@@ -18,14 +18,29 @@ defineProps<{
 const ss = useSecretSauce()
 const expanded = ref(false)
 const saving = ref(false)
+const backfilling = ref(false)
 const error = ref('')
 const availableKeys = ref<string[]>(['default'])
+const llmKeys = ref<string[]>(['default'])
 const form = ref({
-  generate_model_key: 'default',
+  generate_model_key: 'decision',
+  condense_model_key: 'default',
 })
 
-function optionsFor(currentKey: string) {
+function generateOptionsFor(currentKey: string) {
   const keys = availableKeys.value.length ? availableKeys.value : ['default']
+  const opts = keys.map(k => ({ value: k, label: k }))
+  if (!keys.includes('decision')) {
+    opts.unshift({ value: 'decision', label: 'decision (not configured — uses default LLM)' })
+  }
+  if (currentKey && currentKey !== 'decision' && !keys.includes(currentKey)) {
+    opts.unshift({ value: currentKey, label: `${currentKey} (missing — uses default)` })
+  }
+  return opts
+}
+
+function llmOptionsFor(currentKey: string) {
+  const keys = llmKeys.value.length ? llmKeys.value : ['default']
   const opts = keys.map(k => ({ value: k, label: k }))
   if (currentKey && !keys.includes(currentKey)) {
     opts.unshift({ value: currentKey, label: `${currentKey} (missing — uses default)` })
@@ -37,13 +52,17 @@ async function loadSettings() {
   error.value = ''
   try {
     const [aiSettings, cfg] = await Promise.all([
-      ss.api.get<any>('/api/x/core-ai-provider/settings').catch(() => ({ models: { default: 'gemini-3.8-flash' } })),
+      ss.api.get<any>('/api/x/core-ai-provider/settings').catch(() => ({ models: { default: 'gemini-3.8-flash' }, model_classes: { default: 'llm' } })),
       ss.api.get<any>('/api/plugins/core-meal-planner-ai/config'),
     ])
     const models = aiSettings?.models && typeof aiSettings.models === 'object' ? Object.keys(aiSettings.models) : ['default']
+    const classes = aiSettings?.model_classes && typeof aiSettings.model_classes === 'object' ? aiSettings.model_classes : {}
     availableKeys.value = models.length ? models : ['default']
+    const filteredLlm = models.filter(k => k === 'default' || (classes[k] || 'llm') === 'llm')
+    llmKeys.value = filteredLlm.length ? filteredLlm : ['default']
     form.value = {
-      generate_model_key: cfg?.generate_model_key || 'default',
+      generate_model_key: cfg?.generate_model_key || 'decision',
+      condense_model_key: cfg?.condense_model_key || 'default',
     }
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to load meal planner settings'
@@ -62,12 +81,27 @@ async function saveSettings() {
     const saved = await ss.api.put<any>('/api/plugins/core-meal-planner-ai/config', { ...form.value })
     form.value = {
       generate_model_key: saved?.generate_model_key || form.value.generate_model_key,
+      condense_model_key: saved?.condense_model_key || form.value.condense_model_key,
     }
     ss.notify({ level: 'success', message: 'Meal planner settings updated.' })
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to save meal planner settings'
   } finally {
     saving.value = false
+  }
+}
+
+async function backfillCondensed() {
+  if (backfilling.value) return
+  backfilling.value = true
+  error.value = ''
+  try {
+    await ss.api.post<any>('/api/x/core-meal-planner-ai/backfill-condensed', {})
+    ss.notify({ level: 'success', message: 'Started backfilling condensed instructions in the background.' })
+  } catch (failure: any) {
+    error.value = failure?.message || 'Failed to start backfill job'
+  } finally {
+    backfilling.value = false
   }
 }
 </script>
@@ -95,7 +129,19 @@ async function saveSettings() {
             inputId="planner-generate-model-key"
             aria-label="Meal plan generation model key"
             v-model="form.generate_model_key"
-            :options="optionsFor(form.generate_model_key)"
+            :options="generateOptionsFor(form.generate_model_key)"
+            optionLabel="label"
+            optionValue="value"
+            fluid
+          />
+        </div>
+        <div>
+          <label for="planner-condense-model-key">Instruction condensation model key</label>
+          <Select
+            inputId="planner-condense-model-key"
+            aria-label="Instruction condensation model key"
+            v-model="form.condense_model_key"
+            :options="llmOptionsFor(form.condense_model_key)"
             optionLabel="label"
             optionValue="value"
             fluid
@@ -103,6 +149,16 @@ async function saveSettings() {
         </div>
       </div>
       <div class="settings-actions">
+        <Button
+          label="Backfill condensed instructions"
+          icon="pi pi-refresh"
+          size="small"
+          severity="secondary"
+          outlined
+          class="btn-backfill-condensed"
+          :loading="backfilling"
+          @click="backfillCondensed"
+        />
         <Button label="Save Settings" icon="pi pi-check" size="small" :loading="saving" @click="saveSettings" />
       </div>
     </div>
@@ -131,6 +187,8 @@ async function saveSettings() {
 }
 .settings-actions {
   display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 </style>

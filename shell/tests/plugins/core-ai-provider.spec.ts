@@ -42,8 +42,15 @@ describe('registered AI Settings section (API boundary double)', () => {
     expect((defaultKeyInput.element as HTMLInputElement).value).toBe('default')
     expect((defaultKeyInput.element as HTMLInputElement).disabled).toBe(true)
 
-    // Update default model name
+    // Built-in decision key input is locked and optional
+    const decisionKeyInput = wrapper.find('#ai-model-key-decision')
+    expect(decisionKeyInput.exists()).toBe(true)
+    expect((decisionKeyInput.element as HTMLInputElement).value).toBe('decision')
+    expect((decisionKeyInput.element as HTMLInputElement).disabled).toBe(true)
+
+    // Update default model name and set optional decision model name
     await wrapper.find('#ai-model').setValue('gemini-test-model')
+    await wrapper.find('#ai-model-decision').setValue('gemini-decision-1')
 
     // Add a new custom model key/value pair
     await clickButton('Add model')
@@ -62,7 +69,13 @@ describe('registered AI Settings section (API boundary double)', () => {
     expect(savedBody).toBeTruthy()
     expect(savedBody.models).toEqual({
       default: 'gemini-test-model',
+      decision: 'gemini-decision-1',
       smart: 'gemini-2.5-pro',
+    })
+    expect(savedBody.model_classes).toEqual({
+      default: 'llm',
+      decision: 'decision',
+      smart: 'llm',
     })
     expect(savedBody.monthly_budget).toBe(15)
     expect(harness.notifications).toContainEqual(expect.objectContaining({ level: 'success' }))

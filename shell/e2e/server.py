@@ -40,8 +40,11 @@ async def deterministic_completion(self, base_url, api_key, model, schema, promp
     elif schema.__name__ == "MealPlanSchema":
         library = json.loads(re.search(r"Available recipes in library: ([^\n]+)", prompt).group(1))
         result = {"title": "Weeknight suggestions", "suggestions": [
-            {"recipe_id": library[0]["id"], "recipe_title": library[0]["title"], "meal_type": "dinner",
-             "reasoning": "Easy weeknight meal", "confidence": 0.95}]} if library else {"suggestions": []}
+            {"recipe_id": item["id"], "recipe_title": item["title"], "meal_type": "dinner"}
+            for item in library
+        ]} if library else {"title": "Weeknight suggestions", "suggestions": []}
+    elif schema.__name__ == "CondensedInstructionsSchema":
+        result = {"condensed_instructions": "Boil pasta and simmer with tomatoes and olive oil."}
     elif schema.__name__ == "RecipeAdaptationResponse":
         result = {
             "title": "Vegetarian Pasta",
@@ -59,6 +62,36 @@ async def deterministic_completion(self, base_url, api_key, model, schema, promp
     return schema.model_validate(result).model_dump(), 12, 8
 
 
+async def deterministic_decision(self, api_key, model, state, questions):
+    answers = {}
+    for q_id, q in questions.items():
+        if q.get("type") == "choice":
+            criteria = q.get("criteria") or {}
+            keys = sorted(criteria.keys())
+            total_weight = sum(range(1, len(keys) + 1)) or 1
+            probs = {
+                key: round((len(keys) - idx) / total_weight, 6)
+                for idx, key in enumerate(keys)
+            }
+            top = keys[0] if keys else ""
+            answers[q_id] = {
+                "type": "choice",
+                "choice": top,
+                "probabilities": probs,
+                "confidence": probs.get(top, 0.0),
+            }
+        elif q.get("type") == "noul":
+            answers[q_id] = {"type": "noul", "noul": 0.8, "confidence": 0.8}
+        elif q.get("type") == "score":
+            answers[q_id] = {"type": "score", "score": 1.0, "probabilities": {"1": 1.0}, "confidence": 1.0}
+    return answers, 40, 0
+
+
+async def deterministic_decision_openrouter(self, api_key, model, state, questions):
+    answers, in_tok, out_tok = await deterministic_decision(self, api_key, model, state, questions)
+    return answers, in_tok, out_tok, 0.00001
+
+
 def build_e2e_app():
     app = build_app()
     production_lifespan = app.router.lifespan_context
@@ -68,14 +101,23 @@ def build_e2e_app():
         async with production_lifespan(app):
             service_type = type(app.state.kernel.services.get("core-ai-provider"))
             original = service_type._complete_openai_compatible
+            orig_decide_openai = service_type._decide_openai
+            orig_decide_gemini = service_type._decide_gemini
+            orig_decide_openrouter = service_type._decide_openrouter
             # The loader retains this module but creates a new service instance
             # on reactivation. Patch only the outbound helper on its class so
             # plugin toggles cannot restore paid network calls during a test.
             service_type._complete_openai_compatible = deterministic_completion
+            service_type._decide_openai = deterministic_decision
+            service_type._decide_gemini = deterministic_decision
+            service_type._decide_openrouter = deterministic_decision_openrouter
             try:
                 yield
             finally:
                 service_type._complete_openai_compatible = original
+                service_type._decide_openai = orig_decide_openai
+                service_type._decide_gemini = orig_decide_gemini
+                service_type._decide_openrouter = orig_decide_openrouter
 
     app.router.lifespan_context = lifespan
     return app

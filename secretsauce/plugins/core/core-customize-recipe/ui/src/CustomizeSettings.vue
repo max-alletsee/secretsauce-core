@@ -29,7 +29,10 @@ async function loadActions() {
       ss.api.get<any>('/api/plugins/core-customize-recipe/config').catch(() => ({ adapt_model_key: 'default' })),
     ])
     actions.value = Array.isArray(loadedActions) ? loadedActions : []
-    const models = aiSettings?.models && typeof aiSettings.models === 'object' ? Object.keys(aiSettings.models) : ['default']
+    const classes = aiSettings?.model_classes && typeof aiSettings.model_classes === 'object' ? aiSettings.model_classes : {}
+    const models = aiSettings?.models && typeof aiSettings.models === 'object'
+      ? Object.keys(aiSettings.models).filter(k => k === 'default' || (classes[k] || 'llm') === 'llm')
+      : ['default']
     availableKeys.value = models.length ? models : ['default']
     adaptModelKey.value = cfg?.adapt_model_key || 'default'
   } catch (failure: any) {

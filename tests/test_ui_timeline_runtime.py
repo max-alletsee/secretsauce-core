@@ -131,6 +131,7 @@ async def test_ai_planner_consumes_resolved_slots_or_household_fallback(tmp_path
             await put(client, 'lunch', {'kind':'skip'})
         else:
             assert (await client.post('/api/plugins/core-timeline/disable')).status_code == 200
+        assert (await client.post('/api/recipes', json={'title':'Slot Test Stew','language':'en'})).status_code == 201
         outbound = AsyncMock(return_value=({'title':'Candidate pool','suggestions':[]}, 12, 8))
         monkeypatch.setattr(app.state.kernel.services.get('core-ai-provider'), '_complete_openai_compatible', outbound)
         assert (await client.put('/api/x/core-ai-provider/settings', json={'provider':'openai','openai_api_key':'test-key'})).status_code == 200
