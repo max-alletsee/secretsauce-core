@@ -551,15 +551,14 @@ async def generate_plan_endpoint(req: GeneratePlanRequest, ctx: PluginContext = 
         "Return structured meal plan candidates ordered from best match to least match."
     )
 
-    llm_model_key = (
-        configured_key if (model_def is not None and model_def.get("model_class") == "llm") else "default"
-    )
+    # Pass the configured key even when it isn't defined: the provider then falls back to
+    # 'default' itself and records that fallback in the AI Call Log.
     result = await ai_svc.complete(
         schema=MealPlanSchema,
         prompt=ai_prompt,
         call_type="meal_plan_generate",
         calling_plugin="core-meal-planner-ai",
-        model_key=llm_model_key,
+        model_key=configured_key,
     )
     if not isinstance(result, dict):
         result = json.loads(result)

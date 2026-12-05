@@ -52,4 +52,28 @@ _Avoid_: Page Reference, Anchor, Bookmark
 A lightweight, user-defined label attached to a Recipe for categorizing and filtering.
 _Avoid_: Category, Label, Keyword
 
+**AI Call**:
+A single request the household's AI provider answers, whether a free-form LLM request or a Decision Model request.
+_Avoid_: LLM Call, AI Request, Prompt
+
+**Model Key**:
+The task-facing name under which a Model is registered in the household's AI settings (such as `default`, `decision`, or `fast`), which features refer to instead of naming a Model directly.
+_Avoid_: Model ID, Model Alias, Model Slot
+
+**Model**:
+The provider's own name for the AI engine that a Model Key maps to (such as `gemini-3.8-flash`).
+_Avoid_: Model Name, Engine, Model Value
+
+**Model Class**:
+Whether a Model Key is answered as a free-form LLM or as a Decision Model, which determines the kind of AI Call it can serve.
+_Avoid_: Model Type, Model Kind
+
+**AI Call Log**:
+The household-visible record of recent AI Calls, showing which Model answered each, whether it was the requested Model Key, and which calls never went out.
+_Avoid_: Usage Log, Audit Trail
+
+**Decision Model**:
+A Model that answers structured choice, score, or yes/no questions with probabilities instead of producing free-form text.
+_Avoid_: Classifier, Ranker
+
 

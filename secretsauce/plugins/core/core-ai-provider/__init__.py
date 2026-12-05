@@ -1,6 +1,7 @@
 import base64
 from datetime import datetime, timezone
 import json
+import logging
 import os
 from typing import Any
 import uuid
@@ -15,13 +16,24 @@ from secretsauce.secrets import MASK_STRING
 DEFAULT_MODEL = "gemini-3.8-flash"
 MODEL_CLASSES = ("llm", "decision")
 
+# AI Call Log status codes: how the requested Model Key was (or wasn't) served.
+STATUS_OK = "ok"
+STATUS_FALLBACK_UNKNOWN_KEY = "fallback_unknown_key"
+STATUS_FALLBACK_CLASS_MISMATCH = "fallback_class_mismatch"
+STATUS_BLOCKED_BUDGET = "blocked_budget"
+STATUS_BLOCKED_NO_KEY = "blocked_no_key"
+STATUS_BLOCKED_NO_DECISION_MODEL = "blocked_no_decision_model"
+STATUS_ERROR = "error"
+# Fallbacks and blocked calls log at WARNING (the default).
+_STATUS_LOG_LEVELS = {STATUS_OK: logging.INFO, STATUS_ERROR: logging.ERROR}
+
 PLUGIN = {
     "id": "core-ai-provider",
     "name": "core-ai-provider",
     "version": "1.0.0",
     "description": "Multi-provider AI service abstraction (Google GenAI, OpenAI, OpenRouter) with budget control",
     "core": True,
-    "schema": 1,
+    "schema": 2,
     "ui": "ui.js",
     "config_schema": {
         "type": "object",
@@ -243,6 +255,56 @@ class AIService:
             "model_class": model_classes.get(model_key, "llm"),
         }
 
+    async def _record_call(
+        self,
+        calling_plugin: str,
+        call_type: str,
+        provider: str,
+        model_key: str,
+        model: str,
+        status: str,
+        *,
+        in_tokens: int = 0,
+        out_tokens: int = 0,
+        cost: float = 0.0,
+    ) -> None:
+        """Append one AI Call to the AI Call Log and the server log."""
+        await self.ctx.db.write(
+            """
+            INSERT INTO plugin_core_ai_provider_usage
+            (id, timestamp, calling_plugin, provider, model, model_key, status, call_type,
+             input_tokens, output_tokens, estimated_cost_usd)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (str(uuid.uuid4()), _now_iso(), calling_plugin, provider, model, model_key, status, call_type,
+             in_tokens, out_tokens, cost),
+        )
+        self.ctx.log.log(
+            _STATUS_LOG_LEVELS.get(status, logging.WARNING),
+            "ai call plugin=%s type=%s requested=%s used=%s status=%s",
+            calling_plugin, call_type, model_key, model or "-", status,
+        )
+
+    async def _ensure_can_send(
+        self,
+        settings: dict[str, Any],
+        provider: str,
+        calling_plugin: str,
+        call_type: str,
+        model_key: str,
+        model: str,
+    ) -> None:
+        """Raise, and log the AI Call as blocked, if it must not go out to the provider."""
+        key_name = {"gemini": "gemini_api_key", "openai": "openai_api_key", "openrouter": "openrouter_api_key"}.get(provider)
+        if key_name and not self._api_key(settings, key_name):
+            await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_BLOCKED_NO_KEY)
+            raise AIUnavailableError(f"AI isn’t set up yet: configure a key for {provider}")
+        try:
+            await self.check_budget()
+        except BudgetExceededError:
+            await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_BLOCKED_BUDGET)
+            raise
+
     def _api_key(self, settings: dict[str, Any], key: str) -> str:
         # The environment is a fallback read at call time; it is never copied into the database.
         return settings.get(key) or os.environ.get(ENV_FALLBACKS[key], "")
@@ -278,51 +340,57 @@ class AIService:
         models = settings.get("models") or {}
         model_classes = settings.get("model_classes") or {}
         default_model = models.get("default") or settings.get("model") or DEFAULT_MODEL
-        if model_key in models and model_classes.get(model_key, "llm") == "llm":
-            model = models[model_key]
+        if model_key not in models:
+            model, status = default_model, STATUS_FALLBACK_UNKNOWN_KEY
+        elif model_classes.get(model_key, "llm") != "llm":
+            model, status = default_model, STATUS_FALLBACK_CLASS_MISMATCH
         else:
-            model = default_model
-        key_name = {"gemini": "gemini_api_key", "openai": "openai_api_key", "openrouter": "openrouter_api_key"}.get(provider)
-        if key_name and not self._api_key(settings, key_name):
-            raise AIUnavailableError(f"AI isn’t set up yet: configure a key for {provider}")
-        await self.check_budget()
+            model, status = models[model_key], STATUS_OK
+        await self._ensure_can_send(settings, provider, calling_plugin, call_type, model_key, model)
 
-        if provider == "gemini":
-            api_key = self._api_key(settings, "gemini_api_key")
-            result, in_tokens, out_tokens = await self._complete_gemini(
-                api_key=api_key,
-                model=model,
-                schema=schema,
-                prompt=prompt,
-                images=images,
+        try:
+            result, in_tokens, out_tokens = await self._send_completion(
+                settings, provider, model, schema, prompt, images
             )
-        elif provider in ("openai", "openrouter"):
-            base_url = "https://openrouter.ai/api/v1" if provider == "openrouter" else "https://api.openai.com/v1"
-            api_key = self._api_key(
-                settings, "openrouter_api_key" if provider == "openrouter" else "openai_api_key"
-            )
-            result, in_tokens, out_tokens = await self._complete_openai_compatible(
-                base_url=base_url,
-                api_key=api_key,
-                model=model,
-                schema=schema,
-                prompt=prompt,
-                images=images,
-            )
-        else:
-            raise ValueError(f"Unsupported AI provider: {provider}")
+        except Exception:
+            await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
+            raise
 
         cost = estimate_cost(provider, model, in_tokens, out_tokens)
-        call_id = str(uuid.uuid4())
-        await self.ctx.db.write(
-            """
-            INSERT INTO plugin_core_ai_provider_usage
-            (id, timestamp, calling_plugin, provider, model, call_type, input_tokens, output_tokens, estimated_cost_usd)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (call_id, _now_iso(), calling_plugin, provider, model, call_type, in_tokens, out_tokens, cost),
+        await self._record_call(
+            calling_plugin, call_type, provider, model_key, model, status,
+            in_tokens=in_tokens, out_tokens=out_tokens, cost=cost,
         )
         return result
+
+    async def _send_completion(
+        self,
+        settings: dict[str, Any],
+        provider: str,
+        model: str,
+        schema: type[BaseModel] | dict[str, Any] | None,
+        prompt: str,
+        images: list[dict[str, Any]] | None,
+    ) -> tuple[dict[str, Any] | str, int, int]:
+        if provider == "gemini":
+            return await self._complete_gemini(
+                api_key=self._api_key(settings, "gemini_api_key"),
+                model=model,
+                schema=schema,
+                prompt=prompt,
+                images=images,
+            )
+        if provider in ("openai", "openrouter"):
+            base_url = "https://openrouter.ai/api/v1" if provider == "openrouter" else "https://api.openai.com/v1"
+            return await self._complete_openai_compatible(
+                base_url=base_url,
+                api_key=self._api_key(settings, f"{provider}_api_key"),
+                model=model,
+                schema=schema,
+                prompt=prompt,
+                images=images,
+            )
+        raise ValueError(f"Unsupported AI provider: {provider}")
 
     async def decide(
         self,
@@ -337,53 +405,57 @@ class AIService:
         models = settings.get("models") or {}
         model_classes = settings.get("model_classes") or {}
         if model_key not in models or model_classes.get(model_key) != "decision":
+            await self._record_call(
+                calling_plugin, call_type, provider, model_key, "", STATUS_BLOCKED_NO_DECISION_MODEL
+            )
             raise ValidationError(f"Decision model '{model_key}' is not configured")
         model = models[model_key]
+        await self._ensure_can_send(settings, provider, calling_plugin, call_type, model_key, model)
 
-        key_name = {"gemini": "gemini_api_key", "openai": "openai_api_key", "openrouter": "openrouter_api_key"}.get(provider)
-        if key_name and not self._api_key(settings, key_name):
-            raise AIUnavailableError(f"AI isn’t set up yet: configure a key for {provider}")
-        await self.check_budget()
-
-        reported_cost: float | None = None
-        if provider == "gemini":
-            api_key = self._api_key(settings, "gemini_api_key")
-            answers, in_tokens, out_tokens = await self._decide_gemini(
-                api_key=api_key,
-                model=model,
-                state=state,
-                questions=questions,
+        try:
+            answers, in_tokens, out_tokens, reported_cost = await self._send_decision(
+                settings, provider, model, state, questions
             )
-        elif provider == "openrouter":
-            api_key = self._api_key(settings, "openrouter_api_key")
-            answers, in_tokens, out_tokens, reported_cost = await self._decide_openrouter(
-                api_key=api_key,
-                model=model,
-                state=state,
-                questions=questions,
-            )
-        elif provider == "openai":
-            api_key = self._api_key(settings, "openai_api_key")
-            answers, in_tokens, out_tokens = await self._decide_openai(
-                api_key=api_key,
-                model=model,
-                state=state,
-                questions=questions,
-            )
-        else:
-            raise ValueError(f"Unsupported AI provider: {provider}")
+        except Exception:
+            await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
+            raise
 
         cost = float(reported_cost) if reported_cost is not None else estimate_cost(provider, model, in_tokens, out_tokens)
-        call_id = str(uuid.uuid4())
-        await self.ctx.db.write(
-            """
-            INSERT INTO plugin_core_ai_provider_usage
-            (id, timestamp, calling_plugin, provider, model, call_type, input_tokens, output_tokens, estimated_cost_usd)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (call_id, _now_iso(), calling_plugin, provider, model, call_type, in_tokens, out_tokens, cost),
+        await self._record_call(
+            calling_plugin, call_type, provider, model_key, model, STATUS_OK,
+            in_tokens=in_tokens, out_tokens=out_tokens, cost=cost,
         )
         return answers
+
+    async def _send_decision(
+        self,
+        settings: dict[str, Any],
+        provider: str,
+        model: str,
+        state: Any,
+        questions: dict[str, dict[str, Any]],
+    ) -> tuple[dict[str, dict[str, Any]], int, int, float | None]:
+        """Returns answers, input tokens, output tokens and the provider-reported cost (if any)."""
+        if provider == "openrouter":
+            return await self._decide_openrouter(
+                api_key=self._api_key(settings, "openrouter_api_key"),
+                model=model,
+                state=state,
+                questions=questions,
+            )
+        if provider == "gemini":
+            send = self._decide_gemini
+        elif provider == "openai":
+            send = self._decide_openai
+        else:
+            raise ValueError(f"Unsupported AI provider: {provider}")
+        answers, in_tokens, out_tokens = await send(
+            api_key=self._api_key(settings, f"{provider}_api_key"),
+            model=model,
+            state=state,
+            questions=questions,
+        )
+        return answers, in_tokens, out_tokens, None
 
     async def _decide_gemini(
         self,
@@ -806,7 +878,7 @@ async def get_usage_endpoint(ctx: PluginContext = Depends(current_ctx)):
         """
     )
     recent_rows = await db.read_all(
-        "SELECT * FROM plugin_core_ai_provider_usage ORDER BY timestamp DESC LIMIT 20"
+        "SELECT * FROM plugin_core_ai_provider_usage ORDER BY timestamp DESC, rowid DESC LIMIT 20"
     )
 
     return {

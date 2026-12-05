@@ -45,7 +45,40 @@ const usage = ref<any>({
   total_input_tokens: 0,
   total_output_tokens: 0,
   breakdown_by_plugin: [],
+  recent_calls: [] as AiCall[],
 })
+const recentCalls = computed(() =>
+  ((usage.value.recent_calls || []) as AiCall[]).map(call => ({ ...call, tag: statusTag(call) })),
+)
+
+interface AiCall {
+  id: string
+  timestamp: string
+  calling_plugin: string
+  call_type: string
+  model: string
+  model_key: string | null
+  status: string
+}
+
+const BLOCKED_LABELS: Record<string, string> = {
+  blocked_budget: 'budget exceeded',
+  blocked_no_key: 'no API key',
+  blocked_no_decision_model: 'no decision model',
+}
+
+/** Only calls that weren't answered by the requested Model Key get a tag. */
+function statusTag(call: AiCall): { value: string; severity: 'warn' | 'danger' } | null {
+  if (call.status === 'error') return { value: 'error', severity: 'danger' }
+  if (call.status.startsWith('fallback_')) return { value: `${call.model_key} → default`, severity: 'warn' }
+  if (call.status in BLOCKED_LABELS) return { value: BLOCKED_LABELS[call.status], severity: 'warn' }
+  return null
+}
+
+function formatCallTime(timestamp: string) {
+  const date = new Date(timestamp)
+  return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+}
 
 function syncRowsFromSettings(data: any) {
   const models: Record<string, string> =
@@ -182,13 +215,22 @@ onMounted(() => {
     <div class="usage-header"><h4>Usage & cost</h4><Button label="Refresh" icon="pi pi-refresh" text @click="loadUsage" /></div>
     <div class="stats"><div><span>Month spend</span><strong>${{ usage.month_cost_usd?.toFixed(4) || '0.0000' }}</strong></div><div><span>All-time spend</span><strong>${{ usage.total_cost_usd?.toFixed(4) || '0.0000' }}</strong></div><div><span>Input tokens</span><strong>{{ usage.total_input_tokens?.toLocaleString() || '0' }}</strong></div><div><span>Output tokens</span><strong>{{ usage.total_output_tokens?.toLocaleString() || '0' }}</strong></div></div>
     <ul v-if="usage.breakdown_by_plugin?.length" class="usage-list"><li v-for="row in usage.breakdown_by_plugin" :key="row.calling_plugin"><span>{{ row.calling_plugin }}</span><Tag :value="`$${row.cost.toFixed(4)} (${row.call_count} calls)`" severity="secondary" /></li></ul>
+    <span id="recent-ai-calls" class="section-title">Recent AI calls</span>
+    <ul v-if="recentCalls.length" class="usage-list recent-calls" aria-labelledby="recent-ai-calls">
+      <li v-for="call in recentCalls" :key="call.id">
+        <span class="call-task">{{ call.calling_plugin }} · {{ call.call_type }}<small>{{ formatCallTime(call.timestamp) }}</small></span>
+        <span class="call-model"><small>{{ call.model || '—' }}</small><Tag v-if="call.tag" :value="call.tag.value" :severity="call.tag.severity" /></span>
+      </li>
+    </ul>
+    <small v-else>No AI calls yet.</small>
   </div>
 </template>
 <style scoped>
 .ai-settings { display: grid; gap: 1rem; }.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }.fields label { display: block; margin-bottom: .5rem; }.api-key, .models-section { grid-column: 1 / -1; }small, .stats span { color: var(--p-text-muted-color); }
-.models-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }.models-title { font-weight: 500; }
+.models-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }.models-title, .section-title { font-weight: 500; }
+.recent-calls li { flex-wrap: wrap; }.call-task, .call-model { display: flex; align-items: center; gap: .5rem; min-width: 0; overflow-wrap: anywhere; }.call-task small { margin-left: .25rem; white-space: nowrap; }.call-model { margin-left: auto; }
 .model-rows { display: grid; gap: .5rem; }.model-row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8.5rem, 1fr) 2fr auto; gap: .5rem; align-items: center; }.row-spacer { width: 2.5rem; }
 .budget-toggle, .actions, .usage-header, .usage-list li { display: flex; align-items: center; gap: .75rem; justify-content: space-between; }.budget-toggle label { margin: 0; }.actions { justify-content: flex-end; }h4 { margin: 0; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }.stats > div { padding: .75rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); background: var(--p-surface-50); }.stats strong { display: block; margin-top: .5rem; }.usage-list { padding: 0; list-style: none; display: grid; gap: .5rem; }
-@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.model-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.model-row { grid-template-columns: 1fr 1fr; }.call-task { flex-direction: column; align-items: flex-start; gap: 0; }.call-task small { margin-left: 0; } }
 </style>

@@ -28,6 +28,8 @@ for variable in ("GEMINI_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"):
 
 async def deterministic_completion(self, base_url, api_key, model, schema, prompt, images=None):
     """Replace only the outbound paid helper, not routes, validation or persistence."""
+    if "E2E_PROVIDER_FAILURE" in prompt:
+        raise RuntimeError("AI provider error (502): upstream down")
     if schema.__name__ == "RecipeDraftSchema":
         result = {"title": "Chickpea lemon soup", "description": "A bright weeknight soup", "servings": 3,
                   "language": "en", "ingredients": [{"name": "Chickpeas", "quantity": 400, "unit": "g"}],

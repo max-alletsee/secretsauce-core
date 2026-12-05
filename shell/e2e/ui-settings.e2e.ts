@@ -156,6 +156,43 @@ test('custom model key/value pairs defined in AI settings can be assigned to plu
   }
 })
 
+test('AI & Budget lists recent AI calls with the model used and a status tag for fallbacks, blocked calls and errors', async ({ page }) => {
+  await login(page)
+  const originalCustomize = await (await page.request.get('/api/plugins/core-customize-recipe/config')).json()
+  const recipe = { title: 'Pasta', language: 'en', ingredients: [{ name: 'Butter' }], steps: [{ instruction: 'Boil.' }] }
+  const customize = (customPrompt: string) => page.request.post('/api/x/core-customize-recipe/customize', { data: { custom_prompt: customPrompt, recipe } })
+  try {
+    expect((await customize('Make it vegan')).ok()).toBe(true)
+    // A Model Key that no longer exists falls back to 'default'.
+    await page.request.put('/api/plugins/core-customize-recipe/config', { data: { ...originalCustomize, adapt_model_key: 'gone' } })
+    expect((await customize('Make it vegan')).ok()).toBe(true)
+    await page.request.put('/api/plugins/core-customize-recipe/config', { data: originalCustomize })
+    // Never sent: no API key configured.
+    await page.request.put('/api/x/core-ai-provider/settings', { data: { openai_api_key: '' } })
+    expect((await customize('Make it vegan')).status()).toBe(503)
+    await page.request.put('/api/x/core-ai-provider/settings', { data: { openai_api_key: 'e2e-test-key' } })
+    // Sent, but the provider fails.
+    expect((await customize('E2E_PROVIDER_FAILURE')).ok()).toBe(false)
+
+    await page.goto('/settings?section=core-ai-provider')
+    const calls = page.locator('#settings-core-ai-provider').getByRole('list', { name: 'Recent AI calls', exact: true }).getByRole('listitem')
+    const [failed, blocked, fallback, ok] = [0, 1, 2, 3].map(index => calls.nth(index))
+
+    await expect(failed).toContainText('core-customize-recipe · customize_recipe')
+    await expect(failed.locator('.p-tag')).toHaveText('error')
+    await expect(failed.locator('.p-tag')).toHaveClass(/p-tag-danger/)
+    await expect(blocked.locator('.p-tag')).toHaveText('no API key')
+    await expect(blocked.locator('.p-tag')).toHaveClass(/p-tag-warn/)
+    await expect(fallback).toContainText('gpt-4o-mini')
+    await expect(fallback.locator('.p-tag')).toHaveText('gone → default')
+    await expect(fallback.locator('.p-tag')).toHaveClass(/p-tag-warn/)
+    await expect(ok).toContainText('gpt-4o-mini')
+    await expect(ok.locator('.p-tag')).toHaveCount(0)
+  } finally {
+    await page.request.put('/api/plugins/core-customize-recipe/config', { data: originalCustomize })
+  }
+})
+
 test('advanced settings section is collapsed by default and persists event log retention', async ({ page }) => {
   await login(page)
   await page.goto('/settings')
