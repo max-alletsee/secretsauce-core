@@ -1,4 +1,5 @@
 """Day slots through HTTP/lifespan, real noun writes and actual SSE delivery."""
+import json
 import asyncio
 
 import pytest
@@ -132,13 +133,12 @@ async def test_ai_planner_consumes_resolved_slots_or_household_fallback(tmp_path
         else:
             assert (await client.post('/api/plugins/core-timeline/disable')).status_code == 200
         assert (await client.post('/api/recipes', json={'title':'Slot Test Stew','language':'en'})).status_code == 201
-        outbound = AsyncMock(return_value=({'title':'Candidate pool','suggestions':[]}, 12, 8))
+        outbound = AsyncMock(return_value=(json.dumps({'title':'Candidate pool','suggestions':[]}), 12, 8, None))
         monkeypatch.setattr(app.state.kernel.services.get('core-ai-provider'), '_complete_openai_compatible', outbound)
         assert (await client.put('/api/x/core-ai-provider/settings', json={'provider':'openai','openai_api_key':'test-key'})).status_code == 200
         response = await client.post('/api/x/core-meal-planner-ai/generate', json={'start_date':DAY,'days':2})
         assert response.status_code == 200, response.text
         prompt = outbound.call_args.kwargs['prompt']
-        import json
         assert 'Available slots by date: ' in prompt
         days = json.loads(prompt.split('Available slots by date: ', 1)[1].splitlines()[0])
         assert days[DAY] == (['breakfast','brunch','dinner'] if timeline_enabled else ['breakfast','lunch','dinner'])
@@ -149,7 +149,7 @@ async def test_ai_planner_consumes_resolved_slots_or_household_fallback(tmp_path
 async def test_planner_invalid_calendar_dates_fail_before_paid_completion(tmp_path, monkeypatch, start):
     from unittest.mock import AsyncMock
     async with runtime(tmp_path) as (app, client):
-        outbound = AsyncMock(return_value=({'title':'Unused','suggestions':[]}, 12, 8))
+        outbound = AsyncMock(return_value=(json.dumps({'title':'Unused','suggestions':[]}), 12, 8, None))
         monkeypatch.setattr(app.state.kernel.services.get('core-ai-provider'), '_complete_openai_compatible', outbound)
         await client.put('/api/x/core-ai-provider/settings', json={'provider':'openai','openai_api_key':'test-key'})
         before = await app.state.kernel.db.read_all('SELECT * FROM plugin_core_meal_planner_plans')

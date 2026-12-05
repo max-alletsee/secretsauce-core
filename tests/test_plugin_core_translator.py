@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 import pytest
@@ -178,7 +179,7 @@ async def test_translator_single_and_bulk_task_model_keys(tmp_path: Path):
 
         async def fake_outbound(base_url, api_key, model, schema, prompt, images=None):
             seen_models.append(model)
-            return dict(MOCK_SPANISH_TRANSLATION), 20, 10
+            return json.dumps(MOCK_SPANISH_TRANSLATION), 20, 10, None
 
         with patch.object(ai_svc, "_complete_openai_compatible", side_effect=fake_outbound):
             res_single = await k.client.post(

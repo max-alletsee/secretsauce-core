@@ -1,4 +1,5 @@
 """Outside-in runtime tests for decision-model meal planning and condensed instructions."""
+import json
 import asyncio
 from datetime import date, timedelta
 from unittest.mock import AsyncMock
@@ -48,7 +49,7 @@ async def test_decision_model_end_to_end_with_background_condensation_and_exclus
 
         async def fake_complete_openai(base_url, api_key, model, schema, prompt, images=None):
             condensed_calls.append(prompt)
-            return {"condensed_instructions": "Sauté aromatics and simmer until tender."}, 30, 12
+            return json.dumps({"condensed_instructions": "Sauté aromatics and simmer until tender."}), 30, 12, None
 
         captured_decision: dict = {}
 
@@ -286,8 +287,8 @@ async def test_fallback_to_llm_when_no_decision_model_configured_and_empty_pool(
         async def fake_llm(base_url, api_key, model, schema, prompt, images=None):
             llm_calls.append({"model": model, "schema": schema.__name__, "prompt": prompt})
             if schema.__name__ == "MealPlanSchema":
-                return {"title": "Fallback Plan", "suggestions": [{"recipe_id": rec["id"], "recipe_title": rec["title"]}]}, 25, 10
-            return {"condensed_instructions": "Short summary."}, 10, 5
+                return json.dumps({"title": "Fallback Plan", "suggestions": [{"recipe_id": rec["id"], "recipe_title": rec["title"]}]}), 25, 10, None
+            return json.dumps({"condensed_instructions": "Short summary."}), 10, 5, None
 
         monkeypatch.setattr(ai_svc, "_complete_openai_compatible", fake_llm)
 
@@ -351,7 +352,7 @@ async def test_backfill_condensed_instructions_endpoint(tmp_path, monkeypatch):
         ).status_code == 200
 
         async def fake_llm(base_url, api_key, model, schema, prompt, images=None):
-            return {"condensed_instructions": "Brown beef and simmer with broth and veg for 1h."}, 20, 10
+            return json.dumps({"condensed_instructions": "Brown beef and simmer with broth and veg for 1h."}), 20, 10, None
 
         monkeypatch.setattr(ai_svc, "_complete_openai_compatible", fake_llm)
 

@@ -315,7 +315,7 @@ async def test_model_key_resolution_and_default_fallback(tmp_path: Path):
 
         async def fake_openai_compatible(base_url, api_key, model, schema, prompt, images=None):
             seen_models.append(model)
-            return "ok", 10, 5
+            return "ok", 10, 5, None
 
         with patch.object(svc, "_complete_openai_compatible", side_effect=fake_openai_compatible):
             await svc.complete(

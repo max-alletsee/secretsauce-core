@@ -9,6 +9,7 @@ import json
 import httpx
 import pytest
 
+from test_ai_call_log_runtime import stub_provider_transport
 from test_ui_household_runtime import runtime
 
 DRAFT = {"title": "Imported Soup", "ingredients": [{"name": "Leek"}], "steps": [{"instruction": "Simmer."}]}
@@ -67,11 +68,7 @@ async def _usage(client) -> dict:
 async def test_gemini_recipe_import_logs_every_billed_token(tmp_path, monkeypatch, route, body):
     async with runtime(tmp_path) as (app, client):
         stub_gemini_transport(monkeypatch)
-        response = await client.put(
-            "/api/x/core-ai-provider/settings",
-            json={"provider": "gemini", "gemini_api_key": "test-key"},
-        )
-        assert response.status_code == 200, response.text
+        await _configure_gemini(client)
 
         response = await client.post(f"/api/x/core-recipe-importer/{route}", json=body)
         assert response.status_code == 200, response.text
@@ -83,3 +80,75 @@ async def test_gemini_recipe_import_logs_every_billed_token(tmp_path, monkeypatc
             f"but Gemini billed {GEMINI_USAGE['totalTokenCount']}"
         )
         assert row["output_tokens"] == GEMINI_USAGE["candidatesTokenCount"] + GEMINI_USAGE["thoughtsTokenCount"]
+
+
+async def _configure_gemini(client) -> None:
+    response = await client.put(
+        "/api/x/core-ai-provider/settings",
+        json={"provider": "gemini", "gemini_api_key": "test-key"},
+    )
+    assert response.status_code == 200, response.text
+
+
+async def test_billed_gemini_call_with_unreadable_answer_still_logs_its_tokens(tmp_path, monkeypatch):
+    def truncated_answer(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={
+            "candidates": [{
+                "content": {"role": "model", "parts": [{"text": '{"title": "Imported So'}]},
+                "finishReason": "MAX_TOKENS",
+                "index": 0,
+            }],
+            "usageMetadata": GEMINI_USAGE,
+        })
+
+    async with runtime(tmp_path) as (app, client):
+        stub_gemini_transport(monkeypatch, truncated_answer)
+        await _configure_gemini(client)
+
+        response = await client.post("/api/x/core-recipe-importer/parse-text", json={"text": "Leek soup"})
+        assert response.status_code == 500, response.text
+
+        [row] = (await _usage(client))["recent_calls"]
+        assert row["status"] == "error"
+        assert row["input_tokens"] + row["output_tokens"] == GEMINI_USAGE["totalTokenCount"]
+        assert row["estimated_cost_usd"] > 0
+
+
+# OpenRouter chat completion usage: completion_tokens already include reasoning,
+# and `cost` is what OpenRouter charged, in credits (USD).
+OPENROUTER_USAGE = {
+    "prompt_tokens": 4213,
+    "completion_tokens": 2462,
+    "total_tokens": 6675,
+    "prompt_tokens_details": {"cached_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 1850},
+    "cost": 0.0123,
+}
+
+
+def _openrouter_chat_completion(request: httpx.Request) -> httpx.Response:
+    assert request.url.path.endswith("/chat/completions"), request.url
+    return httpx.Response(200, json={
+        "choices": [{"message": {"role": "assistant", "content": json.dumps(DRAFT)}, "finish_reason": "stop"}],
+        "usage": OPENROUTER_USAGE,
+    })
+
+
+async def test_openrouter_recipe_import_logs_the_cost_openrouter_reports(tmp_path, monkeypatch):
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, _openrouter_chat_completion)
+        response = await client.put("/api/x/core-ai-provider/settings", json={
+            "provider": "openrouter",
+            "openrouter_api_key": "test-key",
+            "models": {"default": "google/gemini-3-flash-preview"},
+        })
+        assert response.status_code == 200, response.text
+
+        response = await client.post("/api/x/core-recipe-importer/parse-text", json={"text": "Leek soup"})
+        assert response.status_code == 200, response.text
+
+        usage = await _usage(client)
+        [row] = usage["recent_calls"]
+        assert (row["input_tokens"], row["output_tokens"]) == (4213, 2462)
+        assert row["estimated_cost_usd"] == OPENROUTER_USAGE["cost"]
+        assert usage["month_cost_usd"] == OPENROUTER_USAGE["cost"]

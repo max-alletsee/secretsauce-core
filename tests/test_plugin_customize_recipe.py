@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 import pytest
@@ -372,7 +373,7 @@ async def test_customize_recipe_adapt_model_key_resolves_through_ai_provider(tmp
 
         async def fake_outbound(base_url, api_key, model, schema, prompt, images=None):
             seen_models.append(model)
-            return dict(MOCK_ADAPTED_RECIPE), 25, 15
+            return json.dumps(MOCK_ADAPTED_RECIPE), 25, 15, None
 
         with patch.object(ai_svc, "_complete_openai_compatible", side_effect=fake_outbound):
             res = await k.client.post(

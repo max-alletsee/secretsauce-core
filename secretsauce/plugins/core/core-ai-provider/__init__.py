@@ -349,18 +349,25 @@ class AIService:
         await self._ensure_can_send(settings, provider, calling_plugin, call_type, model_key, model)
 
         try:
-            result, in_tokens, out_tokens = await self._send_completion(
+            text, in_tokens, out_tokens, reported_cost = await self._send_completion(
                 settings, provider, model, schema, prompt, images
             )
         except Exception:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
             raise
 
-        cost = estimate_cost(provider, model, in_tokens, out_tokens)
-        await self._record_call(
-            calling_plugin, call_type, provider, model_key, model, status,
-            in_tokens=in_tokens, out_tokens=out_tokens, cost=cost,
-        )
+        # The provider has billed the call by now, even if its answer turns out unreadable.
+        usage = {
+            "in_tokens": in_tokens,
+            "out_tokens": out_tokens,
+            "cost": float(reported_cost) if reported_cost is not None else estimate_cost(provider, model, in_tokens, out_tokens),
+        }
+        try:
+            result = _parse_completion(schema, text)
+        except Exception:
+            await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR, **usage)
+            raise
+        await self._record_call(calling_plugin, call_type, provider, model_key, model, status, **usage)
         return result
 
     async def _send_completion(
@@ -371,7 +378,8 @@ class AIService:
         schema: type[BaseModel] | dict[str, Any] | None,
         prompt: str,
         images: list[dict[str, Any]] | None,
-    ) -> tuple[dict[str, Any] | str, int, int]:
+    ) -> tuple[str, int, int, float | None]:
+        """Returns the answer text, input tokens, output tokens and the provider-reported cost (if any)."""
         if provider == "gemini":
             return await self._complete_gemini(
                 api_key=self._api_key(settings, "gemini_api_key"),
@@ -709,7 +717,7 @@ class AIService:
         schema: type[BaseModel] | dict[str, Any] | None,
         prompt: str,
         images: list[dict[str, Any]] | None = None,
-    ) -> tuple[dict[str, Any] | str, int, int]:
+    ) -> tuple[str, int, int, float | None]:
         from google import genai
         from google.genai import types
 
@@ -755,14 +763,7 @@ class AIService:
             in_tokens = max(len(prompt) // 4, 1)
         if not out_tokens:
             out_tokens = max(len(text) // 4, 1)
-
-        if schema is not None:
-            if isinstance(schema, type) and issubclass(schema, BaseModel):
-                parsed = schema.model_validate_json(text)
-                return parsed.model_dump(), in_tokens, out_tokens
-            else:
-                return json.loads(text), in_tokens, out_tokens
-        return text, in_tokens, out_tokens
+        return text, in_tokens, out_tokens, None
 
     async def _complete_openai_compatible(
         self,
@@ -772,7 +773,7 @@ class AIService:
         schema: type[BaseModel] | dict[str, Any] | None,
         prompt: str,
         images: list[dict[str, Any]] | None = None,
-    ) -> tuple[dict[str, Any] | str, int, int]:
+    ) -> tuple[str, int, int, float | None]:
         messages: list[dict[str, Any]] = []
 
         if not images:
@@ -835,14 +836,17 @@ class AIService:
         usage = data.get("usage", {})
         in_tokens = usage.get("prompt_tokens") or max(len(prompt) // 4, 1)
         out_tokens = usage.get("completion_tokens") or max(len(text) // 4, 1)
+        # OpenRouter reports what it charged for every call; OpenAI does not.
+        reported_cost = float(usage["cost"]) if usage.get("cost") is not None else None
+        return text, in_tokens, out_tokens, reported_cost
 
-        if schema is not None:
-            if isinstance(schema, type) and issubclass(schema, BaseModel):
-                parsed = schema.model_validate_json(text)
-                return parsed.model_dump(), in_tokens, out_tokens
-            else:
-                return json.loads(text), in_tokens, out_tokens
-        return text, in_tokens, out_tokens
+
+def _parse_completion(schema: type[BaseModel] | dict[str, Any] | None, text: str) -> dict[str, Any] | str:
+    if schema is None:
+        return text
+    if isinstance(schema, type) and issubclass(schema, BaseModel):
+        return schema.model_validate_json(text).model_dump()
+    return json.loads(text)
 
 
 def _service(ctx: PluginContext) -> AIService:

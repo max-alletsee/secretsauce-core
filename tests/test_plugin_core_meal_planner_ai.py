@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 import pytest
@@ -209,10 +210,10 @@ async def test_meal_planner_generate_model_key_resolves_through_ai_provider(tmp_
 
         async def fake_outbound(base_url, api_key, model, schema, prompt, images=None):
             seen_models.append(model)
-            return {
+            return json.dumps({
                 "title": "Fast Plan",
                 "suggestions": [{"recipe_id": rec["id"], "recipe_title": "Dal"}],
-            }, 20, 10
+            }), 20, 10, None
 
         with patch.object(ai_svc, "_complete_openai_compatible", side_effect=fake_outbound):
             res = await k.client.post("/api/x/core-meal-planner-ai/generate", json={"days": 2})

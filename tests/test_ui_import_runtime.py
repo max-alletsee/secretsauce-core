@@ -1,4 +1,5 @@
 """Production HTTP/lifespan import path; only the outbound paid LLM is replaced."""
+import json
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock
 
@@ -62,7 +63,7 @@ async def test_extracted_draft_is_not_saved_until_real_recipe_write(tmp_path, mo
              "ingredients": [{"name": "Chickpeas", "quantity": 400, "unit": "g"}],
              "steps": [{"instruction": "Simmer for ten minutes."}], "tags": ["soup"]}
     async with runtime(tmp_path) as (kernel, client):
-        outbound = AsyncMock(return_value=(draft, 12, 8))
+        outbound = AsyncMock(return_value=(json.dumps(draft), 12, 8, None))
         monkeypatch.setattr(kernel.services.get("core-ai-provider"), "_complete_openai_compatible", outbound)
         assert (await client.put("/api/x/core-ai-provider/settings", json={"provider": "openai", "openai_api_key": "test-key"})).status_code == 200
         extracted = await client.post("/api/x/core-recipe-importer/parse-text", json={"text": "Chickpea soup", "auto_save": False})

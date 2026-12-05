@@ -1,5 +1,6 @@
 """Outside-in production-path tests for Recipe Sources."""
 
+import json
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 
@@ -208,7 +209,7 @@ async def test_recipe_sources_end_to_end_lifecycle(tmp_path, monkeypatch):
             "</head><body><p>400g chickpeas</p></body></html>"
         )
         with patch("secretsauce.net.fetch_public_text", AsyncMock(return_value=mock_html)), patch.object(
-            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(imported_draft, 10, 5))
+            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(json.dumps(imported_draft), 10, 5, None))
         ):
             parsed = await client.post(
                 "/api/x/core-recipe-importer/parse-url",
@@ -233,7 +234,7 @@ async def test_recipe_sources_end_to_end_lifecycle(tmp_path, monkeypatch):
             "tags": [],
         }
         with patch.object(
-            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(translated_payload, 10, 5))
+            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(json.dumps(translated_payload), 10, 5, None))
         ):
             tr = await client.post(
                 "/api/x/core-translator/translate",
@@ -252,7 +253,7 @@ async def test_recipe_sources_end_to_end_lifecycle(tmp_path, monkeypatch):
             "adaptation_summary": "Made vegan.",
         }
         with patch.object(
-            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(adapted_payload, 10, 5))
+            ai_svc, "_complete_openai_compatible", AsyncMock(return_value=(json.dumps(adapted_payload), 10, 5, None))
         ):
             cust = await client.post(
                 "/api/x/core-customize-recipe/customize",

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 import pytest
@@ -184,7 +185,7 @@ async def test_recipe_importer_task_model_keys_resolve_through_ai_provider(tmp_p
 
         async def fake_outbound(base_url, api_key, model, schema, prompt, images=None):
             seen_models.append(model)
-            return get_mock_recipe(), 25, 15
+            return json.dumps(get_mock_recipe()), 25, 15, None
 
         mock_html = "<html><body><h1>Banana Bread</h1></body></html>"
         with patch("secretsauce.net.fetch_public_text", AsyncMock(return_value=mock_html)), \
