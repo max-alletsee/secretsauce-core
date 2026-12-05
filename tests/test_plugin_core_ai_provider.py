@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
+from google.genai.types import GenerateContentResponseUsageMetadata as UsageMetadata
 from pydantic import BaseModel
 import pytest
 
@@ -43,7 +44,7 @@ async def test_gemini_driver_completion_with_schema(tmp_path: Path):
         await svc.update_settings({"gemini_api_key": "test-key"})
         mock_response = MagicMock()
         mock_response.text = '{"title": "Pancake Recipe", "count": 4}'
-        mock_response.usage_metadata = MagicMock(
+        mock_response.usage_metadata = UsageMetadata(
             prompt_token_count=120,
             candidates_token_count=45,
             total_token_count=165,
@@ -281,7 +282,7 @@ async def test_budget_disabled_allows_overage(tmp_path: Path):
 
         mock_response = MagicMock()
         mock_response.text = "OK"
-        mock_response.usage_metadata = MagicMock(prompt_token_count=10, candidates_token_count=5)
+        mock_response.usage_metadata = UsageMetadata(prompt_token_count=10, candidates_token_count=5)
         mock_client = MagicMock()
         mock_client.aio.models.generate_content = AsyncMock(return_value=mock_response)
 

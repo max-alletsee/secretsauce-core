@@ -746,8 +746,11 @@ class AIService:
         in_tokens = 0
         out_tokens = 0
         if hasattr(response, "usage_metadata") and response.usage_metadata:
-            in_tokens = getattr(response.usage_metadata, "prompt_token_count", 0) or 0
-            out_tokens = getattr(response.usage_metadata, "candidates_token_count", 0) or 0
+            usage = response.usage_metadata
+            in_tokens = usage.prompt_token_count or 0
+            # Thinking models bill their thoughts at the output rate, but
+            # candidates_token_count covers only the visible answer.
+            out_tokens = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
         if not in_tokens:
             in_tokens = max(len(prompt) // 4, 1)
         if not out_tokens:
