@@ -145,6 +145,7 @@ describe('registered meal planner sidebar (API boundary double)', () => {
 
     await clickButton('Settings', wrapper.element)
     await flushPromises()
+    expect(wrapper.text()).toContain('If its call fails, the default model from AI & Budget is used.')
     await clickButton('Backfill condensed instructions', wrapper.element)
     await flushPromises()
     expect(backfillCalled).toBe(true)

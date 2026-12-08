@@ -58,6 +58,7 @@ _Avoid_: LLM Call, AI Request, Prompt
 
 **Model Key**:
 The task-facing name under which a Model is registered in the household's AI settings (such as `default`, `decision`, or `fast`), which features refer to instead of naming a Model directly.
+A Model Key that isn't configured, or names a Decision Model where an LLM is needed, is served by the Model under `default`. The meal planner also falls back to `default` when the call to its chosen Model Key (Decision Model or LLM) fails.
 _Avoid_: Model ID, Model Alias, Model Slot
 
 **Model**:

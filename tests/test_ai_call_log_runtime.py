@@ -155,7 +155,7 @@ async def _customize(client):
     return await client.post("/api/x/core-customize-recipe/customize", json={"custom_prompt": "Make it vegan", "recipe": RECIPE})
 
 
-async def _generate_with_decision_model(client):
+async def _generate_plan(client):
     for title in ("Soup", "Salad"):
         assert (await client.post("/api/recipes", json={"title": title, "language": "en"})).status_code == 201
     return await client.post("/api/x/core-meal-planner-ai/generate", json={"days": 2})
@@ -163,15 +163,16 @@ async def _generate_with_decision_model(client):
 
 @pytest.mark.parametrize("status", sorted(BLOCKING_SETTINGS))
 @pytest.mark.parametrize(
-    ("trigger", "call_type", "model_key", "model"),
+    ("trigger", "call_type", "expected_rows"),
     [
-        (_customize, "customize_recipe", "default", "gpt-4o-mini"),
-        (_generate_with_decision_model, "meal_plan_generate", "decision", "gpt-6-luna"),
+        (_customize, "customize_recipe", [("default", "gpt-4o-mini")]),
+        # The planner's fallback to the default model is blocked the same way; newest row first.
+        (_generate_plan, "meal_plan_generate", [("default", "gpt-4o-mini"), ("decision", "gpt-6-luna")]),
     ],
     ids=["llm", "decision"],
 )
 async def test_ai_call_that_never_goes_out_is_logged_as_blocked(
-    tmp_path, monkeypatch, caplog, status, trigger, call_type, model_key, model
+    tmp_path, monkeypatch, caplog, status, trigger, call_type, expected_rows
 ):
     caplog.set_level(logging.INFO, logger=AI_LOGGER)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -193,49 +194,214 @@ async def test_ai_call_that_never_goes_out_is_logged_as_blocked(
         response = await trigger(client)
         assert response.status_code >= 500, response.text
 
-        [row] = await _recent_calls(client, call_type)
-        assert (row["model_key"], row["model"], row["status"]) == (model_key, model, status)
-        assert (row["input_tokens"], row["output_tokens"], row["estimated_cost_usd"]) == (0, 0, 0)
+        rows = await _recent_calls(client, call_type)
+        assert [(r["model_key"], r["model"], r["status"]) for r in rows] == [(k, m, status) for k, m in expected_rows]
+        assert all((r["input_tokens"], r["output_tokens"], r["estimated_cost_usd"]) == (0, 0, 0) for r in rows)
         assert not [r for r in sent if r.url.path.endswith(("/chat/completions", "/decisions"))]
-        assert any(f"requested={model_key} used={model} status={status}" in line for line in _log_lines(caplog, logging.WARNING))
+        for k, m in expected_rows:
+            assert any(f"requested={k} used={m} status={status}" in line for line in _log_lines(caplog, logging.WARNING))
 
 
-@pytest.mark.parametrize(
-    ("trigger", "call_type", "model_key", "model"),
-    [
-        (_customize, "customize_recipe", "default", "gpt-4o-mini"),
-        (_generate_with_decision_model, "meal_plan_generate", "decision", "gpt-6-luna"),
-    ],
-    ids=["llm", "decision"],
-)
-async def test_provider_failure_is_logged_as_error_and_still_raised(
-    tmp_path, monkeypatch, caplog, trigger, call_type, model_key, model
-):
+async def test_provider_failure_is_logged_as_error_and_still_raised(tmp_path, monkeypatch, caplog):
     caplog.set_level(logging.INFO, logger=AI_LOGGER)
 
-    def provider_down(request):
-        if json.loads(request.content).get("model") == model:
-            return httpx.Response(502, text="upstream down")
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, lambda request: httpx.Response(502, text="upstream down"))
+        await _configure_openai(client)
+
+        response = await _customize(client)
+        assert response.status_code >= 500
+
+        [row] = await _recent_calls(client, "customize_recipe")
+        assert (row["model_key"], row["model"], row["status"]) == ("default", "gpt-4o-mini", "error")
+        assert (row["input_tokens"], row["output_tokens"], row["estimated_cost_usd"]) == (0, 0, 0)
+        assert (
+            "ai call plugin=core-customize-recipe type=customize_recipe requested=default used=gpt-4o-mini status=error"
+            in _log_lines(caplog, logging.ERROR)
+        )
+
+
+# --- The meal planner uses the chosen Model Key (decision model or LLM) and falls back to 'default' ---
+
+PLANNER_LOGGER = "secretsauce.plugin.core-meal-planner-ai"
+PLANNER_MODELS = {
+    "models": {"default": "gpt-4o-mini", "decision": "gpt-6-luna", "lite": "gpt-4o-nano"},
+    "model_classes": {"default": "llm", "decision": "decision", "lite": "llm"},
+}
+
+
+def _is_decision(request: httpx.Request) -> bool:
+    return request.url.path.endswith("/decisions")
+
+
+def _timeout(request):
+    raise httpx.ReadTimeout("timed out", request=request)
+
+
+def _upstream_down(request):
+    return httpx.Response(502, text="upstream down")
+
+
+def _failing_model(model: str):
+    """Provider handler where only `model` is down; every other model answers."""
+    def handler(request):
+        return _upstream_down(request) if json.loads(request.content).get("model") == model else _chat_completion(request)
+    return handler
+
+
+async def _choose_planner_models(client, generate_model_key: str, condense_model_key: str = "default") -> None:
+    config = {"generate_model_key": generate_model_key, "condense_model_key": condense_model_key}
+    response = await client.put("/api/plugins/core-meal-planner-ai/config", json=config)
+    assert response.status_code == 200, response.text
+
+
+def _planner_warnings(caplog) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.name == PLANNER_LOGGER and r.levelno == logging.WARNING]
+
+
+def _call_rows(rows: list[dict]) -> list[tuple]:
+    return [(r["model_key"], r["model"], r["status"]) for r in rows]
+
+
+DECISION_CALL_FAILURES = {
+    "model_not_found": lambda request: httpx.Response(404, json={"error": {"message": "Requested model not found."}}),
+    "provider_down": _upstream_down,
+    "timeout": _timeout,
+    "no_answers": lambda request: httpx.Response(200, json={"usage": {}}),
+}
+
+
+@pytest.mark.parametrize("failure", sorted(DECISION_CALL_FAILURES))
+async def test_failed_decision_call_falls_back_to_default_model(tmp_path, monkeypatch, caplog, failure):
+    caplog.set_level(logging.INFO)
+
+    def handler(request):
+        return DECISION_CALL_FAILURES[failure](request) if _is_decision(request) else _chat_completion(request)
+
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, handler)
+        await _configure_openai(client, **PLANNER_MODELS)
+
+        response = await _generate_plan(client)
+        assert response.status_code == 200, response.text
+        assert response.json()["mode"] == "llm"
+        assert {s["recipe_title"] for s in response.json()["suggestions"]} == {"Soup", "Salad"}
+
+        assert _call_rows(await _recent_calls(client, "meal_plan_generate")) == [
+            ("default", "gpt-4o-mini", "ok"),
+            ("decision", "gpt-6-luna", "error"),
+        ]
+        assert any("falling back to the default model" in line for line in _planner_warnings(caplog))
+
+
+UNUSABLE_DECISION_ANSWERS = {
+    "no_answer_for_question": [],
+    "choice_outside_candidates": [
+        {"name": "meal_choice", "type": "choice", "choice": "not-a-recipe",
+         "probabilities": {"not-a-recipe": 1.0}, "confidence": 1.0},
+    ],
+}
+
+
+@pytest.mark.parametrize("answer", sorted(UNUSABLE_DECISION_ANSWERS))
+async def test_decision_answer_without_a_usable_choice_falls_back_to_default_model(tmp_path, monkeypatch, answer):
+    def handler(request):
+        if _is_decision(request):
+            return httpx.Response(200, json={"answers": UNUSABLE_DECISION_ANSWERS[answer], "usage": {"input_tokens": 40}})
         return _chat_completion(request)
 
     async with runtime(tmp_path) as (app, client):
-        stub_provider_transport(monkeypatch, app, provider_down)
-        await _configure_openai(
-            client,
-            models={"default": "gpt-4o-mini", "decision": "gpt-6-luna"},
-            model_classes={"default": "llm", "decision": "decision"},
-        )
+        stub_provider_transport(monkeypatch, app, handler)
+        await _configure_openai(client, **PLANNER_MODELS)
 
-        response = await trigger(client)
+        response = await _generate_plan(client)
+        assert response.status_code == 200, response.text
+        assert response.json()["mode"] == "llm"
+        assert {s["recipe_title"] for s in response.json()["suggestions"]} == {"Soup", "Salad"}
+
+        assert _call_rows(await _recent_calls(client, "meal_plan_generate")) == [
+            ("default", "gpt-4o-mini", "ok"),
+            ("decision", "gpt-6-luna", "ok"),
+        ]
+
+
+async def test_failed_llm_model_key_falls_back_to_default_model(tmp_path, monkeypatch, caplog):
+    caplog.set_level(logging.INFO)
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, _failing_model("gpt-4o-nano"))
+        await _configure_openai(client, **PLANNER_MODELS)
+        await _choose_planner_models(client, "lite")
+
+        response = await _generate_plan(client)
+        assert response.status_code == 200, response.text
+        assert response.json()["mode"] == "llm"
+        assert {s["recipe_title"] for s in response.json()["suggestions"]} == {"Soup", "Salad"}
+
+        assert _call_rows(await _recent_calls(client, "meal_plan_generate")) == [
+            ("default", "gpt-4o-mini", "ok"),
+            ("lite", "gpt-4o-nano", "error"),
+        ]
+        assert any("falling back to the default model" in line for line in _planner_warnings(caplog))
+
+
+@pytest.mark.parametrize(
+    ("generate_model_key", "chosen_row"),
+    [("decision", ("decision", "gpt-6-luna", "error")), ("lite", ("lite", "gpt-4o-nano", "error"))],
+    ids=["decision", "llm"],
+)
+async def test_meal_plan_fails_when_chosen_and_default_model_both_fail(
+    tmp_path, monkeypatch, generate_model_key, chosen_row
+):
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, _upstream_down)
+        await _configure_openai(client, **PLANNER_MODELS)
+        await _choose_planner_models(client, generate_model_key)
+
+        response = await _generate_plan(client)
         assert response.status_code >= 500
 
-        [row] = await _recent_calls(client, call_type)
-        assert (row["model_key"], row["model"], row["status"]) == (model_key, model, "error")
-        assert (row["input_tokens"], row["output_tokens"], row["estimated_cost_usd"]) == (0, 0, 0)
-        assert (
-            f"ai call plugin={row['calling_plugin']} type={call_type} requested={model_key} used={model} status=error"
-            in _log_lines(caplog, logging.ERROR)
-        )
+        assert _call_rows(await _recent_calls(client, "meal_plan_generate")) == [
+            ("default", "gpt-4o-mini", "error"),
+            chosen_row,
+        ]
+        assert (await client.get("/api/x/core-meal-planner-ai/plans")).json() == []
+
+
+@pytest.mark.parametrize(
+    ("generate_model_key", "row"),
+    [("default", ("default", "gpt-4o-mini", "error")), ("jev", ("jev", "gpt-4o-mini", "error"))],
+    ids=["default-key", "deleted-key"],
+)
+async def test_call_already_served_by_default_model_is_not_retried(tmp_path, monkeypatch, generate_model_key, row):
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, _upstream_down)
+        await _configure_openai(client, **PLANNER_MODELS)
+        await _choose_planner_models(client, generate_model_key)
+
+        response = await _generate_plan(client)
+        assert response.status_code >= 500
+        assert _call_rows(await _recent_calls(client, "meal_plan_generate")) == [row]
+
+
+async def test_failed_condensation_model_key_falls_back_to_default_model(tmp_path, monkeypatch):
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, _failing_model("gpt-4o-nano"))
+        await _configure_openai(client, **PLANNER_MODELS)
+        await _choose_planner_models(client, "decision", condense_model_key="lite")
+
+        recipe = await _create_recipe(client)  # the recipe event enqueues a condensation job
+
+        async def condensed():
+            return await app.state.kernel.db.read_one(
+                "SELECT condensed_instructions FROM plugin_core_meal_planner_condensed_instructions WHERE recipe_id = ?",
+                (recipe["id"],),
+            )
+
+        assert (await _eventually(condensed))["condensed_instructions"] == "Boil and serve."
+        assert _call_rows(await _recent_calls(client, "recipe_condense_instructions")) == [
+            ("default", "gpt-4o-mini", "ok"),
+            ("lite", "gpt-4o-nano", "error"),
+        ]
 
 
 async def _create_recipe(client) -> dict:

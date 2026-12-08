@@ -134,6 +134,7 @@ async function backfillCondensed() {
             optionValue="value"
             fluid
           />
+          <small class="settings-hint">A decision model or an LLM. If its call fails, the default model from AI &amp; Budget is used.</small>
         </div>
         <div>
           <label for="planner-condense-model-key">Instruction condensation model key</label>
@@ -184,6 +185,11 @@ async function backfillCondensed() {
   display: block;
   margin-bottom: .35rem;
   font-size: .875rem;
+}
+.settings-hint {
+  display: block;
+  margin-top: .35rem;
+  color: var(--p-text-muted-color);
 }
 .settings-actions {
   display: flex;

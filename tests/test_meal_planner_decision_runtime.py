@@ -2,7 +2,6 @@
 import json
 import asyncio
 from datetime import date, timedelta
-from unittest.mock import AsyncMock
 
 import pytest
 
@@ -239,36 +238,6 @@ async def test_decision_model_end_to_end_with_background_condensation_and_exclus
             return row is None
 
         await _eventually(pasta_cache_removed)
-
-
-async def test_decision_error_surfaces_instead_of_falling_back_to_llm(tmp_path, monkeypatch):
-    """When a decision model IS configured and fails, surface the error — never silently call LLM."""
-    async with runtime(tmp_path) as (app, client):
-        ai_svc = app.state.kernel.services.get("core-ai-provider")
-        assert (
-            await client.put(
-                "/api/x/core-ai-provider/settings",
-                json={
-                    "provider": "openai",
-                    "openai_api_key": "test-key",
-                    "models": {"default": "gpt-4o-mini", "decision": "gpt-6-luna"},
-                    "model_classes": {"default": "llm", "decision": "decision"},
-                },
-            )
-        ).status_code == 200
-
-        for title in ("Soup", "Salad"):
-            assert (await client.post("/api/recipes", json={"title": title, "language": "en"})).status_code == 201
-
-        llm_mock = AsyncMock(side_effect=AssertionError("LLM must not be called when decision model fails"))
-        decision_mock = AsyncMock(side_effect=RuntimeError("OpenAI Decisions API error (502): upstream down"))
-        monkeypatch.setattr(ai_svc, "_complete_openai_compatible", llm_mock)
-        monkeypatch.setattr(ai_svc, "_decide_openai", decision_mock)
-
-        res = await client.post("/api/x/core-meal-planner-ai/generate", json={"days": 2})
-        assert res.status_code >= 500
-        assert decision_mock.await_count == 1
-        assert llm_mock.await_count == 0
 
 
 async def test_fallback_to_llm_when_no_decision_model_configured_and_empty_pool(tmp_path, monkeypatch):

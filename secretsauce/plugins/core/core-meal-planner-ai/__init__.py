@@ -177,6 +177,53 @@ def _format_recipe_decision_view(recipe: dict[str, Any], condensed_instructions:
     return " | ".join(p for p in parts if p)
 
 
+async def _complete_with_default_fallback(
+    ctx: PluginContext, ai_svc: Any, model_key: str, **complete_kwargs: Any
+) -> Any:
+    """Ask `model_key` for a completion; if that call fails, ask the `default` model once.
+
+    No retry when the failed call was already served by the default model: the key is
+    `default`, isn't configured (the provider served `default`), or maps to the same model.
+    """
+    try:
+        return await ai_svc.complete(model_key=model_key, **complete_kwargs)
+    except Exception as exc:
+        if not await _served_by_other_than_default(ai_svc, model_key):
+            raise
+        ctx.log.warning("Model key '%s' failed; falling back to the default model: %s", model_key, exc)
+    return await ai_svc.complete(model_key="default", **complete_kwargs)
+
+
+async def _served_by_other_than_default(ai_svc: Any, model_key: str) -> bool:
+    if model_key == "default" or not hasattr(ai_svc, "get_model_definition"):
+        return False
+    chosen = await ai_svc.get_model_definition(model_key)
+    default = await ai_svc.get_model_definition("default")
+    return chosen is not None and chosen["model_class"] == "llm" and chosen["model"] != (default or {}).get("model")
+
+
+def _rank_by_decision(
+    answers: dict[str, Any], candidates: list[dict[str, Any]]
+) -> list[tuple[dict[str, Any], float]]:
+    """Candidates ordered by the decision model's probabilities, best first.
+
+    Raises ValueError when the answer gives no candidate any weight, so the caller can fall back.
+    """
+    answer = answers.get("meal_choice") or {}
+    raw_probs = answer.get("probabilities") or {}
+    probs: dict[str, float] = {
+        str(k): float(v) for k, v in raw_probs.items()
+    } if isinstance(raw_probs, dict) else {}
+    if not probs and answer.get("choice"):
+        probs[str(answer["choice"])] = float(answer.get("confidence") or 1.0)
+    if not any(probs.get(r["id"], 0.0) > 0 for r in candidates):
+        raise ValueError("Decision answer chose none of the candidate recipes")
+    return sorted(
+        [(r, probs.get(r["id"], 0.0)) for r in candidates],
+        key=lambda item: (-item[1], str(item[0].get("title", "")).lower(), item[0]["id"]),
+    )
+
+
 async def _suggestion(ctx: PluginContext, suggestion_id: str, conn: Any = None) -> dict[str, Any]:
     row = await ctx.db.read_one(
         "SELECT * FROM plugin_core_meal_planner_suggestions WHERE id = ?", (suggestion_id,), conn=conn
@@ -293,14 +340,16 @@ async def condense_recipe_instructions(
 
     condense_key = ctx.config.get("condense_model_key") or "default"
     try:
-        result = await ai_svc.complete(
+        result = await _complete_with_default_fallback(
+            ctx,
+            ai_svc,
+            condense_key,
             schema=CondensedInstructionsSchema,
             prompt=prompt,
             call_type="recipe_condense_instructions",
             calling_plugin="core-meal-planner-ai",
-            model_key=condense_key,
         )
-    except SecretSauceError as exc:
+    except Exception as exc:
         ctx.log.info("Skipping instruction condensation for %s: %s", recipe_id, exc)
         return {"status": "skipped", "reason": str(exc), "recipe_id": recipe_id}
 
@@ -399,10 +448,12 @@ async def generate_plan_endpoint(req: GeneratePlanRequest, ctx: PluginContext = 
     plan_id = str(uuid.uuid4())
     saved_suggestions: list[dict[str, Any]] = []
 
+    # Stays None when the decision model can't serve the plan; the LLM path below then
+    # asks the default model.
+    ranked_candidates: list[tuple[dict[str, Any], float]] | None = None
     if use_decision:
-        title = f"{req.days}-Day Meal Plan Candidates"
         if len(eligible_recipes) == 1:
-            ranked_candidates: list[tuple[dict[str, Any], float]] = [(eligible_recipes[0], 1.0)]
+            ranked_candidates = [(eligible_recipes[0], 1.0)]
         else:
             candidates = (
                 random.sample(eligible_recipes, MAX_DECISION_CHOICES)
@@ -439,26 +490,22 @@ async def generate_plan_endpoint(req: GeneratePlanRequest, ctx: PluginContext = 
                     "criteria": criteria,
                 }
             }
-            answers = await ai_svc.decide(
-                state=state,
-                questions=questions,
-                call_type="meal_plan_generate",
-                calling_plugin="core-meal-planner-ai",
-                model_key=configured_key,
-            )
-            answer = answers.get("meal_choice") or {}
-            raw_probs = answer.get("probabilities") or {}
-            probs: dict[str, float] = {
-                str(k): float(v) for k, v in raw_probs.items()
-            } if isinstance(raw_probs, dict) else {}
-            if not probs and answer.get("choice"):
-                probs[str(answer["choice"])] = float(answer.get("confidence") or 1.0)
+            try:
+                answers = await ai_svc.decide(
+                    state=state,
+                    questions=questions,
+                    call_type="meal_plan_generate",
+                    calling_plugin="core-meal-planner-ai",
+                    model_key=configured_key,
+                )
+                ranked_candidates = _rank_by_decision(answers, candidates)
+            except Exception as exc:
+                ctx.log.warning(
+                    "Decision model key '%s' failed; falling back to the default model: %s", configured_key, exc
+                )
 
-            ranked_candidates = sorted(
-                [(r, probs.get(r["id"], 0.0)) for r in candidates],
-                key=lambda item: (-item[1], str(item[0].get("title", "")).lower(), item[0]["id"]),
-            )
-
+    if ranked_candidates is not None:
+        title = f"{req.days}-Day Meal Plan Candidates"
         async with ctx.db.transaction() as tx:
             await tx.execute(
                 """
@@ -516,7 +563,7 @@ async def generate_plan_endpoint(req: GeneratePlanRequest, ctx: PluginContext = 
             "mode": "decision",
         }
 
-    # Regular LLM path (explicit LLM key or fallback when no decision model is configured)
+    # LLM path: an LLM key was chosen, the chosen key isn't configured, or the decision model failed.
     library = {r["id"]: r for r in eligible_recipes}
     recipes_summary = [
         {"id": r["id"], "title": r["title"], "tags": r.get("tags", [])} for r in eligible_recipes
@@ -551,14 +598,16 @@ async def generate_plan_endpoint(req: GeneratePlanRequest, ctx: PluginContext = 
         "Return structured meal plan candidates ordered from best match to least match."
     )
 
-    # Pass the configured key even when it isn't defined: the provider then falls back to
-    # 'default' itself and records that fallback in the AI Call Log.
-    result = await ai_svc.complete(
+    # Pass a chosen LLM key even when it isn't defined: the provider then serves 'default'
+    # itself and records that fallback in the AI Call Log.
+    result = await _complete_with_default_fallback(
+        ctx,
+        ai_svc,
+        "default" if use_decision else configured_key,
         schema=MealPlanSchema,
         prompt=ai_prompt,
         call_type="meal_plan_generate",
         calling_plugin="core-meal-planner-ai",
-        model_key=configured_key,
     )
     if not isinstance(result, dict):
         result = json.loads(result)
