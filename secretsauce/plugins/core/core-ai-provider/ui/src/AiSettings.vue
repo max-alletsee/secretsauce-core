@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useSecretSauce } from '@secretsauce/ui'
 
 type ModelClass = 'llm' | 'decision'
@@ -9,6 +9,16 @@ interface ModelRow {
   key: string
   value: string
   modelClass: ModelClass
+}
+
+interface Price {
+  input: number
+  output: number
+}
+
+interface PriceInput {
+  input: number | null
+  output: number | null
 }
 
 const ss = useSecretSauce(), saving = ref(false), error = ref('')
@@ -22,6 +32,7 @@ const form = ref<any>({
   openrouter_api_key: '',
   enforce_budget: false,
   monthly_budget: 10,
+  prices: {},
 })
 const defaultModel = ref('gemini-3.8-flash')
 const decisionModel = ref('')
@@ -39,9 +50,38 @@ const providers = [
   { id: 'openrouter', label: 'OpenRouter' },
 ]
 const keyName = computed(() => `${form.value.provider}_api_key`)
+
+/** Today's built-in prices, USD per 1M tokens, keyed by Model. */
+const builtInPrices = ref<Record<string, Price>>({})
+/** The household's own prices being edited; empty fields mean "use the built-in price". */
+const ownPrices = ref<Record<string, PriceInput>>({})
+const pricedModels = computed(() => [
+  ...new Set([defaultModel.value, decisionModel.value, ...customModels.value.map(row => row.value)].map(name => name.trim()).filter(Boolean)),
+])
+watch(pricedModels, models => {
+  for (const model of models) ownPrices.value[model] ??= { input: null, output: null }
+}, { immediate: true })
+
+function syncPricesFromSettings(data: any) {
+  const saved: Record<string, Price> = data?.prices && typeof data.prices === 'object' ? data.prices : {}
+  ownPrices.value = Object.fromEntries(Object.entries(saved).map(([model, price]) => [model, { input: price.input, output: price.output }]))
+  for (const model of pricedModels.value) ownPrices.value[model] ??= { input: null, output: null }
+}
+
+function hasOwnPrice(model: string) {
+  const own = ownPrices.value[model]
+  return own?.input != null && own?.output != null
+}
+
+function pricePlaceholder(model: string, side: 'input' | 'output') {
+  const builtIn = builtInPrices.value[model]
+  return builtIn ? String(builtIn[side]) : 'not set'
+}
+
 const usage = ref<any>({
   total_cost_usd: 0,
   month_cost_usd: 0,
+  month_unpriced_calls: 0,
   total_input_tokens: 0,
   total_output_tokens: 0,
   breakdown_by_plugin: [],
@@ -59,6 +99,7 @@ interface AiCall {
   model: string
   model_key: string | null
   status: string
+  estimated_cost_usd: number | null
 }
 
 const BLOCKED_LABELS: Record<string, string> = {
@@ -73,6 +114,13 @@ function statusTag(call: AiCall): { value: string; severity: 'warn' | 'danger' }
   if (call.status.startsWith('fallback_')) return { value: `${call.model_key} → default`, severity: 'warn' }
   if (call.status in BLOCKED_LABELS) return { value: BLOCKED_LABELS[call.status], severity: 'warn' }
   return null
+}
+
+/** A call's cost; blocked calls never went out, so they have none to show. */
+function callCost(call: AiCall) {
+  if (call.status.startsWith('blocked_')) return ''
+  if (call.estimated_cost_usd == null) return 'no price'
+  return `$${call.estimated_cost_usd.toFixed(4)}`
 }
 
 function formatCallTime(timestamp: string) {
@@ -114,8 +162,17 @@ async function loadSettings() {
     const loaded = await ss.api.get('/api/x/core-ai-provider/settings')
     Object.assign(form.value, loaded)
     syncRowsFromSettings(loaded)
+    syncPricesFromSettings(loaded)
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to load AI settings'
+  }
+}
+
+async function loadPrices() {
+  try {
+    builtInPrices.value = (await ss.api.get('/api/x/core-ai-provider/prices')).built_in || {}
+  } catch (failure: any) {
+    error.value = failure?.message || 'Failed to load AI prices'
   }
 }
 
@@ -156,12 +213,24 @@ async function saveSettings() {
     models[k] = v
     modelClasses[k] = row.modelClass === 'decision' ? 'decision' : 'llm'
   }
+  // Only prices of models still configured are kept.
+  const prices: Record<string, Price> = {}
+  for (const model of pricedModels.value) {
+    const own = ownPrices.value[model]
+    if (own?.input == null && own?.output == null) continue
+    if (own.input == null || own.output == null) {
+      error.value = `Enter both an input and an output price for ${model}, or neither to use the built-in price`
+      return
+    }
+    prices[model] = { input: own.input, output: own.output }
+  }
   saving.value = true
   try {
-    const payload = { ...form.value, model: models.default, models, model_classes: modelClasses }
+    const payload = { ...form.value, model: models.default, models, model_classes: modelClasses, prices }
     const saved = await ss.api.put('/api/x/core-ai-provider/settings', payload)
     Object.assign(form.value, saved)
     syncRowsFromSettings(saved)
+    syncPricesFromSettings(saved)
     ss.notify({ level: 'success', message: 'AI settings updated successfully.' })
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to update AI settings'
@@ -172,6 +241,7 @@ async function saveSettings() {
 
 onMounted(() => {
   loadSettings()
+  loadPrices()
   loadUsage()
 })
 </script>
@@ -207,30 +277,46 @@ onMounted(() => {
           </div>
         </div>
       </div>
+      <div class="prices-section">
+        <span id="ai-prices-title" class="section-title">Prices (USD per 1M tokens)</span>
+        <small>Leave a price empty to use the built-in one.<template v-if="form.provider === 'openrouter'"> OpenRouter reports what each call cost; these prices are only used when it doesn't.</template></small>
+        <div class="price-rows" role="group" aria-labelledby="ai-prices-title">
+          <div class="price-row price-header" aria-hidden="true"><span>Model</span><span>Input</span><span>Output</span></div>
+          <div v-for="(model, idx) in pricedModels" :key="model" class="price-row">
+            <span class="price-model">{{ model }}<small v-if="!builtInPrices[model] && !hasOwnPrice(model)" class="price-missing">No price: calls are logged without a cost</small></span>
+            <template v-if="ownPrices[model]">
+              <InputNumber v-model="ownPrices[model].input" :inputId="`ai-price-input-${idx}`" :aria-label="`Input price for ${model}`" :placeholder="pricePlaceholder(model, 'input')" :min="0" :maxFractionDigits="4" class="price-input" fluid />
+              <InputNumber v-model="ownPrices[model].output" :inputId="`ai-price-output-${idx}`" :aria-label="`Output price for ${model}`" :placeholder="pricePlaceholder(model, 'output')" :min="0" :maxFractionDigits="4" class="price-output" fluid />
+            </template>
+          </div>
+        </div>
+      </div>
       <div class="budget-toggle"><ToggleSwitch inputId="enforce-budget" v-model="form.enforce_budget" /><label for="enforce-budget">Enforce monthly budget limit</label></div>
       <div><label for="ai-budget">Monthly budget limit ($)</label><InputNumber inputId="ai-budget" v-model="form.monthly_budget" :min="0" :step=".5" :maxFractionDigits="2" fluid /></div>
     </div>
     <div class="actions"><Button label="Save Settings" class="save-btn" icon="pi pi-check" :loading="saving" @click="saveSettings" /></div>
     <Divider />
     <div class="usage-header"><h4>Usage & cost</h4><Button label="Refresh" icon="pi pi-refresh" text @click="loadUsage" /></div>
+    <Message v-if="usage.month_unpriced_calls" severity="warn" class="unpriced-warning">{{ usage.month_unpriced_calls }} AI {{ usage.month_unpriced_calls === 1 ? 'call' : 'calls' }} this month used a model without a price and {{ usage.month_unpriced_calls === 1 ? 'is' : 'are' }} not in the month spend. Set its price under Prices.</Message>
     <div class="stats"><div><span>Month spend</span><strong>${{ usage.month_cost_usd?.toFixed(4) || '0.0000' }}</strong></div><div><span>All-time spend</span><strong>${{ usage.total_cost_usd?.toFixed(4) || '0.0000' }}</strong></div><div><span>Input tokens</span><strong>{{ usage.total_input_tokens?.toLocaleString() || '0' }}</strong></div><div><span>Output tokens</span><strong>{{ usage.total_output_tokens?.toLocaleString() || '0' }}</strong></div></div>
     <ul v-if="usage.breakdown_by_plugin?.length" class="usage-list"><li v-for="row in usage.breakdown_by_plugin" :key="row.calling_plugin"><span>{{ row.calling_plugin }}</span><Tag :value="`$${row.cost.toFixed(4)} (${row.call_count} calls)`" severity="secondary" /></li></ul>
     <span id="recent-ai-calls" class="section-title">Recent AI calls</span>
     <ul v-if="recentCalls.length" class="usage-list recent-calls" aria-labelledby="recent-ai-calls">
       <li v-for="call in recentCalls" :key="call.id">
         <span class="call-task">{{ call.calling_plugin }} · {{ call.call_type }}<small>{{ formatCallTime(call.timestamp) }}</small></span>
-        <span class="call-model"><small>{{ call.model || '—' }}</small><Tag v-if="call.tag" :value="call.tag.value" :severity="call.tag.severity" /></span>
+        <span class="call-model"><small>{{ call.model || '—' }}</small><small v-if="callCost(call)" class="call-cost">{{ callCost(call) }}</small><Tag v-if="call.tag" :value="call.tag.value" :severity="call.tag.severity" /></span>
       </li>
     </ul>
     <small v-else>No AI calls yet.</small>
   </div>
 </template>
 <style scoped>
-.ai-settings { display: grid; gap: 1rem; }.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }.fields label { display: block; margin-bottom: .5rem; }.api-key, .models-section { grid-column: 1 / -1; }small, .stats span { color: var(--p-text-muted-color); }
+.ai-settings { display: grid; gap: 1rem; }.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }.fields label { display: block; margin-bottom: .5rem; }.api-key, .models-section, .prices-section { grid-column: 1 / -1; }small, .stats span { color: var(--p-text-muted-color); }
 .models-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }.models-title, .section-title { font-weight: 500; }
 .recent-calls li { flex-wrap: wrap; }.call-task, .call-model { display: flex; align-items: center; gap: .5rem; min-width: 0; overflow-wrap: anywhere; }.call-task small { margin-left: .25rem; white-space: nowrap; }.call-model { margin-left: auto; }
+.prices-section { display: grid; gap: .5rem; }.price-rows { display: grid; gap: .5rem; }.price-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; align-items: center; }.price-header span { color: var(--p-text-muted-color); font-size: .875rem; }.price-model { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }.price-missing { color: var(--p-orange-600, var(--p-text-muted-color)); }
 .model-rows { display: grid; gap: .5rem; }.model-row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8.5rem, 1fr) 2fr auto; gap: .5rem; align-items: center; }.row-spacer { width: 2.5rem; }
 .budget-toggle, .actions, .usage-header, .usage-list li { display: flex; align-items: center; gap: .75rem; justify-content: space-between; }.budget-toggle label { margin: 0; }.actions { justify-content: flex-end; }h4 { margin: 0; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }.stats > div { padding: .75rem; border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); background: var(--p-surface-50); }.stats strong { display: block; margin-top: .5rem; }.usage-list { padding: 0; list-style: none; display: grid; gap: .5rem; }
-@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.model-row { grid-template-columns: 1fr 1fr; }.call-task { flex-direction: column; align-items: flex-start; gap: 0; }.call-task small { margin-left: 0; } }
+@media (max-width: 767px) { .fields { grid-template-columns: 1fr; }.price-row { grid-template-columns: 1fr 1fr; }.price-model { grid-column: 1 / -1; }.price-header { display: none; }.model-row { grid-template-columns: 1fr 1fr; }.call-task { flex-direction: column; align-items: flex-start; gap: 0; }.call-task small { margin-left: 0; } }
 </style>

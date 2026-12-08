@@ -2,6 +2,7 @@ import base64
 from datetime import datetime, timezone
 import json
 import logging
+import math
 import os
 from typing import Any
 import uuid
@@ -62,6 +63,19 @@ PLUGIN = {
             "openrouter_api_key": {"type": "string", "secret": True},
             "enforce_budget": {"type": "boolean", "default": False},
             "monthly_budget": {"type": "number", "default": 10.0},
+            "prices": {
+                "type": "object",
+                "description": "Per-Model prices in USD per 1M tokens; override the built-in prices",
+                "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                        "input": {"type": "number", "minimum": 0},
+                        "output": {"type": "number", "minimum": 0},
+                    },
+                    "required": ["input", "output"],
+                },
+                "default": {},
+            },
         }
     },
 }
@@ -82,30 +96,79 @@ class BudgetExceededError(RuntimeError):
     """The household's monthly AI budget would be exceeded."""
 
 
-def estimate_cost(provider: str, model: str, in_tokens: int, out_tokens: int) -> float:
-    m_lower = model.lower()
-    if "jev" in m_lower:
-        in_rate = 0.042 / 1_000_000
-        out_rate = 0.0
-    elif "decision" in m_lower or "luna" in m_lower:
-        in_rate = 0.10 / 1_000_000
-        out_rate = 0.0
-    elif "flash" in m_lower:
-        in_rate = 0.15 / 1_000_000
-        out_rate = 0.60 / 1_000_000
-    elif "pro" in m_lower:
-        in_rate = 1.25 / 1_000_000
-        out_rate = 5.00 / 1_000_000
-    elif "gpt-4o-mini" in m_lower:
-        in_rate = 0.15 / 1_000_000
-        out_rate = 0.60 / 1_000_000
-    elif "gpt-4o" in m_lower:
-        in_rate = 2.50 / 1_000_000
-        out_rate = 10.00 / 1_000_000
-    else:
-        in_rate = 0.20 / 1_000_000
-        out_rate = 0.80 / 1_000_000
-    return round((in_tokens * in_rate) + (out_tokens * out_rate), 6)
+# Standard paid-tier prices in USD per 1M tokens, as (effective from, input, output),
+# oldest first. Output prices include thinking/reasoning tokens. Where a model has a
+# long-prompt tier, this is the short-prompt price. Read on 2026-12-06 from
+# https://aistudio.google.com/docs/pricing and https://developers.openai.com/api/docs/pricing.
+# A household's own `prices` setting overrides these per Model.
+BUILT_IN_PRICES: dict[str, list[tuple[str, float, float]]] = {
+    "gemini-3.8-flash": [("", 0.75, 3.75), ("2027-01-01", 1.50, 7.50)],
+    "gemini-3.6-flash": [("", 0.75, 3.75), ("2027-01-01", 1.50, 7.50)],
+    "gemini-3.5-flash-lite": [("", 0.30, 2.50)],
+    "gemini-3.1-flash-lite": [("", 0.25, 1.50)],
+    "gemini-3-flash-preview": [("", 0.50, 3.00)],
+    "gemini-3.1-pro-preview": [("", 2.00, 12.00)],
+    "gemini-4-hydrogen": [("", 1.50, 7.50)],
+    "gemini-4-neon": [("", 3.00, 15.00)],
+    "gemini-4-carbon": [("", 4.00, 20.00)],
+    "gemini-4-argon": [("", 4.00, 20.00)],
+    "gemini-decision-1": [("", 0.10, 0.0)],
+    "gpt-4o-mini": [("", 0.15, 0.60)],
+    "gpt-4o": [("", 2.50, 10.00)],
+    "gpt-4.1-mini": [("", 0.40, 1.60)],
+    "gpt-4.1": [("", 2.00, 8.00)],
+    "gpt-5-nano": [("", 0.05, 0.40)],
+    "gpt-5-mini": [("", 0.25, 2.00)],
+    "gpt-5": [("", 1.25, 10.00)],
+    "gpt-5.1": [("", 1.25, 10.00)],
+    "gpt-5.2": [("", 1.75, 14.00)],
+    "gpt-5.4-nano": [("", 0.20, 1.25)],
+    "gpt-5.4-mini": [("", 0.75, 4.50)],
+    "gpt-5.4": [("", 2.50, 15.00)],
+    "gpt-5.5": [("", 5.00, 30.00)],
+    "gpt-5.6-luna": [("", 0.20, 1.20)],
+    "gpt-5.6-terra": [("", 2.00, 12.00)],
+    "gpt-5.6-sol": [("", 5.00, 30.00)],
+    "gpt-6-luna": [("", 0.10, 0.50)],
+    "gpt-6-sol": [("", 2.00, 10.00)],
+    "gpt-6-astra": [("", 10.00, 50.00)],
+    "gpt-6.1-terra": [("", 1.00, 5.00)],
+    "gpt-6.1-sol": [("", 2.00, 10.00)],
+    "gpt-6.2-sol": [("", 2.00, 10.00)],
+    "gpt-6.2-astra": [("", 8.00, 40.00)],
+}
+
+
+def _today() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def built_in_price(model: str, day: str) -> dict[str, float] | None:
+    """The built-in price of `model` on `day` (YYYY-MM-DD), or None if there is none."""
+    schedule = BUILT_IN_PRICES.get(model)
+    if not schedule:
+        return None
+    _, input_price, output_price = [entry for entry in schedule if entry[0] <= day][-1]
+    return {"input": input_price, "output": output_price}
+
+
+def _price_for(settings: dict[str, Any], model: str, day: str) -> dict[str, float] | None:
+    own = (settings.get("prices") or {}).get(model)
+    if own:
+        return {"input": float(own["input"]), "output": float(own["output"])}
+    return built_in_price(model, day)
+
+
+def _call_cost(
+    settings: dict[str, Any], model: str, in_tokens: int, out_tokens: int, reported_cost: float | None
+) -> float | None:
+    """What the call cost in USD: the provider's own figure, else tokens × price, else None (no price)."""
+    if reported_cost is not None:
+        return float(reported_cost)
+    price = _price_for(settings, model, _today())
+    if price is None:
+        return None
+    return round((in_tokens * price["input"] + out_tokens * price["output"]) / 1_000_000, 6)
 
 
 SECRET_KEYS = ("gemini_api_key", "openai_api_key", "openrouter_api_key")
@@ -172,6 +235,26 @@ def _validate_model_classes(raw_classes: Any, models: dict[str, str]) -> dict[st
     return resolved
 
 
+def _validate_prices(raw_prices: Any) -> dict[str, dict[str, float]]:
+    if not isinstance(raw_prices, dict):
+        raise ValidationError("prices must map model names to an input and an output price")
+    cleaned: dict[str, dict[str, float]] = {}
+    for model, price in raw_prices.items():
+        name = model.strip() if isinstance(model, str) else ""
+        if not name:
+            raise ValidationError("Price model names must not be empty")
+        if not isinstance(price, dict) or "input" not in price or "output" not in price:
+            raise ValidationError(f"The price for '{name}' needs an input and an output price")
+        sides: dict[str, float] = {}
+        for side in ("input", "output"):
+            value = price[side]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise ValidationError(f"The {side} price for '{name}' must be a number of at least 0")
+            sides[side] = float(value)
+        cleaned[name] = sides
+    return cleaned
+
+
 class AIService:
     def __init__(self, ctx: PluginContext):
         self.ctx = ctx
@@ -212,6 +295,7 @@ class AIService:
         settings["model_classes"] = model_classes
         settings["model"] = models["default"]
         settings["monthly_budget"] = float(settings.get("monthly_budget", 10.0))
+        settings["prices"] = settings.get("prices") if isinstance(settings.get("prices"), dict) else {}
         return settings
 
     async def update_settings(self, updates: dict[str, Any]) -> dict[str, Any]:
@@ -240,8 +324,15 @@ class AIService:
             base_classes = cleaned.get("model_classes") if "model_classes" in cleaned else current.get("model_classes")
             cleaned["model_classes"] = _validate_model_classes(base_classes, models)
 
+        if "prices" in cleaned:
+            cleaned["prices"] = _validate_prices(cleaned["prices"])
+
         await self.ctx.save_config(cleaned)
         return await self.get_settings()
+
+    async def price_for(self, model: str, day: str | None = None) -> dict[str, float] | None:
+        """The price (USD per 1M tokens) a call to `model` is charged at on `day` (default: today, UTC)."""
+        return _price_for(await self.get_settings(), model, day or _today())
 
     async def get_model_definition(self, model_key: str) -> dict[str, str] | None:
         settings = await self.get_settings()
@@ -266,9 +357,12 @@ class AIService:
         *,
         in_tokens: int = 0,
         out_tokens: int = 0,
-        cost: float = 0.0,
+        cost: float | None = 0.0,
     ) -> None:
-        """Append one AI Call to the AI Call Log and the server log."""
+        """Append one AI Call to the AI Call Log and the server log.
+
+        `cost` is None when the provider billed the call but no price is known for its Model.
+        """
         await self.ctx.db.write(
             """
             INSERT INTO plugin_core_ai_provider_usage
@@ -360,7 +454,7 @@ class AIService:
         usage = {
             "in_tokens": in_tokens,
             "out_tokens": out_tokens,
-            "cost": float(reported_cost) if reported_cost is not None else estimate_cost(provider, model, in_tokens, out_tokens),
+            "cost": _call_cost(settings, model, in_tokens, out_tokens, reported_cost),
         }
         try:
             result = _parse_completion(schema, text)
@@ -428,7 +522,7 @@ class AIService:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
             raise
 
-        cost = float(reported_cost) if reported_cost is not None else estimate_cost(provider, model, in_tokens, out_tokens)
+        cost = _call_cost(settings, model, in_tokens, out_tokens, reported_cost)
         await self._record_call(
             calling_plugin, call_type, provider, model_key, model, STATUS_OK,
             in_tokens=in_tokens, out_tokens=out_tokens, cost=cost,
@@ -872,13 +966,18 @@ async def get_usage_endpoint(ctx: PluginContext = Depends(current_ctx)):
     tot_row = await db.read_one(
         "SELECT SUM(estimated_cost_usd) as total, SUM(input_tokens) as total_in, SUM(output_tokens) as total_out FROM plugin_core_ai_provider_usage"
     )
+    # Calls to a Model without a price have a NULL cost: they count as unpriced, not as $0.
     month_row = await db.read_one(
-        "SELECT SUM(estimated_cost_usd) as total FROM plugin_core_ai_provider_usage WHERE timestamp LIKE ?",
+        """
+        SELECT SUM(estimated_cost_usd) as total,
+               SUM(CASE WHEN estimated_cost_usd IS NULL THEN 1 ELSE 0 END) as unpriced
+        FROM plugin_core_ai_provider_usage WHERE timestamp LIKE ?
+        """,
         (f"{month_prefix}%",),
     )
     breakdown_rows = await db.read_all(
         """
-        SELECT calling_plugin, SUM(estimated_cost_usd) as cost, COUNT(*) as call_count
+        SELECT calling_plugin, COALESCE(SUM(estimated_cost_usd), 0.0) as cost, COUNT(*) as call_count
         FROM plugin_core_ai_provider_usage
         GROUP BY calling_plugin
         ORDER BY cost DESC
@@ -891,11 +990,19 @@ async def get_usage_endpoint(ctx: PluginContext = Depends(current_ctx)):
     return {
         "total_cost_usd": round(float(tot_row["total"] or 0.0), 4) if tot_row else 0.0,
         "month_cost_usd": round(float(month_row["total"] or 0.0), 4) if month_row else 0.0,
+        "month_unpriced_calls": int(month_row["unpriced"] or 0) if month_row else 0,
         "total_input_tokens": int(tot_row["total_in"] or 0) if tot_row else 0,
         "total_output_tokens": int(tot_row["total_out"] or 0) if tot_row else 0,
         "breakdown_by_plugin": [dict(r) for r in breakdown_rows],
         "recent_calls": [dict(r) for r in recent_rows],
     }
+
+
+@router.get("/prices")
+async def get_prices_endpoint(ctx: PluginContext = Depends(current_ctx)):
+    """Today's built-in prices (USD per 1M tokens); the household's own prices are in /settings."""
+    day = _today()
+    return {"built_in": {model: built_in_price(model, day) for model in BUILT_IN_PRICES}}
 
 
 async def setup(ctx: PluginContext):

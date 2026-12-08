@@ -41,6 +41,27 @@ test('plugin settings registrations disappear and return without duplicate reque
   } finally { await page.request.post('/api/plugins/core-ai-provider/enable') }
 })
 
+test('an AI price saved in settings prices the next AI call in the call log', async ({ page }) => {
+  await login(page)
+  await page.goto('/settings?section=core-ai-provider')
+  const input = page.getByLabel('Input price for gpt-4o-mini', { exact: true })
+  const output = page.getByLabel('Output price for gpt-4o-mini', { exact: true })
+  await expect(input).toHaveAttribute('placeholder', '0.15')
+  await expect(output).toHaveAttribute('placeholder', '0.6')
+
+  await input.fill('500'); await input.press('Tab')
+  await output.fill('900'); await output.press('Tab')
+  await page.getByRole('button', { name: 'Save Settings' }).click()
+  await expect.poll(async () => (await (await page.request.get('/api/x/core-ai-provider/settings')).json()).prices)
+    .toEqual({ 'gpt-4o-mini': { input: 500, output: 900 } })
+
+  // The e2e provider answers with 12 input and 8 output tokens: (12 × 500 + 8 × 900) / 1M = $0.0132.
+  expect((await page.request.post('/api/x/core-recipe-importer/parse-text', { data: { text: 'Chickpea soup' } })).ok()).toBe(true)
+  await page.reload()
+  await expect(page.getByLabel('Input price for gpt-4o-mini', { exact: true })).toHaveValue('500')
+  await expect(page.locator('.recent-calls li').first().locator('.call-cost')).toHaveText('$0.0132')
+})
+
 test('household slots can be added, renamed and reordered without changing identity', async ({ page }) => {
   await login(page)
   expect((await page.request.patch('/api/household', { data: { meal_types: [{ id: 'dinner', label: 'Dinner' }] } })).ok()).toBe(true)
