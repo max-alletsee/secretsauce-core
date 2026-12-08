@@ -61,7 +61,8 @@ async def deterministic_completion(self, base_url, api_key, model, schema, promp
         }
     else:
         raise AssertionError(f"Unexpected paid AI schema: {schema}")
-    return schema.model_validate(result).model_dump(), 12, 8
+    # Same shape as the real helper: answer text, input tokens, output tokens, provider-reported cost.
+    return schema.model_validate(result).model_dump_json(), 12, 8, None
 
 
 async def deterministic_decision(self, api_key, model, state, questions):
