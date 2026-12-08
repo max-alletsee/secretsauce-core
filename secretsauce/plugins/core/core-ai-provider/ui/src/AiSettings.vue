@@ -51,9 +51,11 @@ const providers = [
 ]
 const keyName = computed(() => `${form.value.provider}_api_key`)
 
-/** Today's built-in prices, USD per 1M tokens, keyed by Model. */
-const builtInPrices = ref<Record<string, Price>>({})
-/** The household's own prices being edited; empty fields mean "use the built-in price". */
+/** OpenRouter's list price (USD per 1M tokens) of each saved Model; null when it lists none. */
+const defaultPrices = ref<Record<string, Price | null>>({})
+/** When the OpenRouter price list was last downloaded; null if it never was. */
+const priceListUpdatedAt = ref<string | null>(null)
+/** The household's own prices being edited; empty fields mean "use OpenRouter's price". */
 const ownPrices = ref<Record<string, PriceInput>>({})
 const pricedModels = computed(() => [
   ...new Set([defaultModel.value, decisionModel.value, ...customModels.value.map(row => row.value)].map(name => name.trim()).filter(Boolean)),
@@ -73,10 +75,20 @@ function hasOwnPrice(model: string) {
   return own?.input != null && own?.output != null
 }
 
-function pricePlaceholder(model: string, side: 'input' | 'output') {
-  const builtIn = builtInPrices.value[model]
-  return builtIn ? String(builtIn[side]) : 'not set'
+/** Only a downloaded price list can tell that a saved Model has no price there. */
+function lacksPrice(model: string) {
+  return Boolean(priceListUpdatedAt.value) && model in defaultPrices.value && !defaultPrices.value[model] && !hasOwnPrice(model)
 }
+
+function pricePlaceholder(model: string, side: 'input' | 'output') {
+  const listed = defaultPrices.value[model]
+  return listed ? String(listed[side]) : 'not set'
+}
+
+const priceListDate = computed(() => {
+  const date = priceListUpdatedAt.value ? new Date(priceListUpdatedAt.value) : null
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { dateStyle: 'medium' }) : ''
+})
 
 const usage = ref<any>({
   total_cost_usd: 0,
@@ -170,7 +182,9 @@ async function loadSettings() {
 
 async function loadPrices() {
   try {
-    builtInPrices.value = (await ss.api.get('/api/x/core-ai-provider/prices')).built_in || {}
+    const prices = await ss.api.get('/api/x/core-ai-provider/prices')
+    defaultPrices.value = prices?.defaults || {}
+    priceListUpdatedAt.value = prices?.updated_at || null
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to load AI prices'
   }
@@ -219,7 +233,7 @@ async function saveSettings() {
     const own = ownPrices.value[model]
     if (own?.input == null && own?.output == null) continue
     if (own.input == null || own.output == null) {
-      error.value = `Enter both an input and an output price for ${model}, or neither to use the built-in price`
+      error.value = `Enter both an input and an output price for ${model}, or neither to use OpenRouter's price`
       return
     }
     prices[model] = { input: own.input, output: own.output }
@@ -231,6 +245,7 @@ async function saveSettings() {
     Object.assign(form.value, saved)
     syncRowsFromSettings(saved)
     syncPricesFromSettings(saved)
+    await loadPrices()
     ss.notify({ level: 'success', message: 'AI settings updated successfully.' })
   } catch (failure: any) {
     error.value = failure?.message || 'Failed to update AI settings'
@@ -279,11 +294,15 @@ onMounted(() => {
       </div>
       <div class="prices-section">
         <span id="ai-prices-title" class="section-title">Prices (USD per 1M tokens)</span>
-        <small>Leave a price empty to use the built-in one.<template v-if="form.provider === 'openrouter'"> OpenRouter reports what each call cost; these prices are only used when it doesn't.</template></small>
+        <small class="price-source">
+          <template v-if="priceListUpdatedAt">Leave a price empty to use OpenRouter's list price (as of {{ priceListDate }}).</template>
+          <template v-else>OpenRouter's price list hasn't been downloaded yet; until then only the prices entered here are used.</template>
+          <template v-if="form.provider === 'openrouter'"> OpenRouter also reports what each call cost; these prices are only used when it doesn't.</template>
+        </small>
         <div class="price-rows" role="group" aria-labelledby="ai-prices-title">
           <div class="price-row price-header" aria-hidden="true"><span>Model</span><span>Input</span><span>Output</span></div>
           <div v-for="(model, idx) in pricedModels" :key="model" class="price-row">
-            <span class="price-model">{{ model }}<small v-if="!builtInPrices[model] && !hasOwnPrice(model)" class="price-missing">No price: calls are logged without a cost</small></span>
+            <span class="price-model">{{ model }}<small v-if="lacksPrice(model)" class="price-missing">No price: calls are logged without a cost</small></span>
             <template v-if="ownPrices[model]">
               <InputNumber v-model="ownPrices[model].input" :inputId="`ai-price-input-${idx}`" :aria-label="`Input price for ${model}`" :placeholder="pricePlaceholder(model, 'input')" :min="0" :maxFractionDigits="4" class="price-input" fluid />
               <InputNumber v-model="ownPrices[model].output" :inputId="`ai-price-output-${idx}`" :aria-label="`Output price for ${model}`" :placeholder="pricePlaceholder(model, 'output')" :min="0" :maxFractionDigits="4" class="price-output" fluid />

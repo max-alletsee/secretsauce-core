@@ -103,7 +103,11 @@ async def test_billed_gemini_call_with_unreadable_answer_still_logs_its_tokens(t
 
     async with runtime(tmp_path) as (app, client):
         stub_gemini_transport(monkeypatch, truncated_answer)
-        await _configure_gemini(client)
+        response = await client.put("/api/x/core-ai-provider/settings", json={
+            "provider": "gemini", "gemini_api_key": "test-key",
+            "prices": {"gemini-3.8-flash": {"input": 1.0, "output": 10.0}},
+        })
+        assert response.status_code == 200, response.text
 
         response = await client.post("/api/x/core-recipe-importer/parse-text", json={"text": "Leek soup"})
         assert response.status_code == 500, response.text
@@ -111,7 +115,8 @@ async def test_billed_gemini_call_with_unreadable_answer_still_logs_its_tokens(t
         [row] = (await _usage(client))["recent_calls"]
         assert row["status"] == "error"
         assert row["input_tokens"] + row["output_tokens"] == GEMINI_USAGE["totalTokenCount"]
-        assert row["estimated_cost_usd"] > 0
+        billed_out = GEMINI_USAGE["candidatesTokenCount"] + GEMINI_USAGE["thoughtsTokenCount"]
+        assert row["estimated_cost_usd"] == round((GEMINI_USAGE["promptTokenCount"] * 1.0 + billed_out * 10.0) / 1_000_000, 6)
 
 
 # OpenRouter chat completion usage: completion_tokens already include reasoning,

@@ -41,7 +41,7 @@ async def test_gemini_driver_completion_with_schema(tmp_path: Path):
         svc = k.services.get("core-ai-provider")
         assert svc is not None
 
-        await svc.update_settings({"gemini_api_key": "test-key"})
+        await svc.update_settings({"gemini_api_key": "test-key", "prices": {"gemini-3.8-flash": {"input": 0.75, "output": 3.75}}})
         mock_response = MagicMock()
         mock_response.text = '{"title": "Pancake Recipe", "count": 4}'
         mock_response.usage_metadata = UsageMetadata(
@@ -75,7 +75,7 @@ async def test_gemini_driver_completion_with_schema(tmp_path: Path):
         assert row["model"] == "gemini-3.8-flash"
         assert row["input_tokens"] == 120
         assert row["output_tokens"] == 45
-        assert row["estimated_cost_usd"] > 0
+        assert row["estimated_cost_usd"] == round((120 * 0.75 + 45 * 3.75) / 1_000_000, 6)
 
 
 @pytest.mark.asyncio

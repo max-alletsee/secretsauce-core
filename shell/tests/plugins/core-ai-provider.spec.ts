@@ -23,11 +23,12 @@ const call = (overrides: Record<string, unknown>) => ({
   input_tokens: 4213, output_tokens: 2462, estimated_cost_usd: 0.012392, ...overrides,
 })
 const usage = { total_cost_usd: 1.2345, month_cost_usd: .5432, month_unpriced_calls: 0, total_input_tokens: 15000, total_output_tokens: 5000, breakdown_by_plugin: [{ calling_plugin: 'core-recipe-importer', cost: .5, call_count: 5 }], recent_calls: [] }
-const prices = { built_in: { 'gemini-3.8-flash': { input: 0.75, output: 3.75 } } }
-const reader = (s: any = settings, u: any = usage) => async (path: string) => {
+// GET /prices: OpenRouter's list price per saved Model, null where it lists none.
+const prices = { source: 'openrouter', updated_at: '2026-12-08T10:00:00Z', defaults: { 'gemini-3.8-flash': { input: 0.825, output: 4.125 }, 'gemini-2.5-flash-lite': null } }
+const reader = (s: any = settings, u: any = usage, p: any = prices) => async (path: string) => {
   if (path.endsWith('/settings')) return s
   if (path.endsWith('/usage')) return u
-  if (path.endsWith('/prices')) return prices
+  if (path.endsWith('/prices')) return p
   throw new Error(`Unexpected GET ${path}`)
 }
 const priceField = (wrapper: VueWrapper, side: 'Input' | 'Output', model: string) => wrapper.find(`input[aria-label="${side} price for ${model}"]`)
@@ -36,8 +37,8 @@ async function enterPrice(wrapper: VueWrapper, side: 'Input' | 'Output', model: 
   await field.setValue(value)
   await field.trigger('blur')
 }
-async function mountSettings(put: (path: string, body: any) => Promise<any>, s: any = settings, u: any = usage) {
-  const { wrapper, harness } = await registeredRoute(activate, 'core-ai-provider', { get: reader(s, u), put } as any, '/settings')
+async function mountSettings(put: (path: string, body: any) => Promise<any>, s: any = settings, u: any = usage, p: any = prices) {
+  const { wrapper, harness } = await registeredRoute(activate, 'core-ai-provider', { get: reader(s, u, p), put } as any, '/settings')
   wrappers.push(wrapper)
   return { wrapper, harness }
 }
@@ -102,12 +103,13 @@ describe('registered AI Settings section (API boundary double)', () => {
     await wrapper.find('#ai-model').setValue('unsaved-model'); await clickButton('Save Settings')
     expect(wrapper.text()).toContain('AI settings write failed'); expect((wrapper.find('#ai-model').element as HTMLInputElement).value).toBe('unsaved-model')
   })
-  it('shows built-in prices as placeholders, flags models without a price, and saves the prices entered', async () => {
+  it("shows OpenRouter's prices as placeholders, flags models it has no price for, and saves the prices entered", async () => {
     let savedBody: any = null
     const { wrapper } = await mountSettings(async (_path, body) => { savedBody = body; return { ...settings, ...body } })
 
-    expect(priceField(wrapper, 'Input', 'gemini-3.8-flash').attributes('placeholder')).toBe('0.75')
-    expect(priceField(wrapper, 'Output', 'gemini-3.8-flash').attributes('placeholder')).toBe('3.75')
+    expect(wrapper.find('.price-source').text()).toContain("OpenRouter's list price")
+    expect(priceField(wrapper, 'Input', 'gemini-3.8-flash').attributes('placeholder')).toBe('0.825')
+    expect(priceField(wrapper, 'Output', 'gemini-3.8-flash').attributes('placeholder')).toBe('4.125')
     expect(priceField(wrapper, 'Input', 'gemini-2.5-flash-lite').attributes('placeholder')).toBe('not set')
     expect(wrapper.findAll('.price-missing').map(note => note.text())).toEqual(['No price: calls are logged without a cost'])
 
@@ -117,6 +119,14 @@ describe('registered AI Settings section (API boundary double)', () => {
 
     expect(savedBody.prices).toEqual({ 'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 } })
     expect(wrapper.findAll('.price-missing')).toHaveLength(0)
+  })
+  it("doesn't flag missing prices before OpenRouter's price list has been downloaded", async () => {
+    const notYet = { source: 'openrouter', updated_at: null, defaults: { 'gemini-3.8-flash': null, 'gemini-2.5-flash-lite': null } }
+    const { wrapper } = await mountSettings(async () => settings, settings, usage, notYet)
+
+    expect(wrapper.find('.price-source').text()).toContain("hasn't been downloaded yet")
+    expect(wrapper.findAll('.price-missing')).toHaveLength(0)
+    expect(priceField(wrapper, 'Input', 'gemini-3.8-flash').attributes('placeholder')).toBe('not set')
   })
   it('refuses to save a price with only one side filled in', async () => {
     let putCalls = 0

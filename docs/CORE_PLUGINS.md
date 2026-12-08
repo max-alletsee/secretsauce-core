@@ -73,13 +73,14 @@ Unified AI abstraction service registered as `k.services.get("core-ai-provider")
   ```
 - **Usage & Budget Controls:**
   - Records every AI Call in `plugin_core_ai_provider_usage`: billed input and output tokens (Gemini thinking tokens count as output), cost in USD, model, status, timestamp and calling plugin. A call that was billed but whose answer couldn't be parsed is still logged with its tokens and cost, as `error`.
-  - Cost is what the provider reports (OpenRouter), else tokens × the Model's price: the household's own `prices` setting, else the built-in price for that day (`BUILT_IN_PRICES`, USD per 1M tokens, with dated price changes). A Model with no price is logged with a `NULL` cost and counted in `month_unpriced_calls` instead of as $0.
+  - Cost is what the provider reports (OpenRouter), else tokens × the Model's price: the household's own `prices` setting, else OpenRouter's list price for it, also when Gemini or OpenAI serve the Model directly (`gemini-3.8-flash` is looked up as `google/gemini-3.8-flash`, `gpt-4o-mini` as `openai/gpt-4o-mini`). A Model with no price is logged with a `NULL` cost and counted in `month_unpriced_calls` instead of as $0.
+  - The price list is OpenRouter's public `GET https://openrouter.ai/api/v1/models` (no key; USD per token), kept in `plugin_core_ai_provider_price_list`. A `refresh-prices` job downloads it when it is missing or older than a day, checked at startup, on `GET /prices` and after AI Calls; a failed download keeps the previous list. Set `SECRETSAUCE_AI_PRICE_LIST_URL` to another URL, or to an empty value to never download it (the test suites do).
   - Optional monthly budget enforcement (`enforce_budget = True`, `monthly_budget = 10.00`). If monthly usage exceeds budget, requests raise HTTP 402 / `BudgetExceededError`. Unpriced calls don't count toward the budget.
 
 #### Endpoints
 - `GET /api/x/core-ai-provider/settings`: Retrieve active AI provider, models, own `prices` and budget configuration.
 - `PUT /api/x/core-ai-provider/settings`: Update settings (active provider, api keys, models, `prices` as `{model: {input, output}}` in USD per 1M tokens, budget caps).
-- `GET /api/x/core-ai-provider/prices`: Today's built-in prices, `{built_in: {model: {input, output}}}`.
+- `GET /api/x/core-ai-provider/prices`: OpenRouter's price for each configured Model, `{source: "openrouter", updated_at, defaults: {model: {input, output} | null}}`.
 - `GET /api/x/core-ai-provider/usage`: Aggregate cost and tokens, `month_unpriced_calls`, cost per plugin and the 20 most recent AI Calls.
 - `POST /api/x/core-ai-provider/test`: Validate provider connectivity with a ping prompt.
 

@@ -1,5 +1,5 @@
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 import math
@@ -34,7 +34,7 @@ PLUGIN = {
     "version": "1.0.0",
     "description": "Multi-provider AI service abstraction (Google GenAI, OpenAI, OpenRouter) with budget control",
     "core": True,
-    "schema": 2,
+    "schema": 3,
     "ui": "ui.js",
     "config_schema": {
         "type": "object",
@@ -96,79 +96,49 @@ class BudgetExceededError(RuntimeError):
     """The household's monthly AI budget would be exceeded."""
 
 
-# Standard paid-tier prices in USD per 1M tokens, as (effective from, input, output),
-# oldest first. Output prices include thinking/reasoning tokens. Where a model has a
-# long-prompt tier, this is the short-prompt price. Read on 2026-12-06 from
-# https://aistudio.google.com/docs/pricing and https://developers.openai.com/api/docs/pricing.
-# A household's own `prices` setting overrides these per Model.
-BUILT_IN_PRICES: dict[str, list[tuple[str, float, float]]] = {
-    "gemini-3.8-flash": [("", 0.75, 3.75), ("2027-01-01", 1.50, 7.50)],
-    "gemini-3.6-flash": [("", 0.75, 3.75), ("2027-01-01", 1.50, 7.50)],
-    "gemini-3.5-flash-lite": [("", 0.30, 2.50)],
-    "gemini-3.1-flash-lite": [("", 0.25, 1.50)],
-    "gemini-3-flash-preview": [("", 0.50, 3.00)],
-    "gemini-3.1-pro-preview": [("", 2.00, 12.00)],
-    "gemini-4-hydrogen": [("", 1.50, 7.50)],
-    "gemini-4-neon": [("", 3.00, 15.00)],
-    "gemini-4-carbon": [("", 4.00, 20.00)],
-    "gemini-4-argon": [("", 4.00, 20.00)],
-    "gemini-decision-1": [("", 0.10, 0.0)],
-    "gpt-4o-mini": [("", 0.15, 0.60)],
-    "gpt-4o": [("", 2.50, 10.00)],
-    "gpt-4.1-mini": [("", 0.40, 1.60)],
-    "gpt-4.1": [("", 2.00, 8.00)],
-    "gpt-5-nano": [("", 0.05, 0.40)],
-    "gpt-5-mini": [("", 0.25, 2.00)],
-    "gpt-5": [("", 1.25, 10.00)],
-    "gpt-5.1": [("", 1.25, 10.00)],
-    "gpt-5.2": [("", 1.75, 14.00)],
-    "gpt-5.4-nano": [("", 0.20, 1.25)],
-    "gpt-5.4-mini": [("", 0.75, 4.50)],
-    "gpt-5.4": [("", 2.50, 15.00)],
-    "gpt-5.5": [("", 5.00, 30.00)],
-    "gpt-5.6-luna": [("", 0.20, 1.20)],
-    "gpt-5.6-terra": [("", 2.00, 12.00)],
-    "gpt-5.6-sol": [("", 5.00, 30.00)],
-    "gpt-6-luna": [("", 0.10, 0.50)],
-    "gpt-6-sol": [("", 2.00, 10.00)],
-    "gpt-6-astra": [("", 10.00, 50.00)],
-    "gpt-6.1-terra": [("", 1.00, 5.00)],
-    "gpt-6.1-sol": [("", 2.00, 10.00)],
-    "gpt-6.2-sol": [("", 2.00, 10.00)],
-    "gpt-6.2-astra": [("", 8.00, 40.00)],
-}
+# Default prices come from OpenRouter's public model list, also for Models served
+# directly by Gemini or OpenAI; a household's own `prices` setting overrides them.
+PRICE_LIST_URL_ENV = "SECRETSAUCE_AI_PRICE_LIST_URL"
+OPENROUTER_PRICE_LIST_URL = "https://openrouter.ai/api/v1/models"
+PRICE_LIST_MAX_AGE = timedelta(days=1)
+PRICE_LIST_RETRY_AFTER = timedelta(hours=1)
+# OpenRouter lists Models as "<author>/<model>"; Gemini and OpenAI name them without the author.
+OPENROUTER_AUTHORS = {"gemini": "google", "openai": "openai"}
 
 
-def _today() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+def price_list_url() -> str:
+    """Where the price list is downloaded from; an empty SECRETSAUCE_AI_PRICE_LIST_URL turns downloads off."""
+    return os.environ.get(PRICE_LIST_URL_ENV, OPENROUTER_PRICE_LIST_URL)
 
 
-def built_in_price(model: str, day: str) -> dict[str, float] | None:
-    """The built-in price of `model` on `day` (YYYY-MM-DD), or None if there is none."""
-    schedule = BUILT_IN_PRICES.get(model)
-    if not schedule:
-        return None
-    _, input_price, output_price = [entry for entry in schedule if entry[0] <= day][-1]
-    return {"input": input_price, "output": output_price}
+def price_list_id(provider: str, model: str) -> str:
+    """The id OpenRouter lists `model` under when `provider` serves it."""
+    author = OPENROUTER_AUTHORS.get(provider)
+    return f"{author}/{model.removeprefix('models/')}" if author else model
 
 
-def _price_for(settings: dict[str, Any], model: str, day: str) -> dict[str, float] | None:
-    own = (settings.get("prices") or {}).get(model)
-    if own:
-        return {"input": float(own["input"]), "output": float(own["output"])}
-    return built_in_price(model, day)
+def parse_price_list(data: Any) -> dict[str, tuple[float, float]]:
+    """OpenRouter's /models response as {model id: (input, output) in USD per 1M tokens}.
+
+    OpenRouter prices are USD per token, as strings. Router models list -1 (the price
+    depends on the model they pick) and are left out, like entries without a price.
+    """
+    prices: dict[str, tuple[float, float]] = {}
+    for model in (data.get("data") if isinstance(data, dict) else None) or []:
+        if not isinstance(model, dict) or not isinstance(model.get("id"), str):
+            continue
+        pricing = model.get("pricing")
+        try:
+            per_token = (float(pricing["prompt"]), float(pricing["completion"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if all(math.isfinite(price) and price >= 0 for price in per_token):
+            prices[model["id"]] = (round(per_token[0] * 1_000_000, 6), round(per_token[1] * 1_000_000, 6))
+    return prices
 
 
-def _call_cost(
-    settings: dict[str, Any], model: str, in_tokens: int, out_tokens: int, reported_cost: float | None
-) -> float | None:
-    """What the call cost in USD: the provider's own figure, else tokens × price, else None (no price)."""
-    if reported_cost is not None:
-        return float(reported_cost)
-    price = _price_for(settings, model, _today())
-    if price is None:
-        return None
-    return round((in_tokens * price["input"] + out_tokens * price["output"]) / 1_000_000, 6)
+def _parse_iso(timestamp: str) -> datetime:
+    return datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
 SECRET_KEYS = ("gemini_api_key", "openai_api_key", "openrouter_api_key")
@@ -258,6 +228,7 @@ def _validate_prices(raw_prices: Any) -> dict[str, dict[str, float]]:
 class AIService:
     def __init__(self, ctx: PluginContext):
         self.ctx = ctx
+        self._price_list_requested_at: datetime | None = None
 
     async def get_settings(self) -> dict[str, Any]:
         """Stored settings (secrets decrypted by the kernel), schema defaults applied."""
@@ -330,9 +301,77 @@ class AIService:
         await self.ctx.save_config(cleaned)
         return await self.get_settings()
 
-    async def price_for(self, model: str, day: str | None = None) -> dict[str, float] | None:
-        """The price (USD per 1M tokens) a call to `model` is charged at on `day` (default: today, UTC)."""
-        return _price_for(await self.get_settings(), model, day or _today())
+    async def price_for(self, model: str) -> dict[str, float] | None:
+        """The price (USD per 1M tokens) a call to `model` is charged at, or None if it has none."""
+        return await self._price(await self.get_settings(), model)
+
+    async def _price(self, settings: dict[str, Any], model: str) -> dict[str, float] | None:
+        own = (settings.get("prices") or {}).get(model)
+        if own:
+            return {"input": float(own["input"]), "output": float(own["output"])}
+        return await self.list_price(settings.get("provider", "gemini"), model)
+
+    async def list_price(self, provider: str, model: str) -> dict[str, float] | None:
+        """OpenRouter's price for `model` as served by `provider`, from the last downloaded price list."""
+        row = await self.ctx.db.read_one(
+            "SELECT input_usd_per_mtok, output_usd_per_mtok FROM plugin_core_ai_provider_price_list WHERE model = ?",
+            (price_list_id(provider, model),),
+        )
+        return {"input": row["input_usd_per_mtok"], "output": row["output_usd_per_mtok"]} if row else None
+
+    async def _call_cost(
+        self, settings: dict[str, Any], model: str, in_tokens: int, out_tokens: int, reported_cost: float | None
+    ) -> float | None:
+        """What the call cost in USD: the provider's own figure, else tokens × price, else None (no price)."""
+        if reported_cost is not None:
+            return float(reported_cost)
+        price = await self._price(settings, model)
+        if price is None:
+            return None
+        return round((in_tokens * price["input"] + out_tokens * price["output"]) / 1_000_000, 6)
+
+    async def price_list_updated_at(self) -> str | None:
+        row = await self.ctx.db.read_one("SELECT MAX(fetched_at) AS fetched_at FROM plugin_core_ai_provider_price_list")
+        return row["fetched_at"] if row else None
+
+    async def refresh_price_list(self) -> int:
+        """Download OpenRouter's price list and replace the stored one; on any failure the old list stays."""
+        url = price_list_url()
+        if not url:
+            return 0
+        async with httpx.AsyncClient(timeout=30.0) as http_client:
+            resp = await http_client.get(url)
+            if resp.status_code >= 400:
+                raise RuntimeError(f"Price list download failed ({resp.status_code})")
+            prices = parse_price_list(resp.json())
+        if not prices:
+            raise RuntimeError("The downloaded price list has no usable prices")
+        await self.store_price_list(prices)
+        return len(prices)
+
+    async def store_price_list(self, prices: dict[str, tuple[float, float]]) -> None:
+        """Replace the stored price list ({OpenRouter model id: (input, output) USD per 1M tokens}) at once."""
+        fetched_at = _now_iso()
+        async with self.ctx.db.transaction() as tx:
+            await tx.execute("DELETE FROM plugin_core_ai_provider_price_list")
+            await tx.executemany(
+                "INSERT INTO plugin_core_ai_provider_price_list "
+                "(model, input_usd_per_mtok, output_usd_per_mtok, fetched_at) VALUES (?, ?, ?, ?)",
+                [(model, price_in, price_out, fetched_at) for model, (price_in, price_out) in prices.items()],
+            )
+
+    async def refresh_price_list_if_stale(self) -> None:
+        """Queue a download when the price list is missing or older than a day (at most one per hour)."""
+        if not price_list_url():
+            return
+        now = datetime.now(timezone.utc)
+        if self._price_list_requested_at and now - self._price_list_requested_at < PRICE_LIST_RETRY_AFTER:
+            return
+        updated_at = await self.price_list_updated_at()
+        if updated_at and now - _parse_iso(updated_at) < PRICE_LIST_MAX_AGE:
+            return
+        self._price_list_requested_at = now
+        await self.ctx.jobs.create("refresh-prices", {})
 
     async def get_model_definition(self, model_key: str) -> dict[str, str] | None:
         settings = await self.get_settings()
@@ -454,7 +493,7 @@ class AIService:
         usage = {
             "in_tokens": in_tokens,
             "out_tokens": out_tokens,
-            "cost": _call_cost(settings, model, in_tokens, out_tokens, reported_cost),
+            "cost": await self._call_cost(settings, model, in_tokens, out_tokens, reported_cost),
         }
         try:
             result = _parse_completion(schema, text)
@@ -462,6 +501,7 @@ class AIService:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR, **usage)
             raise
         await self._record_call(calling_plugin, call_type, provider, model_key, model, status, **usage)
+        await self.refresh_price_list_if_stale()
         return result
 
     async def _send_completion(
@@ -522,11 +562,12 @@ class AIService:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
             raise
 
-        cost = _call_cost(settings, model, in_tokens, out_tokens, reported_cost)
+        cost = await self._call_cost(settings, model, in_tokens, out_tokens, reported_cost)
         await self._record_call(
             calling_plugin, call_type, provider, model_key, model, STATUS_OK,
             in_tokens=in_tokens, out_tokens=out_tokens, cost=cost,
         )
+        await self.refresh_price_list_if_stale()
         return answers
 
     async def _send_decision(
@@ -1000,9 +1041,22 @@ async def get_usage_endpoint(ctx: PluginContext = Depends(current_ctx)):
 
 @router.get("/prices")
 async def get_prices_endpoint(ctx: PluginContext = Depends(current_ctx)):
-    """Today's built-in prices (USD per 1M tokens); the household's own prices are in /settings."""
-    day = _today()
-    return {"built_in": {model: built_in_price(model, day) for model in BUILT_IN_PRICES}}
+    """OpenRouter's price (USD per 1M tokens) for each configured Model, or None if it lists none.
+
+    The household's own prices, which override these, are in /settings.
+    """
+    service = _service(ctx)
+    await service.refresh_price_list_if_stale()
+    settings = await service.get_settings()
+    provider = settings.get("provider", "gemini")
+    return {
+        "source": "openrouter",
+        "updated_at": await service.price_list_updated_at(),
+        "defaults": {
+            model: await service.list_price(provider, model)
+            for model in dict.fromkeys(settings["models"].values())
+        },
+    }
 
 
 async def setup(ctx: PluginContext):
@@ -1010,3 +1064,9 @@ async def setup(ctx: PluginContext):
     ctx.services.register("core-ai-provider", service)
     ctx.services.register("ai", service)
     ctx.router(router)
+
+    async def refresh_prices_job(input_data: dict[str, Any], handle: Any = None) -> dict[str, Any]:
+        return {"models": await service.refresh_price_list()}
+
+    ctx.jobs.register("refresh-prices", refresh_prices_job)
+    await service.refresh_price_list_if_stale()

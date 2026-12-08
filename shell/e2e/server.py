@@ -24,6 +24,8 @@ os.environ["SECRETSAUCE_DATA_DIR"] = str(DATA_DIR)
 # Never let a developer's real credential turn a browser test into a paid request.
 for variable in ("GEMINI_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"):
     os.environ.pop(variable, None)
+# Never download OpenRouter's real price list; seed_e2e_data stores a fixed one.
+os.environ["SECRETSAUCE_AI_PRICE_LIST_URL"] = ""
 
 
 async def deterministic_completion(self, base_url, api_key, model, schema, prompt, images=None):
@@ -138,9 +140,12 @@ async def seed_e2e_data():
         ],
     })
     await kernel.household.set_passphrase(pass_hash)
-    await kernel.services.get("core-ai-provider").update_settings({
+    ai = kernel.services.get("core-ai-provider")
+    await ai.update_settings({
         "provider": "openai", "model": "gpt-4o-mini", "openai_api_key": "e2e-test-key",
     })
+    # OpenRouter's list price for gpt-4o-mini (USD per 1M tokens), as its /api/v1/models reports it.
+    await ai.store_price_list({"openai/gpt-4o-mini": (0.15, 0.6)})
 
     alex = await kernel.members.create_member({
         "name": "Alex",
