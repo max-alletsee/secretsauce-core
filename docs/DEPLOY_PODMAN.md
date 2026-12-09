@@ -79,6 +79,36 @@ family-b.example.com {
 
 Caddy obtains and renews HTTPS certificates automatically when DNS points to the VPS and ports 80/443 are reachable. The app sets `COOKIE_SECURE=true`; HTTPS is required for secure cookies and full PWA/offline behavior.
 
+## 5. Optional: public intro website
+
+`website/` holds a static intro page (plain HTML and CSS, no build) for the apex domain, while each household lives on its own subdomain. Copy it out of the checkout and let Caddy serve it:
+
+```bash
+cd /opt/secretsauce-core
+git pull                      # or: git checkout <git-ref>
+sudo mkdir -p /var/www/secretsauce-website
+sudo rsync -a --delete website/ /var/www/secretsauce-website/
+```
+
+Add the apex and `www` blocks from `deploy/Caddyfile.example`, then reload Caddy:
+
+```caddy
+example.com {
+    root * /var/www/secretsauce-website
+    file_server
+}
+
+www.example.com {
+    redir https://example.com{uri} permanent
+}
+```
+
+```bash
+sudo systemctl reload caddy
+```
+
+Keep the apex site cookie-free. Don't set cookies with `Domain=<apex>` or an HSTS header with `includeSubDomains` there; both would reach every household subdomain.
+
 ## Update
 
 After committing/pushing the desired release, fetch it on the VPS and run the release command with its Git ref:
@@ -88,6 +118,8 @@ cd /opt/secretsauce-core
 git fetch --all --tags
 uv run python deploy/release.py <git-ref>
 ```
+
+If you serve the intro website, update the checkout and re-run the `rsync` from section 5. Releases don't touch `/var/www`.
 
 The release command:
 

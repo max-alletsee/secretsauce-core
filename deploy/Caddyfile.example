@@ -6,3 +6,14 @@ family-a.example.com {
 family-b.example.com {
     reverse_proxy 127.0.0.1:8082
 }
+
+# Optional: the static intro site from website/ on the apex domain.
+# Copy it with: sudo rsync -a --delete /opt/secretsauce-core/website/ /var/www/secretsauce-website/
+example.com {
+    root * /var/www/secretsauce-website
+    file_server
+}
+
+www.example.com {
+    redir https://example.com{uri} permanent
+}

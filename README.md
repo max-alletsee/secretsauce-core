@@ -1,6 +1,8 @@
-# SecretSauce Core
+# Secret Sauce Core
 
 Secret Sauce is a minimal extensible meal planning app that can be modified easily. It is heavily inspired by the pi coding agent.
+
+Website: https://secretsauce.food
 
 Local-first, extensible recipe and meal management kernel with plugin runtime, SQLite WAL persistence, FTS5 trigram search, transactional event dispatching, and Vue 3 + PrimeVue PWA application shell.
 
@@ -37,7 +39,7 @@ Local-first, extensible recipe and meal management kernel with plugin runtime, S
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/secretsauce-core.git
+git clone https://github.com/max-alletsee/secretsauce-core.git
 cd secretsauce-core
 
 # Sync Python backend dependencies
@@ -149,10 +151,11 @@ secretsauce-core/
 │   └── package.json
 │
 ├── tests/                       # Pytest test suite
+├── website/                     # Static intro site served at secretsauce.food
 └── docs/                        # Architecture guides, API reference, & developer guides
 ```
 
 ---
 
 ## License
-MIT
+MIT. See [LICENSE](LICENSE). The bundled iA Writer Quattro font is licensed under the SIL Open Font License 1.1 (`shell/src/assets/fonts/OFL.txt`).

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secret Sauce: a self-hosted meal planner for your household</title>
+  <meta name="description" content="Secret Sauce is a small, open-source meal planner for one household: recipes, a shared meal timeline and a shopping list, on your own server.">
+  <meta name="theme-color" content="#f43f5e">
+  <!-- TODO: favicon and logo -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="wordmark" href="#top">Secret Sauce</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#cooks">For cooks</a>
+        <a href="#tinkerers">For tinkerers</a>
+        <a href="https://github.com/max-alletsee/secretsauce-core">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-text">
+          <h1 id="hero-title">Your household’s recipes, meal plan and shopping list. On your own server.</h1>
+          <p class="hero-lead">Secret Sauce is a small, open-source meal planner for one household. Plan the week, cook, rate what you ate and shop for the next round. It runs on your own server, works offline and grows with plugins.</p>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/max-alletsee/secretsauce-core">Self-host from GitHub</a>
+            <a class="button button-secondary" href="#cooks">See how it works</a>
+          </div>
+          <p class="hero-hint muted">Already have a household? Open <span class="nowrap"><em>your-household</em>.secretsauce.food</span>.</p>
+        </div>
+
+        <!-- EDIT: replace this placeholder with a screenshot, e.g.
+             <img src="img/timeline.png" alt="The Timeline: a week of planned and cooked meals" width="1200" height="900"> -->
+        <figure class="screenshot-placeholder" role="img" aria-label="Placeholder for a screenshot of the Timeline">
+          <figcaption>Screenshot of the Timeline goes here</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="cooks" aria-labelledby="cooks-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="cooks-title">For the people who cook</h2>
+          <p>Everything a household needs to decide what’s for dinner, and to remember how it went.</p>
+        </div>
+
+        <ul class="cards">
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#calendar-days"></use></svg>Timeline</h3>
+            <p>One scrolling feed of days. Plan what’s coming, mark meals as cooked and look back at what you ate last week.</p>
+          </li>
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#chef-hat"></use></svg>Recipes</h3>
+            <p>Keep recipes with photos, sources and tags. Scale them to any number of servings and keep versions in more than one language.</p>
+          </li>
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#shopping-basket"></use></svg>Shopping list</h3>
+            <p>Built from your planned meals and scaled to your servings. Duplicate ingredients are merged and pantry staples are added for you.</p>
+          </li>
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#users"></use></svg>Household and members</h3>
+            <p>Everyone gets a profile with diets, allergies and dislikes. After a meal, each person gives it a thumbs up or down.</p>
+          </li>
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#sparkles"></use></svg>Optional AI helpers</h3>
+            <p>Import a recipe from a link or a photo of a cookbook page, translate it or make it vegetarian. Get meal ideas that fit your household. Uses your own API key.</p>
+          </li>
+          <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#wifi-off"></use></svg>Works offline</h3>
+            <p>Install it on your phone like an app. Changes you make without a connection sync when you’re back online.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-tinkerers" id="tinkerers" aria-labelledby="tinkerers-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="tinkerers-title">For the tinkerers who host it</h2>
+          <p>Secret Sauce is local-first and built to be changed.</p>
+        </div>
+
+        <ul class="facts">
+          <li>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#server"></use></svg>Your server, your data</h3>
+            <p>One install per household, on a home server, a Raspberry Pi or a small VPS. Back up everything into a single zip file.</p>
+          </li>
+          <li>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#puzzle"></use></svg>Everything is a plugin</h3>
+            <p>The timeline, recipes, shopping list and AI features are all plugins. Turn them on or off, or write your own.</p>
+            <a href="https://github.com/max-alletsee/secretsauce-core/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md">Read the plugin developer guide</a>
+          </li>
+          <li>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#key-round"></use></svg>Bring your own AI</h3>
+            <p>Connect Gemini, OpenAI or OpenRouter with your own key. Set a monthly budget and see every call in the usage log. Or leave AI off entirely.</p>
+          </li>
+          <li>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#house"></use></svg>One household, one address</h3>
+            <p>Each household runs in its own container behind Caddy, at its own address, like <em>yours</em>.secretsauce.food.</p>
+            <a href="https://github.com/max-alletsee/secretsauce-core/blob/main/docs/DEPLOY_PODMAN.md">Read the deployment guide</a>
+          </li>
+        </ul>
+
+        <div class="get-started" id="get-started">
+          <h3>Get started</h3>
+          <p class="muted">You need Python 3.12 or newer with uv, and Node 22 or newer with pnpm.</p>
+          <ol class="steps">
+            <li>
+              Get the code
+              <pre><code>git clone https://github.com/max-alletsee/secretsauce-core.git
+cd secretsauce-core</code></pre>
+            </li>
+            <li>
+              Install and build
+              <pre><code>uv sync
+pnpm --prefix shell install
+pnpm --prefix shell build</code></pre>
+            </li>
+            <li>
+              Start the server
+              <pre><code>uv run secretsauce serve --data-dir ./data</code></pre>
+            </li>
+          </ol>
+          <p>Then open <code>http://localhost:8080</code> and set up your household. To run it on a real server, follow the <a href="https://github.com/max-alletsee/secretsauce-core/blob/main/docs/DEPLOY_PODMAN.md">deployment guide</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="container">
+        <div>
+          <h2 id="closing-title">Cook with your own Secret Sauce.</h2>
+          <p>Free and open source. Your recipes stay on your server.</p>
+        </div>
+        <a class="button button-primary" href="https://github.com/max-alletsee/secretsauce-core">Self-host from GitHub</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer muted">
+    <div class="container">
+      <p>Secret Sauce is open source under the MIT licence. Source code and docs are on <a href="https://github.com/max-alletsee/secretsauce-core">GitHub</a>. Set in <a href="fonts/LICENSE.md">iA Writer Quattro</a>, with icons by <a href="icons-LICENSE.txt">Lucide</a>.</p>
+      <p>Privacy: this site sets no cookies, uses no analytics and loads nothing from third parties.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
