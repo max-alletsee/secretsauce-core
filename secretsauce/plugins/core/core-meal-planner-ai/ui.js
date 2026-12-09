@@ -334,7 +334,7 @@ const de = { class: "meal-planner-widget" }, ce = {
   for (const [c, h] of k)
     f[c] = h;
   return f;
-}, be = /* @__PURE__ */ ee(_e, [["__scopeId", "data-v-dde3fec3"]]), ke = {
+}, be = /* @__PURE__ */ ee(_e, [["__scopeId", "data-v-c766cfc6"]]), ke = {
   key: 0,
   class: "plugin-inline-settings"
 }, he = { class: "settings-grid" }, Se = { class: "settings-actions" }, Ve = /* @__PURE__ */ X({

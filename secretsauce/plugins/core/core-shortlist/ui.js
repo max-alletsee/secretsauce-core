@@ -1,5 +1,5 @@
-import { defineComponent as g, ref as h, watch as b, resolveComponent as x, openBlock as n, createBlock as S, normalizeClass as B, onMounted as w, createElementBlock as _, createElementVNode as k, toDisplayString as f, withCtx as $, createTextVNode as A, createCommentVNode as M, Fragment as N, renderList as R, withModifiers as V, unref as y } from "vue";
-import { useSecretSauce as C } from "@secretsauce/ui";
+import { defineComponent as g, ref as h, watch as C, resolveComponent as x, openBlock as n, createBlock as S, normalizeClass as B, onMounted as w, createElementBlock as _, createElementVNode as k, toDisplayString as f, withCtx as $, createTextVNode as A, createCommentVNode as M, Fragment as N, renderList as R, withModifiers as V, unref as b } from "vue";
+import { useSecretSauce as y } from "@secretsauce/ui";
 const z = /* @__PURE__ */ g({
   __name: "ShortlistAction",
   props: {
@@ -8,8 +8,8 @@ const z = /* @__PURE__ */ g({
   emits: ["change"],
   setup(i, { emit: r }) {
     var d, a;
-    const e = i, l = r, o = C(), c = h(!1), t = h(!!(((d = e.context) == null ? void 0 : d.isShortlisted) ?? ((a = e.context) == null ? void 0 : a.recipe.is_shortlisted)));
-    b(() => {
+    const e = i, l = r, o = y(), c = h(!1), t = h(!!(((d = e.context) == null ? void 0 : d.isShortlisted) ?? ((a = e.context) == null ? void 0 : a.recipe.is_shortlisted)));
+    C(() => {
       var s, p;
       return ((s = e.context) == null ? void 0 : s.isShortlisted) ?? ((p = e.context) == null ? void 0 : p.recipe.is_shortlisted);
     }, (s) => {
@@ -74,7 +74,7 @@ const z = /* @__PURE__ */ g({
 }), F = { class: "shortlist-sidebar" }, T = { key: 1 }, D = ["href", "onClick"], I = { key: 2 }, L = /* @__PURE__ */ g({
   __name: "ShortlistSidebar",
   setup(i) {
-    const r = C(), e = h([]), l = h("");
+    const r = y(), e = h([]), l = h("");
     return w(async () => {
       try {
         e.value = await r.api.get("/api/x/core-shortlist");
@@ -113,10 +113,10 @@ const z = /* @__PURE__ */ g({
               key: u.id
             }, [
               k("a", {
-                href: y(r).url(`/recipes/${u.recipe_id}`),
+                href: b(r).url(`/recipes/${u.recipe_id}`),
                 onClick: V((d) => {
                   var a, s;
-                  return (s = (a = y(r)).navigate) == null ? void 0 : s.call(a, `/recipes/${u.recipe_id}`);
+                  return (s = (a = b(r)).navigate) == null ? void 0 : s.call(a, `/recipes/${u.recipe_id}`);
                 }, ["prevent"])
               }, f(u.recipe_title || "Recipe"), 9, D)
             ]))),
@@ -132,7 +132,7 @@ const z = /* @__PURE__ */ g({
   for (const [l, o] of r)
     e[l] = o;
   return e;
-}, P = /* @__PURE__ */ O(L, [["__scopeId", "data-v-161ac079"]]);
+}, P = /* @__PURE__ */ O(L, [["__scopeId", "data-v-70d2d3bb"]]);
 function G(i) {
   i.slot("recipe.card.actions", z, { order: 10 }), i.slot("recipe.list.filters", E, { order: 10 }), i.slot("timeline.sidebar", P, { order: 20 });
 }

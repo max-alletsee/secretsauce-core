@@ -234,7 +234,7 @@ onMounted(() => {
 .action-card {
   background: var(--p-surface-50);
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   padding: .85rem 1rem;
   display: grid;
   gap: .75rem;

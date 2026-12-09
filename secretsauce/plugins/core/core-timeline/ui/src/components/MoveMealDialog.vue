@@ -248,7 +248,7 @@ async function moveMeal() {
   width: 100%;
   padding: .5rem .75rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   background: var(--p-content-background);
   color: var(--p-text-color);
   font: inherit;

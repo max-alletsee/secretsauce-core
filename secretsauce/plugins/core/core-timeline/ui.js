@@ -274,7 +274,7 @@ const Ue = { class: "move-meal-dialog" }, Be = { class: "move-meal-subtitle" }, 
   for (const [a, i] of d)
     e[a] = i;
   return e;
-}, Qe = /* @__PURE__ */ te(Xe, [["__scopeId", "data-v-a7a6faf6"]]), Ce = 2, pe = 0, ye = 30, xe = 7, fe = 1, ge = 60;
+}, Qe = /* @__PURE__ */ te(Xe, [["__scopeId", "data-v-fc8801bd"]]), Ce = 2, pe = 0, ye = 30, xe = 7, fe = 1, ge = 60;
 function ke() {
   return {
     default_past_days: Ce,
@@ -562,7 +562,7 @@ const Je = {
       ]);
     };
   }
-}), ut = /* @__PURE__ */ te(rt, [["__scopeId", "data-v-c1b8a1f1"]]), ct = ["data-slot-id"], vt = {
+}), ut = /* @__PURE__ */ te(rt, [["__scopeId", "data-v-946845ab"]]), ct = ["data-slot-id"], vt = {
   key: 0,
   class: "pi pi-calendar-plus extra-slot-icon",
   "aria-label": "Only on this day"
@@ -721,7 +721,7 @@ const Je = {
       ], 8, ct);
     };
   }
-}), gt = /* @__PURE__ */ te(ft, [["__scopeId", "data-v-f0110dd8"]]);
+}), gt = /* @__PURE__ */ te(ft, [["__scopeId", "data-v-e780dfd2"]]);
 function bt(t, d) {
   const e = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "slot", a = new Set(d);
   let i = e.slice(0, 64).replace(/-+$/g, "");
@@ -1414,7 +1414,7 @@ const _t = /* @__PURE__ */ ee({
       ]);
     };
   }
-}), Ut = /* @__PURE__ */ te(Nt, [["__scopeId", "data-v-edf8945b"]]);
+}), Ut = /* @__PURE__ */ te(Nt, [["__scopeId", "data-v-15d8838a"]]);
 function Rt(t) {
   t.route({ path: "/timeline", component: Ut, nav: { label: "Timeline", icon: "calendar", order: 5 } }), t.slot("timeline.entry.badge", Ve, { order: 10 }), t.slot("plugin_manager.plugin.actions", tt, { order: 10 }), t.intent.hub({ id: "entry:create", title: "Add entry to timeline" }), t.intent.hub({ id: "entry:interact", title: "Meal actions" }), t.intent.hub({ id: "timeline:assist", title: "Timeline planning assistance" }), t.intent.provider({
     hub: "entry:interact",

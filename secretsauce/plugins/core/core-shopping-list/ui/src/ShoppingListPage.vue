@@ -104,7 +104,7 @@ h1 { margin: 0; font-size: 1.25rem; line-height: 1.2; } h3 { margin: 0 0 .375rem
 .date-controls, .checkbox-label, .staple-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .add-form { display: grid; grid-template-columns: minmax(8rem, 2fr) minmax(5rem, 1fr) minmax(5rem, 1fr) auto; gap: .5rem; align-items: end; margin: .5rem 0; }
 label { color: var(--p-text-muted-color); font-size: .85rem; } .add-form label { display: block; margin-bottom: .25rem; }
-.category-card { border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); padding: .5rem .75rem; margin-top: .5rem; background: var(--p-content-background); }
+.category-card { border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); padding: .5rem .75rem; margin-top: .5rem; background: var(--p-content-background); }
 ul { list-style: none; padding: 0; margin: 0; }
 .shopping-item { display: flex; gap: .5rem; align-items: center; padding: .375rem 0; border-top: 1px solid var(--p-content-border-color); }
 .shopping-item label { flex: 1; cursor: pointer; color: var(--p-text-color); }.shopping-item small { display: block; color: var(--p-text-muted-color); }

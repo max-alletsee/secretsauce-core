@@ -248,7 +248,7 @@ function toggleCheck(idx: number, val: boolean) {
   background: var(--p-surface-50);
   border: 1px solid var(--p-content-border-color);
   border-left: 4px solid var(--p-primary-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
 }
 .adaptation-summary i {
   color: var(--p-primary-color);

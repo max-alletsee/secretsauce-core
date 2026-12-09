@@ -23,7 +23,7 @@ const emit = defineEmits<{ interact: [event: Event] }>()
 </template>
 
 <style scoped>
-.timeline-card { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; width: 100%; min-width: 0; padding: .175rem .45rem; background: var(--p-content-background); color: var(--p-text-color); border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.timeline-card { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; width: 100%; min-width: 0; padding: .175rem .45rem; background: var(--p-content-background); color: var(--p-text-color); border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
 .timeline-card:hover { border-color: var(--p-primary-color); background: color-mix(in srgb, var(--p-primary-color) 4%, var(--p-content-background)); }
 .timeline-card-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .125rem .45rem; flex: 1 1 11rem; min-width: 0; text-align: left; padding: 0; margin: 0; background: transparent; color: inherit; border: 0; font: inherit; cursor: pointer; }
 .timeline-card-main:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 1px; border-radius: 2px; }

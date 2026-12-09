@@ -46,7 +46,7 @@ const actions=computed(()=>[{label:'Add another meal',icon:'pi pi-plus',command:
 .slot-actions{display:flex;align-items:center;min-height:1.5rem}
 .slot-actions :deep(.p-button){width:1.5rem;height:1.5rem;padding:0}
 .slot-error{grid-column:1/-1}
-.empty-slot-btn{justify-self:start;width:2rem;height:1.5rem;min-height:1.5rem;padding:0!important;border:1px dashed var(--p-content-border-color)!important;background:transparent!important;border-radius:var(--p-border-radius);font-size:.75rem;color:var(--p-text-muted-color)!important;justify-content:center;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.empty-slot-btn{justify-self:start;width:2rem;height:1.5rem;min-height:1.5rem;padding:0!important;border:1px dashed var(--p-content-border-color)!important;background:transparent!important;border-radius:var(--p-content-border-radius);font-size:.75rem;color:var(--p-text-muted-color)!important;justify-content:center;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
 .empty-slot-btn:not(:disabled):hover{border:1px dashed var(--p-primary-color)!important;color:var(--p-primary-color)!important;background:color-mix(in srgb,var(--p-primary-color) 6%,transparent)!important}
 @media(max-width:480px){.meal-slot{grid-template-columns:5.25rem minmax(0,1fr) auto;column-gap:.375rem}.slot-name{font-size:.825rem}}
 </style>

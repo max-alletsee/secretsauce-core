@@ -308,7 +308,7 @@ h4 { margin: .25rem 0 0; font-size: .875rem; color: var(--p-text-muted-color); }
   gap: .5rem;
   padding: .375rem .5rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
 }
 .tag-row-label { font-weight: 500; }
 .tag-row-actions { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }

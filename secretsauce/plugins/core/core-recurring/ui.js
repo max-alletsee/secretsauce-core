@@ -567,7 +567,7 @@ const ge = {
       ]);
     };
   }
-}), Te = /* @__PURE__ */ te(xe, [["__scopeId", "data-v-6007a6a7"]]), $e = {
+}), Te = /* @__PURE__ */ te(xe, [["__scopeId", "data-v-40147d57"]]), $e = {
   key: 0,
   class: "recurring-slot-suggestions"
 }, Re = ["data-rule-id"], Ve = { class: "ghost-info" }, De = { class: "ghost-title" }, Le = {
@@ -718,7 +718,7 @@ const ge = {
       ])) : A("v-if", !0);
     };
   }
-}), Ae = /* @__PURE__ */ te(Ie, [["__scopeId", "data-v-cf21cf8a"]]);
+}), Ae = /* @__PURE__ */ te(Ie, [["__scopeId", "data-v-3a0d2153"]]);
 function Ee(c) {
   c.slot("timeline.sidebar", Te, { order: 20 }), c.slot("timeline.slot.suggestions", Ae, { order: 10 });
 }

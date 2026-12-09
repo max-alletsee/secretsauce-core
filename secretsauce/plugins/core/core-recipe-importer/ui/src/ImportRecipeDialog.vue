@@ -144,8 +144,8 @@ function openSettings() { emit('cancel'); ss.navigate('/settings?section=core-ai
 .import-recipe-dialog { display: grid; gap: 1rem; }
 label { display: block; margin-bottom: .5rem; color: var(--p-text-muted-color); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; }
-.photo-preview { display: block; max-width: 100%; max-height: 16rem; margin-top: .75rem; border-radius: var(--p-border-radius); }
-.import-source-editor { border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius); padding: .5rem .75rem; margin: .75rem 0; }
+.photo-preview { display: block; max-width: 100%; max-height: 16rem; margin-top: .75rem; border-radius: var(--p-content-border-radius); }
+.import-source-editor { border: 1px solid var(--p-content-border-color); border-radius: var(--p-content-border-radius); padding: .5rem .75rem; margin: .75rem 0; }
 .import-source-editor legend { font-size: .85rem; color: var(--p-text-muted-color); padding: 0 .25rem; }
 .import-source-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .import-source-full { grid-column: 1 / -1; }

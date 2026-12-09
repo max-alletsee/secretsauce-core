@@ -99,7 +99,7 @@ function removeNote(slotIndex: number, noteIndex: number) {
   margin-bottom: .5rem;
   padding: .375rem .5rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
 }
 .slot-row { display: flex; align-items: center; gap: .25rem; }
 .slot-row input { min-width: 0; flex: 1; }

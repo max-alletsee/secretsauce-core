@@ -716,7 +716,7 @@ const ge = { class: "ai-settings" }, _e = { class: "fields" }, ye = { class: "ap
   for (const [v, m] of _)
     S[v] = m;
   return S;
-}, je = /* @__PURE__ */ Be(Te, [["__scopeId", "data-v-f7f61110"]]);
+}, je = /* @__PURE__ */ Be(Te, [["__scopeId", "data-v-d5984418"]]);
 function Ke($) {
   var _;
   (_ = $.settings) != null && _.section && $.settings.section({

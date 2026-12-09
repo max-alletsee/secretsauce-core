@@ -98,7 +98,7 @@ const detailCustomizeContext = computed(() => ({
   </div>
 </template>
 <style scoped>
-.recipe-cover { display: block; width: 100%; max-height: 15rem; object-fit: cover; margin-bottom: .625rem; border-radius: var(--p-border-radius); }
+.recipe-cover { display: block; width: 100%; max-height: 15rem; object-fit: cover; margin-bottom: .625rem; border-radius: var(--p-content-border-radius); }
 .recipe-detail-page { padding: .75rem 1rem; max-width: 60rem; margin: 0 auto; }
 .btn-back { padding: .25rem .5rem; font-size: .85rem; }
 .lang-bar, .detail-actions, .scaler-card { display: flex; align-items: center; gap: .375rem; flex-wrap: wrap; }
@@ -106,7 +106,7 @@ const detailCustomizeContext = computed(() => ({
 h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
 h3 { margin: 0 0 .375rem; font-size: 1rem; }
 p, .notes { color: var(--p-text-muted-color); margin: .25rem 0 0; }
-.scaler-card { background: var(--p-surface-100); padding: .375rem .625rem; border-radius: var(--p-border-radius); margin-bottom: .625rem; }
+.scaler-card { background: var(--p-surface-100); padding: .375rem .625rem; border-radius: var(--p-content-border-radius); margin-bottom: .625rem; }
 .recipe-source-attribution { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; margin-top: .35rem; font-size: .9rem; color: var(--p-text-muted-color); }
 .source-filter-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--p-primary-color); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .source-external-link { display: inline-flex; align-items: center; margin-left: .25rem; color: var(--p-primary-color); text-decoration: none; }

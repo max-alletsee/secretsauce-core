@@ -94,7 +94,7 @@ onBeforeUnmount(()=>{disposed=true;++revision;clearTimeout(timer);stops.forEach(
 .timeline-container{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:.625rem;align-items:start;min-width:0}
 .timeline-sidebar-wrapper{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-width:0}
 .timeline-sidebar-wrapper :deep(.p-accordion){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.375rem;min-width:0}
-.timeline-sidebar-wrapper :deep(.p-accordionpanel){border:1px solid var(--p-content-border-color);border-radius:var(--p-border-radius);overflow:hidden;min-width:0}
+.timeline-sidebar-wrapper :deep(.p-accordionpanel){border:1px solid var(--p-content-border-color);border-radius:var(--p-content-border-radius);overflow:hidden;min-width:0}
 .timeline-sidebar-wrapper :deep(.p-accordionpanel:has([aria-expanded="true"])){grid-column:1/-1}
 .timeline-sidebar-wrapper :deep(.p-accordionheader){padding:.3rem .5rem;font-size:.78rem;min-width:0;gap:.25rem}
 .timeline-sidebar-wrapper :deep(.p-accordioncontent-content){padding:.375rem .5rem;min-width:0}

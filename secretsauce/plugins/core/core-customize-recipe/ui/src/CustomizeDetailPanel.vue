@@ -170,7 +170,7 @@ async function saveAsNewRecipe() {
   padding: 0.85rem 1rem;
   background: var(--p-surface-50);
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   display: grid;
   gap: 0.75rem;
 }
@@ -191,7 +191,7 @@ async function saveAsNewRecipe() {
   padding: 0.6rem 0.85rem;
   background: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
   border: 1px solid var(--p-primary-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
 }
 .version-badge {
   font-size: 0.85rem;

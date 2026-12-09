@@ -258,7 +258,7 @@ const ze = /* @__PURE__ */ Z({
       ]);
     };
   }
-}), ve = /* @__PURE__ */ H(Ve, [["__scopeId", "data-v-fb9e37b0"]]);
+}), ve = /* @__PURE__ */ H(Ve, [["__scopeId", "data-v-4245684b"]]);
 function Q(e) {
   return (e || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "");
 }
@@ -1037,7 +1037,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), fe = /* @__PURE__ */ H(St, [["__scopeId", "data-v-81614d15"]]), wt = {
+}), fe = /* @__PURE__ */ H(St, [["__scopeId", "data-v-41d576fc"]]), wt = {
   key: 0,
   class: "customize-detail-panel"
 }, At = {
@@ -1209,7 +1209,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ])) : x("v-if", !0);
     };
   }
-}), Mt = /* @__PURE__ */ H(Ot, [["__scopeId", "data-v-1fb6a609"]]), Nt = { class: "dialog-content" }, Pt = { class: "dialog-actions" }, Ut = {
+}), Mt = /* @__PURE__ */ H(Ot, [["__scopeId", "data-v-943582d6"]]), Nt = { class: "dialog-content" }, Pt = { class: "dialog-actions" }, Ut = {
   key: 0,
   class: "commit-actions"
 }, Dt = /* @__PURE__ */ Z({
@@ -1683,7 +1683,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), oi = /* @__PURE__ */ H(si, [["__scopeId", "data-v-9b051ddd"]]), ai = {
+}), oi = /* @__PURE__ */ H(si, [["__scopeId", "data-v-8eaf9def"]]), ai = {
   key: 0,
   class: "customize-inline-settings"
 }, li = /* @__PURE__ */ Z({

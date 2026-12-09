@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
   padding: 0.625rem 0.75rem;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   display: grid;
   gap: 0.5rem;
   min-width: 0;
@@ -154,7 +154,7 @@ p {
   gap: 0.25rem 0.5rem;
   padding: 0.375rem 0.5rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   min-width: 0;
 }
 .rule-summary {

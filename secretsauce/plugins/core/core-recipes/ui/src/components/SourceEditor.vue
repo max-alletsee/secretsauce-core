@@ -249,7 +249,7 @@ const namePlaceholder = computed(() => {
 <style scoped>
 .source-editor {
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   padding: .625rem .75rem;
   margin: 0;
   display: grid;

@@ -205,7 +205,7 @@ defineExpose({ clearHistory, selectShorthand, sendPrompt })
   border: 1px solid var(--p-content-border-color);
   background: var(--p-surface-50);
   color: var(--p-text-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   cursor: pointer;
   text-align: left;
   display: flex;
@@ -237,11 +237,11 @@ defineExpose({ clearHistory, selectShorthand, sendPrompt })
   padding: 0.5rem;
   background: var(--p-surface-50);
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
 }
 .chat-bubble {
   padding: 0.45rem 0.65rem;
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   font-size: 0.85rem;
 }
 .chat-bubble-user {
@@ -274,7 +274,7 @@ defineExpose({ clearHistory, selectShorthand, sendPrompt })
   flex: 1;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   background: var(--p-content-background, var(--p-surface-0));
   color: var(--p-text-color);
   font-family: inherit;

@@ -144,7 +144,7 @@ const xe = {
   for (const [y, a] of c)
     e[y] = a;
   return e;
-}, Fe = /* @__PURE__ */ ie(qe, [["__scopeId", "data-v-3caa626b"]]);
+}, Fe = /* @__PURE__ */ ie(qe, [["__scopeId", "data-v-2d37f5a6"]]);
 async function _e(s, c) {
   var e;
   if (!c) return null;
@@ -883,7 +883,7 @@ const nt = { class: "recipe-detail-page" }, at = {
       ]);
     };
   }
-}), $t = /* @__PURE__ */ ie(kt, [["__scopeId", "data-v-678e2974"]]), wt = { class: "ingredient-row-list" }, Ct = { class: "reorder-btns" }, Vt = /* @__PURE__ */ oe({
+}), $t = /* @__PURE__ */ ie(kt, [["__scopeId", "data-v-fb246efa"]]), wt = { class: "ingredient-row-list" }, Ct = { class: "reorder-btns" }, Vt = /* @__PURE__ */ oe({
   __name: "IngredientRowList",
   props: {
     modelValue: {}
@@ -1319,7 +1319,7 @@ const nt = { class: "recipe-detail-page" }, at = {
       ]);
     };
   }
-}), Gt = /* @__PURE__ */ ie(jt, [["__scopeId", "data-v-267c9e36"]]), Kt = { class: "edit-top-bar" }, Wt = { class: "edit-top-actions" }, Yt = { class: "form-group" }, Ht = { class: "form-group" }, Qt = { class: "form-row" }, Zt = { class: "form-group" }, Xt = { class: "form-group" }, el = { class: "form-group" }, tl = { class: "form-group" }, ll = { class: "form-group" }, nl = { class: "form-group" }, al = ["disabled"], ol = { key: 0 }, il = { key: 1 }, sl = ["src"], ul = /* @__PURE__ */ oe({
+}), Gt = /* @__PURE__ */ ie(jt, [["__scopeId", "data-v-59c08282"]]), Kt = { class: "edit-top-bar" }, Wt = { class: "edit-top-actions" }, Yt = { class: "form-group" }, Ht = { class: "form-group" }, Qt = { class: "form-row" }, Zt = { class: "form-group" }, Xt = { class: "form-group" }, el = { class: "form-group" }, tl = { class: "form-group" }, ll = { class: "form-group" }, nl = { class: "form-group" }, al = ["disabled"], ol = { key: 0 }, il = { key: 1 }, sl = ["src"], ul = /* @__PURE__ */ oe({
   __name: "RecipeEditPage",
   props: {
     recipeId: {},
@@ -2112,7 +2112,7 @@ const nt = { class: "recipe-detail-page" }, at = {
       ]);
     };
   }
-}), Al = /* @__PURE__ */ ie(Tl, [["__scopeId", "data-v-33910152"]]);
+}), Al = /* @__PURE__ */ ie(Tl, [["__scopeId", "data-v-456258cb"]]);
 function xl(s) {
   var c;
   s.route({ path: "/recipes", component: tt, nav: { label: "Recipes", icon: "book", order: 10 } }), s.route({ path: "/recipes/new", component: $e }), s.route({ path: "/recipes/:id", component: $t }), s.route({ path: "/recipes/:id/edit", component: $e }), (c = s.settings) != null && c.section && s.settings.section({

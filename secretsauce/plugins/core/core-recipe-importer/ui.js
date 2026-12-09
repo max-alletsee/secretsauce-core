@@ -441,7 +441,7 @@ const re = { class: "import-recipe-dialog" }, de = ["src"], pe = { key: 0 }, ve 
   for (const [y, r] of T)
     m[y] = r;
   return m;
-}, ke = /* @__PURE__ */ Y(_e, [["__scopeId", "data-v-7df02437"]]), be = {
+}, ke = /* @__PURE__ */ Y(_e, [["__scopeId", "data-v-d69853e3"]]), be = {
   key: 0,
   class: "plugin-inline-settings"
 }, xe = { class: "settings-grid" }, Ve = { class: "settings-actions" }, Se = /* @__PURE__ */ J({

@@ -141,7 +141,7 @@ async function dismiss(suggestion: RecurringSuggestion) {
   gap: 0.2rem 0.5rem;
   padding: 0.175rem 0.45rem;
   border: 1px dashed var(--p-content-border-color);
-  border-radius: var(--p-border-radius);
+  border-radius: var(--p-content-border-radius);
   background: var(--p-surface-50, transparent);
   color: var(--p-text-muted-color);
   min-width: 0;
