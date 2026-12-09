@@ -13,8 +13,8 @@ async def test_pwa_manifest_without_session(tmp_path: Path):
         assert res.headers["content-type"].startswith("application/manifest+json")
         assert res.headers["cache-control"] == "no-cache"
         data = res.json()
-        assert data["name"] == "SecretSauce"
-        assert data["short_name"] == "SecretSauce"
+        assert data["name"] == "Secret Sauce"
+        assert data["short_name"] == "Secret Sauce"
         assert data["display"] == "standalone"
         assert data["theme_color"] == "#c2410c"
         assert data["share_target"]["action"] == "/share"
@@ -31,13 +31,13 @@ async def test_pwa_manifest_with_session(tmp_path: Path):
         res = await k.client.get("/manifest.webmanifest")
         assert res.status_code == 200
         data = res.json()
-        assert data["name"] == "SecretSauce – Familie Müller"
+        assert data["name"] == "Secret Sauce – Familie Müller"
 
         # Anonymous client without session cookie gets generic name even when setup is done
         k.client.cookies.clear()
         res_anon = await k.client.get("/manifest.webmanifest")
         assert res_anon.status_code == 200
-        assert res_anon.json()["name"] == "SecretSauce"
+        assert res_anon.json()["name"] == "Secret Sauce"
 
 
 @pytest.mark.asyncio

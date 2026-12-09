@@ -22,7 +22,7 @@ async function submitLogin() {
 
 <template>
   <div class="ss-login-page">
-    <h2>SecretSauce Login</h2>
+    <h2>Secret Sauce Login</h2>
     <form @submit.prevent="submitLogin">
       <div v-if="errorMsg" class="error-banner">{{ errorMsg }}</div>
       <div class="field">

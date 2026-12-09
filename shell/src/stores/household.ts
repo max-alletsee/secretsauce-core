@@ -4,7 +4,7 @@ import type { Household, ApiClient } from '@secretsauce/ui'
 
 export const useHouseholdStore = defineStore('household', () => {
   const household = ref<Household>({
-    household_name: 'SecretSauce',
+    household_name: 'Secret Sauce',
     meal_types: [],
     languages: { primary: 'en' },
     units: 'metric',

@@ -47,12 +47,12 @@ async def get_manifest(request: Request) -> Response:
                 cfg = await kernel.household.get_config()
                 household_name = cfg.get("household_name")
 
-    name = f"SecretSauce – {household_name}" if household_name else "SecretSauce"
+    name = f"Secret Sauce – {household_name}" if household_name else "Secret Sauce"
 
     manifest_data = {
         "id": base_path,
         "name": name,
-        "short_name": "SecretSauce",
+        "short_name": "Secret Sauce",
         "start_url": base_path,
         "scope": base_path,
         "display": "standalone",
@@ -130,7 +130,7 @@ def render_index_html(kernel, base_path: str) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SecretSauce</title>
+  <title>Secret Sauce</title>
   <script>__SS_INJECT__</script>
 </head>
 <body>

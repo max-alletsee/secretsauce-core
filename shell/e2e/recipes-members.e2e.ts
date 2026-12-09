@@ -15,7 +15,7 @@ test.describe('Recipes & Members End-to-End Browser Tests', () => {
     // 1. Visit root - redirects unauthenticated user to /login
     await page.goto('/')
     await expect(page).toHaveURL(/.*\/login/)
-    await expect(page.locator('h2')).toHaveText('SecretSauce Login')
+    await expect(page.locator('h2')).toHaveText('Secret Sauce Login')
 
     // 2. Perform Login
     await page.fill('input[type="password"]', 'secretpassphrase')

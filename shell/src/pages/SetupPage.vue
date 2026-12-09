@@ -31,7 +31,7 @@ async function submitSetup() {
 
 <template>
   <div class="ss-setup-page">
-    <h2>Welcome to SecretSauce</h2>
+    <h2>Welcome to Secret Sauce</h2>
     <p>Set up your household and first member to get started.</p>
 
     <form @submit.prevent="submitSetup">
