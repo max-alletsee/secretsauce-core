@@ -86,4 +86,10 @@ describe('Recipe Sub-Components', () => {
     expect(wrapper.text()).toContain('Lemon Cake')
     expect(wrapper.find('.cover-image').exists()).toBe(false)
   })
+
+  it('RecipeCard shows the sort hint it is given', () => {
+    const recipe = { id: 'r1', title: 'Soup', tags: [] }
+    expect(mount(RecipeCard, { props: { recipe, showCover: false } }).find('.sort-hint').exists()).toBe(false)
+    expect(mount(RecipeCard, { props: { recipe, showCover: false, hint: 'Cooked 3×' } }).find('.sort-hint').text()).toBe('Cooked 3×')
+  })
 })

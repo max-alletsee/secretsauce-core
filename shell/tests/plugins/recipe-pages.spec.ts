@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import activate from '../../../secretsauce/plugins/core/core-recipes/ui/src/index'
-import { registeredRoute, savedRecipe, clickButton, openProvider } from '../helpers/registeredPlugin'
+import { registeredRoute, savedRecipe, listedRecipe, clickButton, openProvider } from '../helpers/registeredPlugin'
 const wrappers: VueWrapper[] = []
 afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); document.body.innerHTML = '' })
 describe('registered Recipe pages (API boundary double)', () => {
@@ -61,12 +61,12 @@ describe('registered Recipe pages (API boundary double)', () => {
     wrappers.push(wrapper); await wrapper.find('.input-title').setValue('Unsaved cake'); await clickButton('Save Recipe')
     expect(wrapper.text()).toContain('Recipe write failed'); expect((wrapper.find('.input-title').element as HTMLInputElement).value).toBe('Unsaved cake'); expect(harness.router.currentRoute.value.path).toBe('/recipes/new')
   })
-  it('fetches covers and shows images by default on recipe list', async () => {
+  it('shows covers from the recipe list by default without fetching each recipe\'s assets', async () => {
     localStorage.clear()
     const assetGetCalls: any[] = []
     const { wrapper } = await registeredRoute(activate, 'core-recipes', {
       get: async (path: string, params: any) => {
-        if (path === '/api/recipes') return { items: [savedRecipe], total: 1, limit: 50, offset: 0 }
+        if (path === '/api/recipes') return { items: [{ ...listedRecipe, cover_asset_id: 'asset-1' }], total: 1, limit: 200, offset: 0 }
         if (path === '/api/x/core-shortlist') return []
         if (path === '/api/assets') {
           assetGetCalls.push(params)
@@ -77,8 +77,8 @@ describe('registered Recipe pages (API boundary double)', () => {
     } as any, '/recipes')
     wrappers.push(wrapper)
     await flushPromises()
-    expect(assetGetCalls.length).toBeGreaterThan(0)
-    expect(wrapper.find('.cover-image').exists()).toBe(true)
+    expect(assetGetCalls).toEqual([])
+    expect(wrapper.find('.cover-image img').attributes('src')).toBe('/api/assets/asset-1/file')
   })
   it('skips fetching covers and hides cover images on recipe list when disabled', async () => {
     localStorage.setItem('secretsauce:show_recipe_images', 'false')
@@ -156,7 +156,7 @@ describe('registered Recipe pages (API boundary double)', () => {
     await flushPromises()
 
     expect(harness.router.currentRoute.value.path).toBe('/recipes')
-    expect(listQueries.at(-1)).toEqual({ q: '', source: ['Simple'] })
+    expect(listQueries.at(-1)).toEqual({ q: '', source: ['Simple'], sort: 'title', limit: 200, offset: 0 })
     expect(wrapper.findAll('.recipe-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('Roasted Eggplant')
   })
@@ -357,14 +357,14 @@ describe('registered Recipe pages (API boundary double)', () => {
     // Selecting a tag triggers server-side filtering and sets aria-pressed
     await tagButtons[1].trigger('click')
     await flushPromises()
-    expect(listQueries.at(-1)).toEqual({ q: '', tag: 'Quick' })
+    expect(listQueries.at(-1)).toEqual({ q: '', tag: 'Quick', sort: 'title', limit: 200, offset: 0 })
     expect(wrapper.findAll('.tag-filter-btn')[1].attributes('aria-pressed')).toBe('true')
     expect(wrapper.text()).toContain('Quick Salad')
 
     // Clicking again clears the server-side tag filter
     await wrapper.findAll('.tag-filter-btn')[1].trigger('click')
     await flushPromises()
-    expect(listQueries.at(-1)).toEqual({ q: '' })
+    expect(listQueries.at(-1)).toEqual({ q: '', sort: 'title', limit: 200, offset: 0 })
 
     // Live recipe:created / recipe:updated events refresh tags & counts
     const callsBefore = tagCalls

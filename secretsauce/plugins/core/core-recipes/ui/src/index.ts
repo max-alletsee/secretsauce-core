@@ -2,6 +2,8 @@ import RecipeListPage from './pages/RecipeListPage.vue'
 import RecipeDetailPage from './pages/RecipeDetailPage.vue'
 import RecipeEditPage from './pages/RecipeEditPage.vue'
 import RecipeTagSettings from './pages/RecipeTagSettings.vue'
+import RecipeSortSettings from './pages/RecipeSortSettings.vue'
+import { registerRecipeSorts } from './sortOptions'
 import { confirmAndDeleteRecipe, recipeGroupId } from './deleteRecipe'
 
 export default function activate(ss: any) {
@@ -18,7 +20,14 @@ export default function activate(ss: any) {
       order: 30,
       component: RecipeTagSettings,
     })
+    ss.settings.section({
+      id: 'recipe-sorting',
+      title: 'Recipe Sorting',
+      order: 31,
+      component: RecipeSortSettings,
+    })
   }
+  registerRecipeSorts(ss)
 
   // Hubs
   ss.intent.hub({ id: 'recipe:create', title: 'Add or Import Recipe' })

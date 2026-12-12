@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
-import { Slot, IntentTrigger, useSecretSauce } from '@secretsauce/ui'
+import { Slot, IntentTrigger, useSecretSauce, useSortOptions } from '@secretsauce/ui'
 import RecipeCard from '../components/RecipeCard.vue'
-import { fetchCoverId } from '../cover'
 import { pendingSourceFilter, type SourceSummary } from '../sourceFilter'
 import {
   partitionVisibleTags,
@@ -10,9 +9,19 @@ import {
   type RecipeTagPrefs,
   type TagSummary,
 } from '../tagPreferences'
+import {
+  BEST_MATCH,
+  RECIPE_SORT_LIST,
+  newSortSeed,
+  readSavedSort,
+  readSortSeed,
+  sortString,
+  writeSavedSort,
+} from '../sortOptions'
+import { activeSortId, enabledSortOptions, readSortPrefs } from '../sortPreferences'
 const emit = defineEmits<{ openRecipe: [string] }>()
 const ss = useSecretSauce()
-const recipes = ref<any[]>([]), search = ref(''), activeTag = ref<string | null>(null), sortBy = ref('title'), error = ref('')
+const recipes = ref<any[]>([]), search = ref(''), activeTag = ref<string | null>(null), error = ref('')
 const selectedSources = ref<string[]>([]), householdSources = ref<SourceSummary[]>([])
 const householdTags = ref<TagSummary[]>([]), tagPrefs = ref<RecipeTagPrefs>(readTagPrefs()), tagsExpanded = ref(false)
 const shortlistOnly = ref(false), shortlistedIds = ref(new Set<string>())
@@ -21,6 +30,35 @@ function readShowImages(): boolean {
   catch { return true }
 }
 const showImages = ref(readShowImages())
+
+// Sorting happens on the server. The menu holds this device's enabled options; while
+// searching, "Best match" comes first and a pick applies to that search only.
+const PAGE_SIZE = 200, MAX_PAGES = 50
+const registeredSorts = useSortOptions(RECIPE_SORT_LIST)
+const sortPrefs = ref(readSortPrefs())
+const savedSortId = ref(readSavedSort())
+const searchSortId = ref<string | null>(null)
+const sortSeed = ref(readSortSeed())
+const trimmedSearch = computed(() => search.value.trim())
+const sortOptions = computed(() => enabledSortOptions(registeredSorts.value, sortPrefs.value))
+const sortMenu = computed(() => trimmedSearch.value ? [BEST_MATCH, ...sortOptions.value] : sortOptions.value)
+const activeSortKey = computed(() => trimmedSearch.value
+  ? (searchSortId.value && sortMenu.value.some(o => o.id === searchSortId.value) ? searchSortId.value : BEST_MATCH.id)
+  : activeSortId(sortOptions.value, savedSortId.value))
+const activeSort = computed(() => sortMenu.value.find(o => o.id === activeSortKey.value) ?? null)
+const activeSortString = computed(() => sortString(activeSort.value, sortSeed.value))
+const showShuffle = computed(() => !!activeSort.value?.sort.includes('{seed}'))
+function chooseSort(id: string) {
+  const option = sortMenu.value.find(o => o.id === id)
+  if (!option) return
+  if (option.sort.includes('{seed}')) sortSeed.value = newSortSeed()
+  if (trimmedSearch.value) searchSortId.value = id
+  else { savedSortId.value = id; writeSavedSort(id) }
+}
+function shuffle() { sortSeed.value = newSortSeed() }
+function sortHint(recipe: any): string | null {
+  return activeSort.value?.hint?.(recipe) ?? null
+}
 let request = 0
 async function loadShortlist() {
   try { const rows = await ss.api.get<any[]>('/api/x/core-shortlist'); shortlistedIds.value = new Set(rows.map(row => row.recipe_id)) }
@@ -48,22 +86,31 @@ async function loadRecipes() {
   const sequence = ++request
   error.value = ''
   try {
-    const query: Record<string, any> = { q: search.value.trim() }
+    const query: Record<string, any> = { q: trimmedSearch.value, sort: activeSortString.value, limit: PAGE_SIZE }
     if (selectedSources.value.length > 0) {
       query.source = selectedSources.value
     }
     if (activeTag.value) {
       query.tag = activeTag.value
     }
-    const result = await ss.api.get<any>('/api/recipes', query)
-    if (sequence !== request) return
-    recipes.value = result.items
-    if (!showImages.value) return
-    const covered = await Promise.all(result.items.map(async (recipe: any) => {
-      const id = await fetchCoverId(ss.api, recipe.group_id)
-      return { ...recipe, cover_asset_id: id, cover_url: id ? ss.url(`/api/assets/${id}/file`) : null }
+    // Every page, so the order covers the whole collection; drop repeats a write between pages can cause.
+    const seen = new Set<string>(), items: any[] = []
+    let offset = 0
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const result = await ss.api.get<any>('/api/recipes', { ...query, offset })
+      if (sequence !== request) return
+      for (const item of result.items) {
+        if (seen.has(item.group_id)) continue
+        seen.add(item.group_id)
+        items.push(item)
+      }
+      offset += result.items.length
+      if (result.items.length < PAGE_SIZE || offset >= result.total) break
+    }
+    recipes.value = items.map(recipe => ({
+      ...recipe,
+      cover_url: recipe.cover_asset_id ? ss.url(`/api/assets/${recipe.cover_asset_id}/file`) : null,
     }))
-    if (sequence === request) recipes.value = covered
   }
   catch (failure: any) { if (sequence === request) error.value = failure?.message || 'Could not load recipes' }
 }
@@ -76,14 +123,19 @@ function refreshAll() {
 const stopCreated = ss.on('recipe:created', refreshAll)
 const stopUpdated = ss.on('recipe:updated', refreshAll)
 const stopDeleted = ss.on('recipe:deleted', refreshAll)
+// Times Cooked and Last Cooked change with the Timeline.
+function reloadCookedSort() { if (/times_cooked|last_cooked/.test(activeSortString.value)) loadRecipes() }
+const stopTimeline = ['timeline:created', 'timeline:updated', 'timeline:deleted'].map(name => ss.on(name, reloadCookedSort))
 onBeforeUnmount(() => {
   if (typeof stopCreated === 'function') stopCreated()
   if (typeof stopUpdated === 'function') stopUpdated()
   if (typeof stopDeleted === 'function') stopDeleted()
+  for (const stop of stopTimeline) if (typeof stop === 'function') stop()
 })
 onMounted(() => {
   showImages.value = readShowImages()
   tagPrefs.value = readTagPrefs()
+  sortPrefs.value = readSortPrefs()
   if (pendingSourceFilter.value) {
     selectedSources.value = [...pendingSourceFilter.value]
     pendingSourceFilter.value = null
@@ -93,7 +145,8 @@ onMounted(() => {
   loadSources()
   loadTags()
 })
-watch([search, selectedSources, activeTag], loadRecipes)
+watch(trimmedSearch, () => { searchSortId.value = null })
+watch([trimmedSearch, selectedSources, activeTag, activeSortString], loadRecipes)
 const sourceOptions = computed(() => {
   const options: { value: string; label: string }[] = [
     { value: 'none', label: 'No source' },
@@ -121,7 +174,7 @@ const tagDisplay = computed(() =>
 const filteredRecipes = computed(() => {
   let list = recipes.value.map(recipe => ({ ...recipe, is_shortlisted: shortlistedIds.value.has(recipe.id) }))
   if (shortlistOnly.value) list = list.filter(recipe => shortlistedIds.value.has(recipe.id))
-  return list.sort(sortBy.value === 'title' ? (a, b) => a.title.localeCompare(b.title) : (a, b) => (a.prep_time_minutes || 0) - (b.prep_time_minutes || 0))
+  return list
 })
 </script>
 <template>
@@ -162,10 +215,11 @@ const filteredRecipes = computed(() => {
         :aria-expanded="tagsExpanded"
         @click="tagsExpanded = !tagsExpanded"
       />
-      <Select v-model="sortBy" aria-label="Sort recipes" :options="[{ id: 'title', label: 'Title (A–Z)' }, { id: 'prep', label: 'Prep time' }]" optionLabel="label" optionValue="id" />
+      <Select inputId="recipe-sort" :modelValue="activeSortKey" aria-label="Sort recipes" :options="sortMenu" optionLabel="label" optionValue="id" @update:modelValue="chooseSort" />
+      <Button v-if="showShuffle" icon="pi pi-refresh" size="small" text aria-label="Shuffle" title="Shuffle" @click="shuffle" />
     </div>
     <Message v-if="error" severity="error">{{ error }}</Message>
-    <div v-if="filteredRecipes.length" class="recipes-grid"><RecipeCard v-for="recipe in filteredRecipes" :key="recipe.id" :recipe="recipe" :show-cover="showImages" @select="openRecipe" /></div>
+    <div v-if="filteredRecipes.length" class="recipes-grid"><RecipeCard v-for="recipe in filteredRecipes" :key="recipe.id" :recipe="recipe" :show-cover="showImages" :hint="sortHint(recipe)" @select="openRecipe" /></div>
     <div v-else class="empty-state"><p>No recipes found.</p><IntentTrigger hub="recipe:create" label="Add your first recipe" /></div>
   </div>
 </template>
