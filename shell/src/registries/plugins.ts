@@ -18,6 +18,7 @@ export interface PluginLoaderContext {
   intents: ReturnType<typeof import('./intents').createIntentRegistry>
   settings: ReturnType<typeof import('./settings').createSettingsRegistry>
   i18n: ReturnType<typeof import('./i18n').createI18nRegistry>
+  sorts: ReturnType<typeof import('./sorts').createSortRegistry>
   makeSecretSauceUI(pluginId: string): SecretSauceUI
   /** BASE_PATH the app is served under, e.g. '/' or '/sauce/'. */
   basePath?: string
@@ -126,6 +127,7 @@ export function createPluginLoader(ctx: PluginLoaderContext) {
     ctx.slots.unregister(pluginId)
     ctx.intents.unregister(pluginId)
     ctx.settings.unregister(pluginId)
+    ctx.sorts.unregister(pluginId)
 
     if (typeof document !== 'undefined') {
       document.getElementById(`plugin-css-${pluginId}`)?.remove()

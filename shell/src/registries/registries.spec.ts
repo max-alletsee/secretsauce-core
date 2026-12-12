@@ -4,6 +4,7 @@ import { createRouteRegistry } from './routes'
 import { createSlotRegistry } from './slots'
 import { createIntentRegistry } from './intents'
 import { createI18nRegistry } from './i18n'
+import { createSortRegistry } from './sorts'
 
 describe('Shell Registries', () => {
   it('replaces route with same path when registered with lower order', () => {
@@ -89,5 +90,41 @@ describe('Shell Registries', () => {
     const i18n = createI18nRegistry()
     i18n.add('de', { welcome: 'Willkommen, {name}!' })
     expect(i18n.t('welcome', { name: 'Alice' }, 'de')).toBe('Willkommen, Alice!')
+  })
+
+  it('lists sort options per list by order, then registration order', () => {
+    const reg = createSortRegistry()
+    reg.register('core-recipes', 'recipe.list', { id: 'title', label: 'Title', sort: 'title', order: 10 })
+    reg.register('core-recipes', 'recipe.list', { id: 'random', label: 'Random', sort: 'random:{seed}', order: 80 })
+    reg.register('core-ratings', 'recipe.list', { id: 'top-rated', label: 'Top rated', sort: '-core-ratings.score', order: 60 })
+    reg.register('core-ratings', 'recipe.list', { id: 'late', label: 'Late', sort: 'title' })
+    reg.register('other', 'member.list', { id: 'name', label: 'Name', sort: 'name' })
+
+    expect(reg.getOptions('recipe.list').map(o => [o.pluginId, o.id, o.order])).toEqual([
+      ['core-recipes', 'title', 10],
+      ['core-ratings', 'late', 50],
+      ['core-ratings', 'top-rated', 60],
+      ['core-recipes', 'random', 80],
+    ])
+    expect(reg.getOptions('member.list').map(o => o.id)).toEqual(['name'])
+    expect(reg.getOptions('unknown')).toEqual([])
+
+    reg.unregister('core-ratings')
+    expect(reg.getOptions('recipe.list').map(o => o.id)).toEqual(['title', 'random'])
+  })
+
+  it('ignores invalid and duplicate sort options with a diagnostic', () => {
+    const diagnostic = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reg = createSortRegistry()
+    reg.register('a', 'recipe.list', { id: 'title', label: 'Title', sort: 'title' })
+    reg.register('b', 'recipe.list', { id: 'title', label: 'Other title', sort: '-title' })
+    reg.register('b', 'recipe.list', { id: '', label: 'No id', sort: 'title' } as any)
+    reg.register('b', 'recipe.list', { id: 'no-sort', label: 'No sort' } as any)
+    reg.register('b', 'recipe.list', { id: 'no-label', sort: 'title' } as any)
+    reg.register('b', 'recipe.list', { id: 'bad-hint', label: 'Bad hint', sort: 'title', hint: 'nope' } as any)
+
+    expect(reg.getOptions('recipe.list').map(o => [o.pluginId, o.label])).toEqual([['a', 'Title']])
+    expect(diagnostic).toHaveBeenCalledTimes(5)
+    diagnostic.mockRestore()
   })
 })

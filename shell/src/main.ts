@@ -13,6 +13,7 @@ import { createStreamClient } from './stream'
 import { createAuthState, logout } from './session'
 import { createRouteRegistry } from './registries/routes'
 import { createSlotRegistry } from './registries/slots'
+import { createSortRegistry } from './registries/sorts'
 import { createIntentRegistry } from './registries/intents'
 import { createSettingsRegistry } from './registries/settings'
 import { registerShellSettings } from './settings'
@@ -86,6 +87,7 @@ const intents = createIntentRegistry()
 const settings = createSettingsRegistry()
 registerShellSettings(settings)
 const i18n = createI18nRegistry()
+const sorts = createSortRegistry()
 const themes = createThemeRegistry()
 
 // Register share intent hub owned by shell
@@ -93,7 +95,7 @@ intents.registerHub({ id: 'share:receive', title: 'Handle Shared URL/Text' })
 
 function makeSecretSauceUI(pluginId: string): SecretSauceUI {
   return buildPluginUi(pluginId, {
-    routes, slots, intents, settings, i18n, themes, router, stream, basePath, api, outbox,
+    routes, slots, intents, settings, i18n, sorts, themes, router, stream, basePath, api, outbox,
     store: { currentMember, members, household, online: stream.online },
     notify: ({ level, message }) => ToastEventBus.emit('add', {
       severity: TOAST_SEVERITY[level] || 'info', summary: pluginId, detail: message,
@@ -109,6 +111,7 @@ const pluginLoader = createPluginLoader({
   intents,
   settings,
   i18n,
+  sorts,
   makeSecretSauceUI,
 })
 
@@ -119,6 +122,7 @@ app.provide('__SS_ROUTE_REGISTRY__', routes)
 app.provide('__SS_SLOT_REGISTRY__', slots)
 app.provide('__SS_INTENT_REGISTRY__', intents)
 app.provide('__SS_SETTINGS_REGISTRY__', settings)
+app.provide('__SS_SORT_REGISTRY__', sorts)
 app.provide('__SS_THEME_REGISTRY__', themes)
 app.provide('__SS_PLUGIN_LOADER__', pluginLoader)
 app.provide('__SS_NAVIGATE__', (path: string) => router.push(path))

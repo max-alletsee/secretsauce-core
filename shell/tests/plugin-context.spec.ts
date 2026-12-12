@@ -39,4 +39,13 @@ describe('production plugin context registrations', () => {
     expect(provided).toBe(ss)
     wrapper.unmount()
   })
+
+  it('registers sort options under the plugin that owns them', () => {
+    const harness = pluginHarness(api)
+    const hint = (item: any) => `${item.n}`
+    harness.ss('core-ratings').sort.option('recipe.list', { id: 'top-rated', label: 'Top rated', sort: '-core-ratings.score', order: 60, hint })
+    const [option] = harness.sorts.getOptions('recipe.list')
+    expect(option).toMatchObject({ pluginId: 'core-ratings', id: 'top-rated', label: 'Top rated', sort: '-core-ratings.score', order: 60 })
+    expect(option.hint?.({ n: 5 })).toBe('5')
+  })
 })

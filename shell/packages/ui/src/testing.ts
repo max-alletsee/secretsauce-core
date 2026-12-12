@@ -47,6 +47,7 @@ export function createFakeSecretSauceUI(pluginId: string = 'test-plugin'): Secre
     slot: () => {},
     intent: { hub: () => {}, provider: () => {} },
     settings: { section: () => {} },
+    sort: { option: () => {} },
     on: () => {},
     api: fakeApi,
     url: (path: string) => path,

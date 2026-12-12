@@ -17,6 +17,7 @@ export interface SecretSauceUI {
   slot(name: string, component: Component, opts?: { order?: number }): void
   intent: { hub(def: IntentHub): void; provider(def: IntentProvider): void }
   settings: { section(def: { id: string; title: string; component: Component; order?: number }): void }
+  sort: { option(list: string, def: SortOption): void }
   on(name: string, handler: (e: StreamEvent | StreamPush) => void): void | (() => void)
   api: ApiClient
   url(path: string): string
@@ -27,6 +28,19 @@ export interface SecretSauceUI {
   theme: { register(def: { id: string; label: string; preset: object }): void }
   notify(n: { level: 'info' | 'success' | 'warning' | 'error'; message: string }): void
   confirm(options: ConfirmOptions): Promise<boolean>
+}
+
+/**
+ * One entry of a list's sort menu, such as the recipe list ('recipe.list').
+ * `sort` is the server sort string; `{seed}` in it is replaced by the list's shuffle seed.
+ * `hint` returns a short text shown on each item while this sort is active.
+ */
+export interface SortOption<T = Record<string, any>> {
+  id: string
+  label: string
+  sort: string
+  order?: number
+  hint?: (item: T) => string | null | undefined
 }
 
 export interface RouteDef {

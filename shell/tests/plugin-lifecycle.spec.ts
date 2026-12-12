@@ -43,3 +43,14 @@ it('deactivation and reactivation do not orphan or duplicate plugin subscription
     diagnostic.mockRestore()
   } finally { stream.disconnect(); globalThis.EventSource=previous }
 })
+
+it('deactivating a plugin removes its sort options', async () => {
+  const harness = pluginHarness({} as any)
+  const loader = createPluginLoader({ ...harness, makeSecretSauceUI: harness.ss, importModule: async () => ({ default: (ss: any) => {
+    ss.sort.option('recipe.list', { id: 'top-rated', label: 'Top rated', sort: '-core-ratings.score' })
+  } }) })
+  await loader.activatePlugin({ id: 'core-ratings', ui_entry: '/ratings.js', name: 'Ratings' })
+  expect(harness.sorts.getOptions('recipe.list').map(o => o.id)).toEqual(['top-rated'])
+  loader.deactivatePlugin('core-ratings')
+  expect(harness.sorts.getOptions('recipe.list')).toEqual([])
+})

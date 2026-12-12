@@ -7,6 +7,7 @@ import type { createSlotRegistry } from './registries/slots'
 import type { createIntentRegistry } from './registries/intents'
 import type { createSettingsRegistry } from './registries/settings'
 import type { createI18nRegistry } from './registries/i18n'
+import type { createSortRegistry } from './registries/sorts'
 import type { createThemeRegistry } from './theme'
 import type { StreamClient } from './stream'
 
@@ -16,6 +17,7 @@ export interface PluginUiDependencies {
   intents: ReturnType<typeof createIntentRegistry>
   settings: ReturnType<typeof createSettingsRegistry>
   i18n: ReturnType<typeof createI18nRegistry>
+  sorts: ReturnType<typeof createSortRegistry>
   themes: ReturnType<typeof createThemeRegistry>
   router: Pick<Router, 'push'>
   stream: Pick<StreamClient, 'on'>
@@ -46,6 +48,7 @@ export function makeSecretSauceUI(pluginId: string, d: PluginUiDependencies): Se
     intent: { hub: hub => d.intents.registerHub(hub), provider: prov => d.intents.registerProvider(pluginId,
       prov.kind === 'ui' && prov.component ? { ...prov, component: withPlugin(prov.component, ss) } : prov) },
     settings: { section: sec => d.settings.register(pluginId, { ...sec, component: withPlugin(sec.component, ss) }) },
+    sort: { option: (list, def) => d.sorts.register(pluginId, list, def) },
     on: (name, fn) => d.stream.on(name, fn),
     api: d.api,
     url: p => `${d.basePath}${p.startsWith('/') ? p.slice(1) : p}`,
