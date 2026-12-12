@@ -41,6 +41,13 @@ describe('all core activation contracts', () => {
         expect(harness.intents.hubs.value.has(provider.hub)).toBe(true)
         expect(provider.kind === 'ui' ? provider.component : provider.execute).toBeTruthy()
       }
+      for (const option of harness.sorts.options.value) {
+        expect(['recipe.list'], `${option.pluginId}/${option.id}`).toContain(option.list)
+        expect(option.label && option.sort, option.id).toBeTruthy()
+      }
+      const sortIds = (pluginId: string) => harness.sorts.options.value.filter(o => o.pluginId === pluginId).map(o => o.id)
+      expect(sortIds('core-recipes')).toEqual(['title', 'newest', 'oldest', 'most-cooked', 'not-cooked-lately', 'prep-time', 'random'])
+      expect(sortIds('core-ratings')).toEqual(['top-rated'])
       for (const { def } of harness.routes.entries.value) {
         expect((def as any).meta?.nav, def.path).toBeUndefined()
         if (!def.nav) continue

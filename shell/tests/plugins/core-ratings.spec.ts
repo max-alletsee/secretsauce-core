@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import activate from '../../../secretsauce/plugins/core/core-ratings/ui/src/index'
-import { registeredSlot, testMember } from '../helpers/registeredPlugin'
+import activateRecipes from '../../../secretsauce/plugins/core/core-recipes/ui/src/index'
+import { registeredRoute, registeredSlot, testMember, listedRecipe, recipeListApi } from '../helpers/registeredPlugin'
 const wrappers: VueWrapper[] = []
-afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); document.body.innerHTML = '' })
+afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); document.body.innerHTML = ''; localStorage.clear() })
 describe('registered ratings footer (API boundary double)', () => {
   it('votes, switches members, and toggles the selected member vote off on cooked entries', async () => {
     const scores: { member_id: string; score: number }[] = []
@@ -37,5 +38,45 @@ describe('registered ratings footer (API boundary double)', () => {
     harness.memberStore.setMembers([testMember]); harness.memberStore.setCurrentMember(testMember.id); await flushPromises()
     await wrapper.find('.upvote-btn').trigger('click'); await flushPromises()
     expect(wrapper.text()).toContain('Vote not saved'); expect(wrapper.find('.upvote-btn').attributes('aria-pressed')).toBe('false')
+  })
+})
+
+describe('Top rated sort on the recipe list (API boundary double)', () => {
+  const scored = (n: number, score: number | null) => ({ ...listedRecipe, id: `r${n}_en`, group_id: `r${n}`, title: `Recipe ${n}`, attributes: { 'core-ratings.score': score } })
+  async function pick(label: string) {
+    document.querySelector<HTMLElement>('#recipe-sort')!.click(); await flushPromises()
+    const option = Array.from(document.querySelectorAll<HTMLElement>('[role=option]')).find(o => o.textContent?.trim() === label)
+    if (!option) throw new Error(`Missing sort option: ${label}`)
+    option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); option.click(); await flushPromises()
+  }
+
+  it('adds Top rated, shows each Recipe Score and disappears with the plugin', async () => {
+    const { api, listCalls } = recipeListApi(params => params.sort === '-core-ratings.score'
+      ? [scored(1, 5), scored(2, 0), scored(3, -2), scored(4, null)]
+      : [scored(1, null), scored(2, null)])
+    const { wrapper, harness } = await registeredRoute(activateRecipes, 'core-recipes', api, '/recipes', [[activate, 'core-ratings']])
+    wrappers.push(wrapper)
+
+    await pick('Top rated')
+    expect(listCalls.at(-1)).toEqual({ q: '', sort: '-core-ratings.score', limit: 200, offset: 0 })
+    expect(localStorage.getItem('secretsauce:recipe_sort')).toBe('top-rated')
+    const hints = () => wrapper.findAll('.recipe-card').map(card => card.find('.sort-hint').exists() ? card.find('.sort-hint').text() : null)
+    expect(hints()).toEqual(['+5', '0', '-2', null])
+
+    harness.sorts.unregister('core-ratings')
+    await flushPromises()
+    expect(listCalls.at(-1)).toEqual({ q: '', sort: 'title', limit: 200, offset: 0 })
+    expect(hints()).toEqual([null, null])
+    expect(localStorage.getItem('secretsauce:recipe_sort')).toBe('top-rated')
+  })
+
+  it('places Top rated between the cooking sorts and Prep time', async () => {
+    const { api } = recipeListApi(() => [])
+    const { wrapper } = await registeredRoute(activateRecipes, 'core-recipes', api, '/recipes', [[activate, 'core-ratings']])
+    wrappers.push(wrapper)
+    document.querySelector<HTMLElement>('#recipe-sort')!.click(); await flushPromises()
+    expect(Array.from(document.querySelectorAll('[role=option]')).map(o => o.textContent?.trim())).toEqual([
+      'Title (A–Z)', 'Newest first', 'Oldest first', 'Most cooked', 'Not cooked lately', 'Top rated', 'Prep time', 'Random',
+    ])
   })
 })
