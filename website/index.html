@@ -27,8 +27,8 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container">
         <div class="hero-text">
-          <h1 id="hero-title">Your household’s recipes, meal plan and shopping list. On your own server.</h1>
-          <p class="hero-lead">Secret Sauce is a small, open-source meal planner for one household. Plan the week, cook, rate what you ate and shop for the next round. It runs on your own server, works offline and grows with plugins.</p>
+          <h1 id="hero-title">There are many ways to plan dinner but this one is <em>yours</em>.</h1>
+          <p class="hero-lead">Secret Sauce is a small, open-source meal planner for one household. Import recipes from links or photos, plan the week, cook, and shop for the next round. It runs on your own server, works offline and grows with plugins.</p>
           <div class="actions">
             <a class="button button-primary" href="https://github.com/max-alletsee/secretsauce-core">Self-host from GitHub</a>
             <a class="button button-secondary" href="#cooks">See how it works</a>
@@ -53,12 +53,16 @@
 
         <ul class="cards">
           <li class="card">
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#chef-hat"></use></svg>Recipes</h3>
+            <p>Keep recipes with photos, sources and tags. Scale them to any number of servings and keep versions in more than one language.</p>
+          </li>
+          <li class="card">
             <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#calendar-days"></use></svg>Timeline</h3>
             <p>One scrolling feed of days. Plan what’s coming, mark meals as cooked and look back at what you ate last week.</p>
           </li>
           <li class="card">
-            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#chef-hat"></use></svg>Recipes</h3>
-            <p>Keep recipes with photos, sources and tags. Scale them to any number of servings and keep versions in more than one language.</p>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#sparkles"></use></svg>AI helpers</h3>
+            <p>Import a recipe from a link or a photo of a cookbook page, translate it or make it vegetarian. Get meal ideas that fit your household. Uses your own API key.</p>
           </li>
           <li class="card">
             <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#shopping-basket"></use></svg>Shopping list</h3>
@@ -67,10 +71,6 @@
           <li class="card">
             <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#users"></use></svg>Household and members</h3>
             <p>Everyone gets a profile with diets, allergies and dislikes. After a meal, each person gives it a thumbs up or down.</p>
-          </li>
-          <li class="card">
-            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#sparkles"></use></svg>Optional AI helpers</h3>
-            <p>Import a recipe from a link or a photo of a cookbook page, translate it or make it vegetarian. Get meal ideas that fit your household. Uses your own API key.</p>
           </li>
           <li class="card">
             <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#wifi-off"></use></svg>Works offline</h3>
@@ -84,7 +84,7 @@
       <div class="container">
         <div class="section-intro">
           <h2 id="tinkerers-title">For the tinkerers who host it</h2>
-          <p>Secret Sauce is local-first and built to be changed.</p>
+          <p>Secret Sauce is a meal planning app inspired by the <a href="https://pi.dev/">pi</a> coding agent. It's local-first and built to be changed.</p>
         </div>
 
         <ul class="facts">
@@ -93,8 +93,8 @@
             <p>One install per household, on a home server, a Raspberry Pi or a small VPS. Back up everything into a single zip file.</p>
           </li>
           <li>
-            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#puzzle"></use></svg>Everything is a plugin</h3>
-            <p>The timeline, recipes, shopping list and AI features are all plugins. Turn them on or off, or write your own.</p>
+            <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#puzzle"></use></svg>Minimal core, powerful plugins</h3>
+            <p>Adapt meal planning to your family: The timeline, recipes, shopping list and AI features are all plugins. Turn them on or off, or write your own. </p>
             <a href="https://github.com/max-alletsee/secretsauce-core/blob/main/docs/PLUGIN_DEVELOPER_GUIDE.md">Read the plugin developer guide</a>
           </li>
           <li>
@@ -103,7 +103,7 @@
           </li>
           <li>
             <h3><svg class="icon" aria-hidden="true"><use href="icons.svg#house"></use></svg>One household, one address</h3>
-            <p>Each household runs in its own container behind Caddy, at its own address, like <em>yours</em>.secretsauce.food.</p>
+            <p>Each household runs in its own container behind Caddy, at its own address, like <em>yours</em>.secretsauce.food or <em>secretsauce</em>.family.name.</p>
             <a href="https://github.com/max-alletsee/secretsauce-core/blob/main/docs/DEPLOY_PODMAN.md">Read the deployment guide</a>
           </li>
         </ul>
