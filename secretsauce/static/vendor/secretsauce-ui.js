@@ -1,57 +1,61 @@
 var L = Object.defineProperty;
-var j = (n, l, o) => l in n ? L(n, l, { enumerable: !0, configurable: !0, writable: !0, value: o }) : n[l] = o;
-var h = (n, l, o) => j(n, typeof l != "symbol" ? l + "" : l, o);
-import { inject as T, defineComponent as O, computed as S, openBlock as d, createElementBlock as y, Fragment as B, renderList as K, createBlock as I, resolveDynamicComponent as U, ref as u, shallowRef as J, resolveComponent as b, resolveDirective as Q, renderSlot as W, withDirectives as M, createVNode as C, withCtx as w, mergeProps as X, normalizeClass as Z, createCommentVNode as x, createElementVNode as ee, toDisplayString as P, createTextVNode as te } from "vue";
+var j = (t, o, l) => o in t ? L(t, o, { enumerable: !0, configurable: !0, writable: !0, value: l }) : t[o] = l;
+var h = (t, o, l) => j(t, typeof o != "symbol" ? o + "" : o, l);
+import { inject as E, computed as b, defineComponent as P, openBlock as d, createElementBlock as y, Fragment as B, renderList as K, createBlock as T, resolveDynamicComponent as U, ref as u, shallowRef as J, resolveComponent as S, resolveDirective as Q, renderSlot as W, withDirectives as D, createVNode as I, withCtx as R, mergeProps as X, normalizeClass as Z, createCommentVNode as x, createElementVNode as ee, toDisplayString as M, createTextVNode as te } from "vue";
 const ie = 1;
 class V extends Error {
-  constructor(o, s, v, c) {
+  constructor(l, s, v, c) {
     super(v);
     h(this, "status");
     h(this, "code");
     h(this, "details");
-    this.name = "ApiError", this.status = o, this.code = s, this.details = c;
+    this.name = "ApiError", this.status = l, this.code = s, this.details = c;
   }
 }
 class re extends V {
-  constructor(o, s) {
-    super(409, "conflict", o, { current: s });
+  constructor(l, s) {
+    super(409, "conflict", l, { current: s });
     h(this, "current");
     this.name = "ConflictError", this.current = s;
   }
 }
 class ce extends V {
-  constructor(l = "Network unavailable") {
-    super(0, "offline", l), this.name = "OfflineError";
+  constructor(o = "Network unavailable") {
+    super(0, "offline", o), this.name = "OfflineError";
   }
 }
 const ne = "__SS_UI__";
 function ue() {
-  const n = T(ne);
-  if (!n) throw new Error("useSecretSauce() requires a registered plugin component");
-  return n;
+  const t = E(ne);
+  if (!t) throw new Error("useSecretSauce() requires a registered plugin component");
+  return t;
 }
-const ve = /* @__PURE__ */ O({
+function ve(t) {
+  const o = E("__SS_SORT_REGISTRY__", { getOptions: () => [] });
+  return b(() => o.getOptions(t) || []);
+}
+const de = /* @__PURE__ */ P({
   __name: "Slot",
   props: {
     name: {},
     context: {}
   },
-  setup(n) {
-    const l = n, o = T("__SS_SLOT_REGISTRY__", {
+  setup(t) {
+    const o = t, l = E("__SS_SLOT_REGISTRY__", {
       getContributions: () => []
-    }), s = S(() => [...o.getContributions(l.name) || []].sort((c, r) => (c.order ?? 50) - (r.order ?? 50)));
+    }), s = b(() => [...l.getContributions(o.name) || []].sort((c, r) => (c.order ?? 50) - (r.order ?? 50)));
     return (v, c) => (d(!0), y(
       B,
       null,
-      K(s.value, (r) => (d(), I(U(r.component), {
+      K(s.value, (r) => (d(), T(U(r.component), {
         key: r.id,
-        context: l.context || {}
+        context: o.context || {}
       }, null, 8, ["context"]))),
       128
       /* KEYED_FRAGMENT */
     ));
   }
-}), oe = /* @__PURE__ */ O({
+}), oe = /* @__PURE__ */ P({
   __name: "IntentTrigger",
   props: {
     hub: {},
@@ -59,96 +63,96 @@ const ve = /* @__PURE__ */ O({
     label: {}
   },
   emits: ["resolve", "cancel"],
-  setup(n, { emit: l }) {
-    const o = n, s = l, v = T("__SS_INTENT_REGISTRY__", { getProviders: () => [] }), c = u(), r = u(null), i = J(null), f = u(!1), _ = u(""), a = S(() => v.getProviders(o.hub).filter((e) => !e.isAvailable || e.isAvailable(o.context)).slice().sort((e, t) => e.order - t.order));
+  setup(t, { emit: o }) {
+    const l = t, s = o, v = E("__SS_INTENT_REGISTRY__", { getProviders: () => [] }), c = u(), r = u(null), i = J(null), m = u(!1), f = u(""), a = b(() => v.getProviders(l.hub).filter((e) => !e.isAvailable || e.isAvailable(l.context)).slice().sort((e, n) => e.order - n.order));
     function g(e) {
-      var t;
-      return ((t = e.disabledReason) == null ? void 0 : t.call(e, o.context)) || "";
+      var n;
+      return ((n = e.disabledReason) == null ? void 0 : n.call(e, l.context)) || "";
     }
-    function E(e) {
-      var t;
-      return ((t = e.titleFor) == null ? void 0 : t.call(e, o.context)) || e.title;
+    function k(e) {
+      var n;
+      return ((n = e.titleFor) == null ? void 0 : n.call(e, l.context)) || e.title;
     }
     function $(e) {
-      var t;
-      return ((t = e.iconFor) == null ? void 0 : t.call(e, o.context)) || e.icon;
+      var n;
+      return ((n = e.iconFor) == null ? void 0 : n.call(e, l.context)) || e.icon;
     }
-    const A = S(() => a.value.map((e) => {
-      const t = $(e);
+    const w = b(() => a.value.map((e) => {
+      const n = $(e);
       return {
-        label: E(e),
-        icon: t ? `pi pi-${t}` : void 0,
+        label: k(e),
+        icon: n ? `pi pi-${n}` : void 0,
         disabled: !!g(e),
         reason: g(e),
-        command: () => R(e)
+        command: () => A(e)
       };
-    })), F = S(() => r.value || A.value);
-    async function N(e) {
-      var t;
-      f.value || (_.value = "", a.value.length === 1 ? await R(a.value[0]) : (r.value = A.value, (t = c.value) == null || t.toggle(e)));
+    })), F = b(() => r.value || w.value);
+    async function O(e) {
+      var n;
+      m.value || (f.value = "", a.value.length === 1 ? await A(a.value[0]) : (r.value = w.value, (n = c.value) == null || n.toggle(e)));
     }
-    async function R(e) {
-      var t;
-      if (!(f.value || g(e))) {
-        if (r.value = null, (t = c.value) == null || t.hide(), _.value = "", e.kind === "ui") {
+    async function A(e) {
+      var n;
+      if (!(m.value || g(e))) {
+        if (r.value = null, (n = c.value) == null || n.hide(), f.value = "", e.kind === "ui") {
           i.value = e;
           return;
         }
-        f.value = !0;
+        m.value = !0;
         try {
-          s("resolve", await e.execute(o.context));
+          s("resolve", await e.execute(l.context));
         } catch (p) {
-          _.value = (p == null ? void 0 : p.message) || "Action failed";
+          f.value = (p == null ? void 0 : p.message) || "Action failed";
         } finally {
-          f.value = !1;
+          m.value = !1;
         }
       }
     }
-    function H(e) {
+    function Y(e) {
       i.value = null, s("resolve", e);
     }
-    function k() {
+    function C() {
       i.value && (i.value = null, s("cancel"));
     }
-    return (e, t) => {
-      const p = b("Button"), Y = b("Menu"), q = b("Message"), z = b("Dialog"), D = Q("tooltip");
+    return (e, n) => {
+      const p = S("Button"), G = S("Menu"), H = S("Message"), q = S("Dialog"), N = Q("tooltip");
       return a.value.length ? (d(), y(
         B,
         { key: 0 },
         [
-          W(e.$slots, "default", { open: N }, () => [
-            M((d(), y("span", null, [
-              C(p, {
+          W(e.$slots, "default", { open: O }, () => [
+            D((d(), y("span", null, [
+              I(p, {
                 class: "ss-intent-trigger",
-                label: n.label || E(a.value[0]),
-                loading: f.value,
-                disabled: f.value || a.value.length === 1 && !!g(a.value[0]),
+                label: t.label || k(a.value[0]),
+                loading: m.value,
+                disabled: m.value || a.value.length === 1 && !!g(a.value[0]),
                 icon: a.value.length > 1 ? "pi pi-chevron-down" : a.value[0].icon ? `pi pi-${a.value[0].icon}` : void 0,
                 iconPos: a.value.length > 1 ? "right" : "left",
                 "aria-haspopup": a.value.length > 1 ? "menu" : void 0,
-                onClick: N
+                onClick: O
               }, null, 8, ["label", "loading", "disabled", "icon", "iconPos", "aria-haspopup"])
             ])), [
-              [D, a.value.length === 1 ? g(a.value[0]) : ""]
+              [N, a.value.length === 1 ? g(a.value[0]) : ""]
             ])
           ], !0),
-          C(Y, {
+          I(G, {
             ref_key: "menu",
             ref: c,
             model: F.value,
             popup: "",
-            onHide: t[0] || (t[0] = (m) => r.value = null)
+            onHide: n[0] || (n[0] = (_) => r.value = null)
           }, {
-            item: w(({ item: m, props: G }) => [
-              M((d(), y(
+            item: R(({ item: _, props: z }) => [
+              D((d(), y(
                 "a",
-                X(G.action, { class: "ss-intent-item" }),
+                X(z.action, { class: "ss-intent-item" }),
                 [
-                  m.icon ? (d(), y(
+                  _.icon ? (d(), y(
                     "span",
                     {
                       key: 0,
-                      class: Z(m.icon),
+                      class: Z(_.icon),
                       "aria-hidden": "true"
                     },
                     null,
@@ -158,7 +162,7 @@ const ve = /* @__PURE__ */ O({
                   ee(
                     "span",
                     null,
-                    P(m.label),
+                    M(_.label),
                     1
                     /* TEXT */
                   )
@@ -166,19 +170,19 @@ const ve = /* @__PURE__ */ O({
                 16
                 /* FULL_PROPS */
               )), [
-                [D, m.reason]
+                [N, _.reason]
               ])
             ]),
             _: 1
             /* STABLE */
           }, 8, ["model"]),
-          _.value ? (d(), I(q, {
+          f.value ? (d(), T(H, {
             key: 0,
             severity: "error"
           }, {
-            default: w(() => [
+            default: R(() => [
               te(
-                P(_.value),
+                M(f.value),
                 1
                 /* TEXT */
               )
@@ -186,22 +190,22 @@ const ve = /* @__PURE__ */ O({
             _: 1
             /* STABLE */
           })) : x("v-if", !0),
-          C(z, {
+          I(q, {
             visible: !!i.value,
-            header: i.value ? E(i.value) : "",
+            header: i.value ? k(i.value) : "",
             modal: "",
             style: { width: "min(52rem, 95vw)" },
-            "onUpdate:visible": t[1] || (t[1] = (m) => {
-              m || k();
+            "onUpdate:visible": n[1] || (n[1] = (_) => {
+              _ || C();
             }),
-            onHide: k
+            onHide: C
           }, {
-            default: w(() => [
-              i.value ? (d(), I(U(i.value.component), {
+            default: R(() => [
+              i.value ? (d(), T(U(i.value.component), {
                 key: 0,
-                context: n.context,
-                onResolve: H,
-                onCancel: k
+                context: t.context,
+                onResolve: Y,
+                onCancel: C
               }, null, 40, ["context"])) : x("v-if", !0)
             ]),
             _: 1
@@ -213,14 +217,14 @@ const ve = /* @__PURE__ */ O({
       )) : x("v-if", !0);
     };
   }
-}), le = (n, l) => {
-  const o = n.__vccOpts || n;
-  for (const [s, v] of l)
-    o[s] = v;
-  return o;
-}, de = /* @__PURE__ */ le(oe, [["__scopeId", "data-v-c6f67741"]]);
-function me(n = "test-plugin") {
-  const l = u({
+}), le = (t, o) => {
+  const l = t.__vccOpts || t;
+  for (const [s, v] of o)
+    l[s] = v;
+  return l;
+}, _e = /* @__PURE__ */ le(oe, [["__scopeId", "data-v-c6f67741"]]);
+function me(t = "test-plugin") {
+  const o = u({
     id: "m1",
     revision: 1,
     name: "Alice",
@@ -231,7 +235,7 @@ function me(n = "test-plugin") {
     disliked_ingredients: [],
     favorite_cuisines: [],
     preferred_language: "en"
-  }), o = u([l.value]), s = u({
+  }), l = u([o.value]), s = u({
     household_name: "Test House",
     meal_types: [{ id: "dinner", label: "Dinner" }],
     languages: { primary: "en" },
@@ -255,7 +259,7 @@ function me(n = "test-plugin") {
     }
   };
   return {
-    pluginId: n,
+    pluginId: t,
     route: () => {
     },
     slot: () => {
@@ -265,11 +269,13 @@ function me(n = "test-plugin") {
     } },
     settings: { section: () => {
     } },
+    sort: { option: () => {
+    } },
     on: () => {
     },
     api: c,
     url: (i) => i,
-    store: { currentMember: l, members: o, household: s, online: v },
+    store: { currentMember: o, members: l, household: s, online: v },
     outbox: r,
     i18n: { add: () => {
     } },
@@ -285,10 +291,11 @@ export {
   ie as API_VERSION,
   V as ApiError,
   re as ConflictError,
-  de as IntentTrigger,
+  _e as IntentTrigger,
   ce as OfflineError,
   ne as SECRET_SAUCE_UI_KEY,
-  ve as Slot,
+  de as Slot,
   me as createFakeSecretSauceUI,
-  ue as useSecretSauce
+  ue as useSecretSauce,
+  ve as useSortOptions
 };

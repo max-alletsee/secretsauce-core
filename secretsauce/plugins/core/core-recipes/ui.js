@@ -1,8 +1,8 @@
-import { ref as f, defineComponent as oe, resolveComponent as R, openBlock as p, createElementBlock as _, createCommentVNode as x, createElementVNode as t, createVNode as g, withModifiers as pe, unref as J, createTextVNode as Q, toDisplayString as D, normalizeClass as fe, Fragment as te, renderList as ne, createBlock as X, onBeforeUnmount as ve, onMounted as me, watch as se, computed as Z, withCtx as le, withKeys as Re } from "vue";
-import { Slot as ae, useSecretSauce as re, IntentTrigger as ge } from "@secretsauce/ui";
-const de = f(null);
-function we(s) {
-  switch (s) {
+import { ref as m, defineComponent as se, resolveComponent as U, openBlock as d, createElementBlock as _, createCommentVNode as D, createElementVNode as n, createVNode as f, withModifiers as we, unref as G, toDisplayString as N, createTextVNode as le, normalizeClass as Te, Fragment as oe, renderList as ie, createBlock as ee, computed as F, onBeforeUnmount as Ve, onMounted as be, watch as pe, withCtx as ae, withKeys as lt } from "vue";
+import { Slot as de, useSecretSauce as ye, useSortOptions as Le, IntentTrigger as Re } from "@secretsauce/ui";
+const $e = m(null);
+function Be(t) {
+  switch (t) {
     case "cookbook":
       return "pi pi-book";
     case "website":
@@ -13,8 +13,8 @@ function we(s) {
       return "pi pi-bookmark";
   }
 }
-function Ue(s) {
-  switch (s) {
+function nt(t) {
+  switch (t) {
     case "cookbook":
       return "Cookbook";
     case "website":
@@ -25,109 +25,120 @@ function Ue(s) {
       return "Other";
   }
 }
-const xe = {
+const ot = {
   key: 0,
   class: "cover-image"
-}, De = ["src", "alt"], Le = {
+}, it = ["src", "alt"], at = {
   key: 1,
   class: "pi pi-book placeholder-cover",
   "aria-hidden": "true"
-}, Ne = { class: "card-body" }, Pe = { class: "card-header" }, Be = { class: "meta" }, Oe = { key: 0 }, ze = { key: 1 }, Me = {
+}, st = { class: "card-body" }, ut = { class: "card-header" }, rt = {
   key: 0,
+  class: "sort-hint"
+}, ct = { class: "meta" }, dt = { key: 0 }, pt = { key: 1 }, vt = {
+  key: 1,
   class: "source-meta"
-}, Ee = { class: "tags" }, qe = /* @__PURE__ */ oe({
+}, mt = { class: "tags" }, ft = /* @__PURE__ */ se({
   __name: "RecipeCard",
   props: {
     recipe: {},
-    showCover: { type: Boolean, default: !0 }
+    showCover: { type: Boolean, default: !0 },
+    hint: { default: null }
   },
   emits: ["select"],
-  setup(s, { emit: c }) {
-    const e = s, y = c;
-    return (a, u) => {
-      var h;
-      const o = R("Button"), v = R("Tag");
-      return p(), _("article", {
+  setup(t, { emit: l }) {
+    const e = t, r = l;
+    return (o, i) => {
+      var v;
+      const a = U("Button"), p = U("Tag");
+      return d(), _("article", {
         class: "recipe-card",
-        onClick: u[2] || (u[2] = ($) => y("select", e.recipe.id))
+        onClick: i[2] || (i[2] = (b) => r("select", e.recipe.id))
       }, [
-        e.showCover ? (p(), _("div", xe, [
-          e.recipe.cover_asset_id ? (p(), _("img", {
+        e.showCover ? (d(), _("div", ot, [
+          e.recipe.cover_asset_id ? (d(), _("img", {
             key: 0,
             src: e.recipe.cover_url || `/api/assets/${e.recipe.cover_asset_id}/file`,
             alt: e.recipe.title
-          }, null, 8, De)) : (p(), _("i", Le))
-        ])) : x("v-if", !0),
-        t("div", Ne, [
-          t("div", Pe, [
-            t("h3", null, [
-              g(o, {
+          }, null, 8, it)) : (d(), _("i", at))
+        ])) : D("v-if", !0),
+        n("div", st, [
+          n("div", ut, [
+            n("h3", null, [
+              f(a, {
                 label: e.recipe.title,
                 text: "",
                 class: "recipe-title",
-                onClick: u[0] || (u[0] = pe(($) => y("select", e.recipe.id), ["stop"]))
+                onClick: i[0] || (i[0] = we((b) => r("select", e.recipe.id), ["stop"]))
               }, null, 8, ["label"])
             ]),
-            t("div", {
+            n("div", {
               class: "actions",
-              onClick: u[1] || (u[1] = pe(() => {
+              onClick: i[1] || (i[1] = we(() => {
               }, ["stop"]))
             }, [
-              g(J(ae), {
+              f(G(de), {
                 name: "recipe.card.actions",
                 context: { recipe: e.recipe }
               }, null, 8, ["context"])
             ])
           ]),
-          t("div", Be, [
-            e.recipe.prep_time_minutes ? (p(), _("span", Oe, [
-              u[3] || (u[3] = t(
+          e.hint ? (d(), _(
+            "div",
+            rt,
+            N(e.hint),
+            1
+            /* TEXT */
+          )) : D("v-if", !0),
+          n("div", ct, [
+            e.recipe.prep_time_minutes ? (d(), _("span", dt, [
+              i[3] || (i[3] = n(
                 "i",
                 { class: "pi pi-clock" },
                 null,
                 -1
                 /* CACHED */
               )),
-              Q(
-                " " + D(e.recipe.prep_time_minutes) + "m prep",
+              le(
+                " " + N(e.recipe.prep_time_minutes) + "m prep",
                 1
                 /* TEXT */
               )
-            ])) : x("v-if", !0),
-            e.recipe.cook_time_minutes ? (p(), _(
+            ])) : D("v-if", !0),
+            e.recipe.cook_time_minutes ? (d(), _(
               "span",
-              ze,
-              D(e.recipe.cook_time_minutes) + "m cook",
+              pt,
+              N(e.recipe.cook_time_minutes) + "m cook",
               1
               /* TEXT */
-            )) : x("v-if", !0)
+            )) : D("v-if", !0)
           ]),
-          (h = e.recipe.source) != null && h.name ? (p(), _("div", Me, [
-            t(
+          (v = e.recipe.source) != null && v.name ? (d(), _("div", vt, [
+            n(
               "i",
               {
-                class: fe(J(we)(e.recipe.source.type)),
+                class: Te(G(Be)(e.recipe.source.type)),
                 "aria-hidden": "true"
               },
               null,
               2
               /* CLASS */
             ),
-            t(
+            n(
               "span",
               null,
-              D(e.recipe.source.name),
+              N(e.recipe.source.name),
               1
               /* TEXT */
             )
-          ])) : x("v-if", !0),
-          t("div", Ee, [
-            (p(!0), _(
-              te,
+          ])) : D("v-if", !0),
+          n("div", mt, [
+            (d(!0), _(
+              oe,
               null,
-              ne(e.recipe.tags, ($) => (p(), X(v, {
-                key: $,
-                value: $,
+              ie(e.recipe.tags, (b) => (d(), ee(p, {
+                key: b,
+                value: b,
                 class: "tag",
                 severity: "secondary"
               }, null, 8, ["value"]))),
@@ -139,207 +150,340 @@ const xe = {
       ]);
     };
   }
-}), ie = (s, c) => {
-  const e = s.__vccOpts || s;
-  for (const [y, a] of c)
-    e[y] = a;
+}), ue = (t, l) => {
+  const e = t.__vccOpts || t;
+  for (const [r, o] of l)
+    e[r] = o;
   return e;
-}, Fe = /* @__PURE__ */ ie(qe, [["__scopeId", "data-v-2d37f5a6"]]);
-async function _e(s, c) {
-  var e;
-  if (!c) return null;
+}, gt = /* @__PURE__ */ ue(ft, [["__scopeId", "data-v-e56d1feb"]]), ze = "secretsauce:recipe_tag_prefs", _t = 8;
+function Ae() {
+  return {
+    showAll: !1,
+    visibleCount: _t,
+    pinnedTags: []
+  };
+}
+function Fe(t) {
+  const l = Ae();
+  if (!t || typeof t != "object") return l;
+  const e = t, r = typeof e.showAll == "boolean" ? e.showAll : l.showAll;
+  let o = l.visibleCount;
+  typeof e.visibleCount == "number" && Number.isInteger(e.visibleCount) && e.visibleCount >= 0 && (o = e.visibleCount);
+  const i = /* @__PURE__ */ new Set(), a = [];
+  if (Array.isArray(e.pinnedTags))
+    for (const p of e.pinnedTags)
+      typeof p == "string" && p.trim() && !i.has(p) && (i.add(p), a.push(p));
+  return { showAll: r, visibleCount: o, pinnedTags: a };
+}
+function ge() {
   try {
-    return ((e = (await s.get("/api/assets", { entity_type: "recipe", entity_id: c })).filter((a) => a.slot === "cover").at(-1)) == null ? void 0 : e.id) || null;
+    const t = localStorage.getItem(ze);
+    return t ? Fe(JSON.parse(t)) : Ae();
+  } catch {
+    return Ae();
+  }
+}
+function xe(t) {
+  const l = Fe(t);
+  try {
+    localStorage.setItem(ze, JSON.stringify(l));
+  } catch {
+  }
+  return l;
+}
+function ht(t, l) {
+  const e = ge();
+  if (!e.pinnedTags.includes(t)) return e;
+  const r = /* @__PURE__ */ new Set(), o = [];
+  for (const i of e.pinnedTags) {
+    const a = i === t ? l : i;
+    a.trim() && !r.has(a) && (r.add(a), o.push(a));
+  }
+  return xe({ ...e, pinnedTags: o });
+}
+function bt(t) {
+  const l = ge();
+  return l.pinnedTags.includes(t) ? xe({
+    ...l,
+    pinnedTags: l.pinnedTags.filter((e) => e !== t)
+  }) : l;
+}
+function yt(t, l) {
+  const e = t.filter((p) => p.count > 0 && p.name.trim() !== ""), r = new Map(e.map((p) => [p.name, p])), o = /* @__PURE__ */ new Set(), i = [];
+  for (const p of l) {
+    const v = r.get(p);
+    v && !o.has(p) && (o.add(p), i.push(v));
+  }
+  const a = e.filter((p) => !o.has(p.name)).sort((p, v) => v.count !== p.count ? v.count - p.count : p.name.localeCompare(v.name, void 0, { sensitivity: "base" }));
+  return [...i, ...a];
+}
+function kt(t, l, e, r) {
+  const o = yt(t, l.pinnedTags);
+  if (l.showAll)
+    return { visible: o, hiddenCount: 0, showToggle: !1 };
+  const i = new Set(l.pinnedTags), a = o.filter((w) => i.has(w.name)), p = o.filter((w) => !i.has(w.name)), v = p.slice(0, l.visibleCount), b = [...a, ...v], S = new Set(b.map((w) => w.name)), T = r && !S.has(r) ? o.find((w) => w.name === r) ?? null : null, k = T ? [...b, T] : b, R = Math.max(0, o.length - k.length);
+  return e ? {
+    visible: o,
+    hiddenCount: 0,
+    showToggle: p.length > l.visibleCount
+  } : {
+    visible: k,
+    hiddenCount: R,
+    showToggle: R > 0
+  };
+}
+const De = "recipe.list", qe = "secretsauce:recipe_sort", Je = "secretsauce:recipe_sort_seed", je = 4294967295, Oe = { id: "best-match", label: "Best match", sort: "relevance" };
+function St(t) {
+  const l = Number(t.times_cooked) || 0;
+  return l > 0 ? `Cooked ${l}×` : "Never cooked";
+}
+function $t(t, l = /* @__PURE__ */ new Date()) {
+  const e = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if (!e) return t;
+  const r = new Date(Number(e[1]), Number(e[2]) - 1, Number(e[3])), o = new Date(l.getFullYear(), l.getMonth(), l.getDate()), i = Math.max(0, Math.round((o.getTime() - r.getTime()) / 864e5)), a = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  return i < 7 ? a.format(-i, "day") : i < 30 ? a.format(-Math.round(i / 7), "week") : i < 365 ? a.format(-Math.max(1, Math.round(i / 30.44)), "month") : a.format(-Math.round(i / 365.25), "year");
+}
+function wt(t) {
+  return t.last_cooked ? `Last cooked ${$t(t.last_cooked)}` : "Never cooked";
+}
+const Ct = [
+  { id: "title", label: "Title (A–Z)", sort: "title", order: 10 },
+  { id: "newest", label: "Newest first", sort: "-added_at", order: 20 },
+  { id: "oldest", label: "Oldest first", sort: "added_at", order: 30 },
+  { id: "most-cooked", label: "Most cooked", sort: "-times_cooked,-last_cooked", order: 40, hint: St },
+  { id: "not-cooked-lately", label: "Not cooked lately", sort: "last_cooked", order: 50, hint: wt },
+  // 60 is left for the Ratings plugin's "Top rated".
+  { id: "prep-time", label: "Prep time", sort: "prep_time_minutes", order: 70 },
+  { id: "random", label: "Random", sort: "random:{seed}", order: 80 }
+];
+function Vt(t) {
+  var l, e;
+  for (const r of Ct) (e = (l = t.sort) == null ? void 0 : l.option) == null || e.call(l, De, r);
+}
+function It() {
+  try {
+    return localStorage.getItem(qe);
   } catch {
     return null;
   }
 }
-const Ce = "secretsauce:recipe_tag_prefs", Je = 8;
-function ye() {
-  return {
-    showAll: !1,
-    visibleCount: Je,
-    pinnedTags: []
-  };
-}
-function Ve(s) {
-  const c = ye();
-  if (!s || typeof s != "object") return c;
-  const e = s, y = typeof e.showAll == "boolean" ? e.showAll : c.showAll;
-  let a = c.visibleCount;
-  typeof e.visibleCount == "number" && Number.isInteger(e.visibleCount) && e.visibleCount >= 0 && (a = e.visibleCount);
-  const u = /* @__PURE__ */ new Set(), o = [];
-  if (Array.isArray(e.pinnedTags))
-    for (const v of e.pinnedTags)
-      typeof v == "string" && v.trim() && !u.has(v) && (u.add(v), o.push(v));
-  return { showAll: y, visibleCount: a, pinnedTags: o };
-}
-function ue() {
+function Tt(t) {
   try {
-    const s = localStorage.getItem(Ce);
-    return s ? Ve(JSON.parse(s)) : ye();
-  } catch {
-    return ye();
-  }
-}
-function be(s) {
-  const c = Ve(s);
-  try {
-    localStorage.setItem(Ce, JSON.stringify(c));
+    localStorage.setItem(qe, t);
   } catch {
   }
-  return c;
 }
-function je(s, c) {
-  const e = ue();
-  if (!e.pinnedTags.includes(s)) return e;
-  const y = /* @__PURE__ */ new Set(), a = [];
-  for (const u of e.pinnedTags) {
-    const o = u === s ? c : u;
-    o.trim() && !y.has(o) && (y.add(o), a.push(o));
+let Ke = null;
+function Ue() {
+  let t;
+  try {
+    t = crypto.getRandomValues(new Uint32Array(1))[0];
+  } catch {
+    t = Math.floor(Math.random() * je);
   }
-  return be({ ...e, pinnedTags: a });
-}
-function Ge(s) {
-  const c = ue();
-  return c.pinnedTags.includes(s) ? be({
-    ...c,
-    pinnedTags: c.pinnedTags.filter((e) => e !== s)
-  }) : c;
-}
-function Ke(s, c) {
-  const e = s.filter((v) => v.count > 0 && v.name.trim() !== ""), y = new Map(e.map((v) => [v.name, v])), a = /* @__PURE__ */ new Set(), u = [];
-  for (const v of c) {
-    const h = y.get(v);
-    h && !a.has(v) && (a.add(v), u.push(h));
+  Ke = t;
+  try {
+    sessionStorage.setItem(Je, String(t));
+  } catch {
   }
-  const o = e.filter((v) => !a.has(v.name)).sort((v, h) => h.count !== v.count ? h.count - v.count : v.name.localeCompare(h.name, void 0, { sensitivity: "base" }));
-  return [...u, ...o];
+  return t;
 }
-function We(s, c, e, y) {
-  const a = Ke(s, c.pinnedTags);
-  if (c.showAll)
-    return { visible: a, hiddenCount: 0, showToggle: !1 };
-  const u = new Set(c.pinnedTags), o = a.filter((w) => u.has(w.name)), v = a.filter((w) => !u.has(w.name)), h = v.slice(0, c.visibleCount), $ = [...o, ...h], k = new Set($.map((w) => w.name)), I = y && !k.has(y) ? a.find((w) => w.name === y) ?? null : null, U = I ? [...$, I] : $, T = Math.max(0, a.length - U.length);
-  return e ? {
-    visible: a,
-    hiddenCount: 0,
-    showToggle: v.length > c.visibleCount
-  } : {
-    visible: U,
-    hiddenCount: T,
-    showToggle: T > 0
-  };
+function Rt() {
+  try {
+    const t = sessionStorage.getItem(Je);
+    if (t && /^\d+$/.test(t) && Number(t) <= je) return Number(t);
+  } catch {
+  }
+  return Ke ?? Ue();
 }
-const Ye = { class: "recipe-list-page" }, He = { class: "intent-header-bar" }, Qe = { class: "filter-sort-bar" }, Ze = {
+function At(t, l) {
+  return t ? t.sort.replace("{seed}", String(l)) : "title";
+}
+const Ge = "secretsauce:recipe_sort_prefs";
+function Pe(t) {
+  return Array.isArray(t) ? [...new Set(t.filter((l) => typeof l == "string" && l !== ""))] : [];
+}
+function Ye(t) {
+  if (!t || typeof t != "object") return { order: [], hidden: [] };
+  const l = t;
+  return { order: Pe(l.order), hidden: Pe(l.hidden) };
+}
+function Ce() {
+  try {
+    const t = localStorage.getItem(Ge);
+    return t ? Ye(JSON.parse(t)) : { order: [], hidden: [] };
+  } catch {
+    return { order: [], hidden: [] };
+  }
+}
+function Ut(t) {
+  const l = Ye(t);
+  try {
+    localStorage.setItem(Ge, JSON.stringify(l));
+  } catch {
+  }
+  return l;
+}
+function He(t, l) {
+  return [...t.order, ...l.map((e) => e.id).filter((e) => !t.order.includes(e))];
+}
+function We(t, l) {
+  const e = new Map(t.map((r) => [r.id, r]));
+  return He(l, t).filter((r) => e.has(r)).map((r) => ({ option: e.get(r), enabled: !l.hidden.includes(r) }));
+}
+function xt(t, l) {
+  const e = We(t, l).filter((r) => r.enabled).map((r) => r.option);
+  return e.length || !t.length ? e : [t[0]];
+}
+function Dt(t, l) {
+  var e;
+  return l && t.some((r) => r.id === l) ? l : ((e = t[0]) == null ? void 0 : e.id) ?? null;
+}
+function Nt(t, l, e, r) {
+  return r ? { ...t, hidden: t.hidden.filter((i) => i !== e) } : l.filter((i) => i.id !== e && !t.hidden.includes(i.id)).length ? { ...t, hidden: t.hidden.includes(e) ? t.hidden : [...t.hidden, e] } : t;
+}
+function Ot(t, l, e, r) {
+  const o = He(t, l), i = o.filter((S) => l.some((T) => T.id === S)), a = i.indexOf(e), p = i[a + r];
+  if (a < 0 || p === void 0) return t;
+  const v = o.indexOf(e), b = o.indexOf(p);
+  return [o[v], o[b]] = [o[b], o[v]], { ...t, order: o };
+}
+const Pt = { class: "recipe-list-page" }, Mt = { class: "intent-header-bar" }, Et = { class: "filter-sort-bar" }, Lt = {
   key: 1,
   class: "recipes-grid"
-}, Xe = {
+}, Bt = {
   key: 2,
   class: "empty-state"
-}, et = /* @__PURE__ */ oe({
+}, Me = 200, zt = 50, Ft = /* @__PURE__ */ se({
   __name: "RecipeListPage",
   emits: ["openRecipe"],
-  setup(s, { emit: c }) {
-    const e = c, y = re(), a = f([]), u = f(""), o = f(null), v = f("title"), h = f(""), $ = f([]), k = f([]), I = f([]), U = f(ue()), T = f(!1), w = f(!1), B = f(/* @__PURE__ */ new Set());
-    function N() {
+  setup(t, { emit: l }) {
+    const e = l, r = ye(), o = m([]), i = m(""), a = m(null), p = m(""), v = m([]), b = m([]), S = m([]), T = m(ge()), k = m(!1), R = m(!1), w = m(/* @__PURE__ */ new Set());
+    function B() {
       try {
         return localStorage.getItem("secretsauce:show_recipe_images") !== "false";
       } catch {
         return !0;
       }
     }
-    const O = f(N());
-    let C = 0;
-    async function Y() {
-      try {
-        const r = await y.api.get("/api/x/core-shortlist");
-        B.value = new Set(r.map((i) => i.recipe_id));
-      } catch {
-      }
-    }
-    async function W() {
-      try {
-        const r = await y.api.get("/api/recipes/sources");
-        Array.isArray(r) ? k.value = r : r && Array.isArray(r.items) && (k.value = r.items);
-      } catch {
-      }
-    }
-    async function ee() {
-      try {
-        const r = await y.api.get("/api/recipes/tags"), i = Array.isArray(r) ? r : r && Array.isArray(r.items) ? r.items : [];
-        I.value = i, o.value && !i.some((S) => S.name === o.value) && (o.value = null);
-      } catch {
-      }
-    }
-    async function V() {
-      w.value = !w.value, w.value && await Y();
-    }
-    async function l() {
-      const r = ++C;
-      h.value = "";
-      try {
-        const i = { q: u.value.trim() };
-        $.value.length > 0 && (i.source = $.value), o.value && (i.tag = o.value);
-        const S = await y.api.get("/api/recipes", i);
-        if (r !== C || (a.value = S.items, !O.value)) return;
-        const q = await Promise.all(S.items.map(async (m) => {
-          const n = await _e(y.api, m.group_id);
-          return { ...m, cover_asset_id: n, cover_url: n ? y.url(`/api/assets/${n}/file`) : null };
-        }));
-        r === C && (a.value = q);
-      } catch (i) {
-        r === C && (h.value = (i == null ? void 0 : i.message) || "Could not load recipes");
-      }
-    }
-    function d(r) {
-      var i;
-      e("openRecipe", r), (i = y.navigate) == null || i.call(y, `/recipes/${r}`);
-    }
-    function A() {
-      l(), W(), ee();
-    }
-    const z = y.on("recipe:created", A), K = y.on("recipe:updated", A), j = y.on("recipe:deleted", A);
-    ve(() => {
-      typeof z == "function" && z(), typeof K == "function" && K(), typeof j == "function" && j();
-    }), me(() => {
-      O.value = N(), U.value = ue(), de.value && ($.value = [...de.value], de.value = null), l(), Y(), W(), ee();
-    }), se([u, $, o], l);
-    const M = Z(() => {
-      const r = [
-        { value: "none", label: "No source" }
-      ], i = /* @__PURE__ */ new Set(["none"]);
-      for (const S of k.value)
-        !S.name || i.has(S.name) || (i.add(S.name), r.push({
-          value: S.name,
-          label: S.author ? `${S.name} (${S.author})` : S.name
-        }));
-      for (const S of $.value)
-        i.has(S) || (i.add(S), r.push({ value: S, label: S }));
-      return r;
-    }), P = Z(
-      () => We(I.value, U.value, T.value, o.value)
-    ), G = Z(() => {
-      let r = a.value.map((i) => ({ ...i, is_shortlisted: B.value.has(i.id) }));
-      return w.value && (r = r.filter((i) => B.value.has(i.id))), r.sort(v.value === "title" ? (i, S) => i.title.localeCompare(S.title) : (i, S) => (i.prep_time_minutes || 0) - (S.prep_time_minutes || 0));
+    const O = m(B()), q = Le(De), A = m(Ce()), te = m(It()), j = m(null), ne = m(Rt()), V = F(() => i.value.trim()), s = F(() => xt(q.value, A.value)), c = F(() => V.value ? [Oe, ...s.value] : s.value), x = F(() => V.value ? j.value && c.value.some((C) => C.id === j.value) ? j.value : Oe.id : Dt(s.value, te.value)), E = F(() => c.value.find((C) => C.id === x.value) ?? null), Y = F(() => At(E.value, ne.value)), W = F(() => {
+      var C;
+      return !!((C = E.value) != null && C.sort.includes("{seed}"));
     });
-    return (r, i) => {
-      const S = R("InputIcon"), q = R("InputText"), m = R("IconField"), n = R("MultiSelect"), L = R("Button"), b = R("Select"), H = R("Message");
-      return p(), _("div", Ye, [
-        i[5] || (i[5] = t(
+    function z(C) {
+      const I = c.value.find((L) => L.id === C);
+      I && (I.sort.includes("{seed}") && (ne.value = Ue()), V.value ? j.value = C : (te.value = C, Tt(C)));
+    }
+    function M() {
+      ne.value = Ue();
+    }
+    function X(C) {
+      var I, L;
+      return ((L = (I = E.value) == null ? void 0 : I.hint) == null ? void 0 : L.call(I, C)) ?? null;
+    }
+    let y = 0;
+    async function $() {
+      try {
+        const C = await r.api.get("/api/x/core-shortlist");
+        w.value = new Set(C.map((I) => I.recipe_id));
+      } catch {
+      }
+    }
+    async function H() {
+      try {
+        const C = await r.api.get("/api/recipes/sources");
+        Array.isArray(C) ? b.value = C : C && Array.isArray(C.items) && (b.value = C.items);
+      } catch {
+      }
+    }
+    async function K() {
+      try {
+        const C = await r.api.get("/api/recipes/tags"), I = Array.isArray(C) ? C : C && Array.isArray(C.items) ? C.items : [];
+        S.value = I, a.value && !I.some((L) => L.name === a.value) && (a.value = null);
+      } catch {
+      }
+    }
+    async function g() {
+      R.value = !R.value, R.value && await $();
+    }
+    async function u() {
+      const C = ++y;
+      p.value = "";
+      try {
+        const I = { q: V.value, sort: Y.value, limit: Me };
+        v.value.length > 0 && (I.source = v.value), a.value && (I.tag = a.value);
+        const L = /* @__PURE__ */ new Set(), Se = [];
+        let _e = 0;
+        for (let re = 0; re < zt; re++) {
+          const ce = await r.api.get("/api/recipes", { ...I, offset: _e });
+          if (C !== y) return;
+          for (const he of ce.items)
+            L.has(he.group_id) || (L.add(he.group_id), Se.push(he));
+          if (_e += ce.items.length, ce.items.length < Me || _e >= ce.total) break;
+        }
+        o.value = Se.map((re) => ({
+          ...re,
+          cover_url: re.cover_asset_id ? r.url(`/api/assets/${re.cover_asset_id}/file`) : null
+        }));
+      } catch (I) {
+        C === y && (p.value = (I == null ? void 0 : I.message) || "Could not load recipes");
+      }
+    }
+    function P(C) {
+      var I;
+      e("openRecipe", C), (I = r.navigate) == null || I.call(r, `/recipes/${C}`);
+    }
+    function h() {
+      u(), H(), K();
+    }
+    const Z = r.on("recipe:created", h), ve = r.on("recipe:updated", h), me = r.on("recipe:deleted", h);
+    function Ie() {
+      /times_cooked|last_cooked/.test(Y.value) && u();
+    }
+    const J = ["timeline:created", "timeline:updated", "timeline:deleted"].map((C) => r.on(C, Ie));
+    Ve(() => {
+      typeof Z == "function" && Z(), typeof ve == "function" && ve(), typeof me == "function" && me();
+      for (const C of J) typeof C == "function" && C();
+    }), be(() => {
+      O.value = B(), T.value = ge(), A.value = Ce(), $e.value && (v.value = [...$e.value], $e.value = null), u(), $(), H(), K();
+    }), pe(V, () => {
+      j.value = null;
+    }), pe([V, v, a, Y], u);
+    const ke = F(() => {
+      const C = [
+        { value: "none", label: "No source" }
+      ], I = /* @__PURE__ */ new Set(["none"]);
+      for (const L of b.value)
+        !L.name || I.has(L.name) || (I.add(L.name), C.push({
+          value: L.name,
+          label: L.author ? `${L.name} (${L.author})` : L.name
+        }));
+      for (const L of v.value)
+        I.has(L) || (I.add(L), C.push({ value: L, label: L }));
+      return C;
+    }), fe = F(
+      () => kt(S.value, T.value, k.value, a.value)
+    ), Ne = F(() => {
+      let C = o.value.map((I) => ({ ...I, is_shortlisted: w.value.has(I.id) }));
+      return R.value && (C = C.filter((I) => w.value.has(I.id))), C;
+    });
+    return (C, I) => {
+      const L = U("InputIcon"), Se = U("InputText"), _e = U("IconField"), re = U("MultiSelect"), ce = U("Button"), he = U("Select"), tt = U("Message");
+      return d(), _("div", Pt, [
+        I[4] || (I[4] = n(
           "h1",
           null,
           "Recipes",
           -1
           /* CACHED */
         )),
-        t("div", He, [
-          g(m, { class: "search-box" }, {
-            default: le(() => [
-              g(S, { class: "pi pi-search" }),
-              g(q, {
-                modelValue: u.value,
-                "onUpdate:modelValue": i[0] || (i[0] = (E) => u.value = E),
+        n("div", Mt, [
+          f(_e, { class: "search-box" }, {
+            default: ae(() => [
+              f(L, { class: "pi pi-search" }),
+              f(Se, {
+                modelValue: i.value,
+                "onUpdate:modelValue": I[0] || (I[0] = (Q) => i.value = Q),
                 "aria-label": "Search recipes",
                 type: "search",
                 placeholder: "Search recipes…",
@@ -350,22 +494,22 @@ const Ye = { class: "recipe-list-page" }, He = { class: "intent-header-bar" }, Q
             _: 1
             /* STABLE */
           }),
-          g(J(ge), {
+          f(G(Re), {
             hub: "recipe:create",
             label: "New recipe"
           })
         ]),
-        t("div", Qe, [
-          g(J(ae), {
+        n("div", Et, [
+          f(G(de), {
             name: "recipe.list.filters",
-            context: { active: w.value, toggle: V }
+            context: { active: R.value, toggle: g }
           }, null, 8, ["context"]),
-          g(n, {
-            modelValue: $.value,
-            "onUpdate:modelValue": i[1] || (i[1] = (E) => $.value = E),
+          f(re, {
+            modelValue: v.value,
+            "onUpdate:modelValue": I[1] || (I[1] = (Q) => v.value = Q),
             class: "source-filter-select",
             "aria-label": "Filter by source",
-            options: M.value,
+            options: ke.value,
             optionLabel: "label",
             optionValue: "value",
             filter: "",
@@ -374,75 +518,86 @@ const Ye = { class: "recipe-list-page" }, He = { class: "intent-header-bar" }, Q
             maxSelectedLabels: 1,
             showToggleAll: !1
           }, null, 8, ["modelValue", "options"]),
-          (p(!0), _(
-            te,
+          (d(!0), _(
+            oe,
             null,
-            ne(P.value.visible, (E) => (p(), X(L, {
-              key: E.name,
+            ie(fe.value.visible, (Q) => (d(), ee(ce, {
+              key: Q.name,
               class: "tag-filter-btn",
-              label: `${E.name} (${E.count})`,
+              label: `${Q.name} (${Q.count})`,
               size: "small",
-              outlined: o.value !== E.name,
-              "aria-pressed": o.value === E.name,
-              onClick: (ce) => o.value = o.value === E.name ? null : E.name
+              outlined: a.value !== Q.name,
+              "aria-pressed": a.value === Q.name,
+              onClick: (Tn) => a.value = a.value === Q.name ? null : Q.name
             }, null, 8, ["label", "outlined", "aria-pressed", "onClick"]))),
             128
             /* KEYED_FRAGMENT */
           )),
-          P.value.showToggle ? (p(), X(L, {
+          fe.value.showToggle ? (d(), ee(ce, {
             key: 0,
             class: "tag-more-btn",
-            label: T.value ? "Less" : `More (${P.value.hiddenCount})`,
+            label: k.value ? "Less" : `More (${fe.value.hiddenCount})`,
             size: "small",
             text: "",
-            "aria-expanded": T.value,
-            onClick: i[2] || (i[2] = (E) => T.value = !T.value)
-          }, null, 8, ["label", "aria-expanded"])) : x("v-if", !0),
-          g(b, {
-            modelValue: v.value,
-            "onUpdate:modelValue": i[3] || (i[3] = (E) => v.value = E),
+            "aria-expanded": k.value,
+            onClick: I[2] || (I[2] = (Q) => k.value = !k.value)
+          }, null, 8, ["label", "aria-expanded"])) : D("v-if", !0),
+          f(he, {
+            inputId: "recipe-sort",
+            modelValue: x.value,
             "aria-label": "Sort recipes",
-            options: [{ id: "title", label: "Title (A–Z)" }, { id: "prep", label: "Prep time" }],
+            options: c.value,
             optionLabel: "label",
-            optionValue: "id"
-          }, null, 8, ["modelValue"])
+            optionValue: "id",
+            "onUpdate:modelValue": z
+          }, null, 8, ["modelValue", "options"]),
+          W.value ? (d(), ee(ce, {
+            key: 1,
+            icon: "pi pi-refresh",
+            size: "small",
+            text: "",
+            "aria-label": "Shuffle",
+            title: "Shuffle",
+            onClick: M
+          })) : D("v-if", !0)
         ]),
-        h.value ? (p(), X(H, {
+        p.value ? (d(), ee(tt, {
           key: 0,
           severity: "error"
         }, {
-          default: le(() => [
-            Q(
-              D(h.value),
+          default: ae(() => [
+            le(
+              N(p.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : x("v-if", !0),
-        G.value.length ? (p(), _("div", Ze, [
-          (p(!0), _(
-            te,
+        })) : D("v-if", !0),
+        Ne.value.length ? (d(), _("div", Lt, [
+          (d(!0), _(
+            oe,
             null,
-            ne(G.value, (E) => (p(), X(Fe, {
-              key: E.id,
-              recipe: E,
+            ie(Ne.value, (Q) => (d(), ee(gt, {
+              key: Q.id,
+              recipe: Q,
               "show-cover": O.value,
-              onSelect: d
-            }, null, 8, ["recipe", "show-cover"]))),
+              hint: X(Q),
+              onSelect: P
+            }, null, 8, ["recipe", "show-cover", "hint"]))),
             128
             /* KEYED_FRAGMENT */
           ))
-        ])) : (p(), _("div", Xe, [
-          i[4] || (i[4] = t(
+        ])) : (d(), _("div", Bt, [
+          I[3] || (I[3] = n(
             "p",
             null,
             "No recipes found.",
             -1
             /* CACHED */
           )),
-          g(J(ge), {
+          f(G(Re), {
             hub: "recipe:create",
             label: "Add your first recipe"
           })
@@ -450,247 +605,256 @@ const Ye = { class: "recipe-list-page" }, He = { class: "intent-header-bar" }, Q
       ]);
     };
   }
-}), tt = /* @__PURE__ */ ie(et, [["__scopeId", "data-v-f464e100"]]);
-function lt(s) {
-  const c = (s.title || "").trim() || "this recipe", e = Array.isArray(s.languages) ? s.languages.filter(Boolean) : [];
-  return `${e.length > 1 ? `Delete '${c}' and all ${e.length} language versions (${e.map((a) => a.toUpperCase()).join(", ")})?` : `Delete '${c}'?`} This will unlink it from Timeline history and remove it from Shortlist and Recurring meals.`;
+}), qt = /* @__PURE__ */ ue(Ft, [["__scopeId", "data-v-9d0e93eb"]]);
+async function Xe(t, l) {
+  var e;
+  if (!l) return null;
+  try {
+    return ((e = (await t.get("/api/assets", { entity_type: "recipe", entity_id: l })).filter((o) => o.slot === "cover").at(-1)) == null ? void 0 : e.id) || null;
+  } catch {
+    return null;
+  }
 }
-function Se(s) {
-  if (s.group_id) return s.group_id;
-  if (s.id) {
-    const c = s.id.indexOf("_");
-    return c === -1 ? s.id : s.id.slice(0, c);
+function Jt(t) {
+  const l = (t.title || "").trim() || "this recipe", e = Array.isArray(t.languages) ? t.languages.filter(Boolean) : [];
+  return `${e.length > 1 ? `Delete '${l}' and all ${e.length} language versions (${e.map((o) => o.toUpperCase()).join(", ")})?` : `Delete '${l}'?`} This will unlink it from Timeline history and remove it from Shortlist and Recurring meals.`;
+}
+function Ze(t) {
+  if (t.group_id) return t.group_id;
+  if (t.id) {
+    const l = t.id.indexOf("_");
+    return l === -1 ? t.id : t.id.slice(0, l);
   }
   return "";
 }
-function Ie(s, c) {
-  const e = s == null ? void 0 : s.entity_id;
-  return !e || !c ? !1 : c.id && e === c.id ? !0 : c.group_id ? e === c.group_id || e.startsWith(`${c.group_id}_`) : !1;
+function Qe(t, l) {
+  const e = t == null ? void 0 : t.entity_id;
+  return !e || !l ? !1 : l.id && e === l.id ? !0 : l.group_id ? e === l.group_id || e.startsWith(`${l.group_id}_`) : !1;
 }
-async function Te(s, c) {
-  var a;
-  const e = Se(c);
-  return !e || !await s.confirm({
+async function et(t, l) {
+  var o;
+  const e = Ze(l);
+  return !e || !await t.confirm({
     header: "Delete recipe",
-    message: lt(c),
+    message: Jt(l),
     acceptLabel: "Delete",
     rejectLabel: "Cancel",
     severity: "danger"
-  }) ? !1 : (await s.api.delete(`/api/recipes/${e}`), s.notify({ level: "success", message: "Recipe deleted" }), (a = s.navigate) == null || a.call(s, "/recipes"), !0);
+  }) ? !1 : (await t.api.delete(`/api/recipes/${e}`), t.notify({ level: "success", message: "Recipe deleted" }), (o = t.navigate) == null || o.call(t, "/recipes"), !0);
 }
-const nt = { class: "recipe-detail-page" }, at = {
+const jt = { class: "recipe-detail-page" }, Kt = {
   key: 0,
   class: "lang-bar"
-}, ot = { class: "detail-header" }, it = {
+}, Gt = { class: "detail-header" }, Yt = {
   key: 0,
   class: "recipe-source-attribution"
-}, st = {
+}, Ht = {
   key: 0,
   class: "source-locator"
-}, ut = {
+}, Wt = {
   key: 1,
   class: "source-author"
-}, rt = ["href"], ct = {
+}, Xt = ["href"], Zt = {
   key: 3,
   class: "source-notes"
-}, dt = { key: 1 }, pt = { class: "detail-actions" }, vt = ["src", "alt"], mt = { class: "scaler-card" }, ft = { class: "servings-value" }, gt = {
+}, Qt = { key: 1 }, el = { class: "detail-actions" }, tl = ["src", "alt"], ll = { class: "scaler-card" }, nl = { class: "servings-value" }, ol = {
   key: 2,
   class: "content-grid"
-}, yt = { class: "ingredient-checklist" }, _t = ["for"], bt = {
+}, il = { class: "ingredient-checklist" }, al = ["for"], sl = {
   key: 0,
   class: "notes"
-}, ht = { class: "steps-list" }, kt = /* @__PURE__ */ oe({
+}, ul = { class: "steps-list" }, rl = /* @__PURE__ */ se({
   __name: "RecipeDetailPage",
   props: {
     recipeId: {},
     id: {}
   },
   emits: ["switchLanguage"],
-  setup(s, { emit: c }) {
-    const e = s, y = c, a = re(), u = f(null), o = f(2), v = f({}), h = f(""), $ = f(!1), k = f(null), I = f(!1), U = Z(() => e.id || e.recipeId || ""), T = f(null), w = f(!1);
+  setup(t, { emit: l }) {
+    const e = t, r = l, o = ye(), i = m(null), a = m(2), p = m({}), v = m(""), b = m(!1), S = m(null), T = m(!1), k = F(() => e.id || e.recipeId || ""), R = m(null), w = m(!1);
     let B = 0;
-    const N = a.on("recipe:deleted", (V) => {
-      var l;
-      w.value || !u.value || Ie(V, u.value) && (a.notify({ level: "info", message: "This recipe was deleted" }), (l = a.navigate) == null || l.call(a, "/recipes"));
+    const O = o.on("recipe:deleted", (V) => {
+      var s;
+      w.value || !i.value || Qe(V, i.value) && (o.notify({ level: "info", message: "This recipe was deleted" }), (s = o.navigate) == null || s.call(o, "/recipes"));
     });
-    ve(() => {
-      typeof N == "function" && N();
-    }), se(U, async (V) => {
+    Ve(() => {
+      typeof O == "function" && O();
+    }), pe(k, async (V) => {
       if (!V) return;
-      const l = ++B;
-      h.value = "", T.value = null, k.value = null, I.value = !1;
+      const s = ++B;
+      v.value = "", R.value = null, S.value = null, T.value = !1;
       try {
-        const d = await a.api.get(`/api/recipes/${V}`);
-        if (l !== B) return;
-        u.value = d, o.value = d.servings || 2, v.value = {}, $.value = !1;
-        const A = await _e(a.api, d.group_id);
-        if (l !== B) return;
-        T.value = A;
+        const c = await o.api.get(`/api/recipes/${V}`);
+        if (s !== B) return;
+        i.value = c, a.value = c.servings || 2, p.value = {}, b.value = !1;
+        const x = await Xe(o.api, c.group_id);
+        if (s !== B) return;
+        R.value = x;
         try {
-          const z = await a.api.get("/api/x/core-shortlist");
-          l === B && ($.value = z.some((K) => K.recipe_id === V));
+          const E = await o.api.get("/api/x/core-shortlist");
+          s === B && (b.value = E.some((Y) => Y.recipe_id === V));
         } catch {
         }
-      } catch (d) {
-        l === B && (u.value = null, h.value = (d == null ? void 0 : d.message) || "Could not load recipe");
+      } catch (c) {
+        s === B && (i.value = null, v.value = (c == null ? void 0 : c.message) || "Could not load recipe");
       }
     }, { immediate: !0 });
-    function O(V) {
-      var l;
-      y("switchLanguage", V), (l = a.navigate) == null || l.call(a, `/recipes/${V}`);
+    function q(V) {
+      var s;
+      r("switchLanguage", V), (s = o.navigate) == null || s.call(o, `/recipes/${V}`);
     }
-    const C = Z(() => {
-      var l, d;
-      const V = ((l = k.value) == null ? void 0 : l.source) ?? ((d = u.value) == null ? void 0 : d.source);
+    const A = F(() => {
+      var s, c;
+      const V = ((s = S.value) == null ? void 0 : s.source) ?? ((c = i.value) == null ? void 0 : c.source);
       return V && V.name ? V : null;
     });
-    function Y(V) {
-      var l;
-      de.value = [V], (l = a.navigate) == null || l.call(a, "/recipes");
+    function te(V) {
+      var s;
+      $e.value = [V], (s = o.navigate) == null || s.call(o, "/recipes");
     }
-    function W(V) {
-      var d;
+    function j(V) {
+      var c;
       if (V == null) return "";
-      const l = V * o.value / (((d = u.value) == null ? void 0 : d.servings) || 1);
-      return Number.isInteger(l) ? String(l) : l.toFixed(1);
+      const s = V * a.value / (((c = i.value) == null ? void 0 : c.servings) || 1);
+      return Number.isInteger(s) ? String(s) : s.toFixed(1);
     }
-    const ee = Z(() => ({
-      recipe: u.value,
-      customizedRecipe: k.value,
-      customizeOpen: I.value,
-      currentServings: o.value,
-      checkedIngredients: v.value,
+    const ne = F(() => ({
+      recipe: i.value,
+      customizedRecipe: S.value,
+      customizeOpen: T.value,
+      currentServings: a.value,
+      checkedIngredients: p.value,
       setCustomizeOpen: (V) => {
-        I.value = V;
+        T.value = V;
       },
       applyCustomization: (V) => {
-        k.value = V, v.value = {}, V != null && V.servings && (o.value = V.servings);
+        S.value = V, p.value = {}, V != null && V.servings && (a.value = V.servings);
       },
       resetCustomization: () => {
-        k.value = null, v.value = {}, u.value && (o.value = u.value.servings || 2);
+        S.value = null, p.value = {}, i.value && (a.value = i.value.servings || 2);
       },
       onRecipeUpdated: (V) => {
-        u.value = V, k.value = null, I.value = !1, v.value = {}, o.value = V.servings || 2;
+        i.value = V, S.value = null, T.value = !1, p.value = {}, a.value = V.servings || 2;
       },
       setCheckedIngredients: (V) => {
-        v.value = V;
+        p.value = V;
       }
     }));
-    return (V, l) => {
-      var j, M;
-      const d = R("Button"), A = R("Message"), z = R("Checkbox"), K = R("Tag");
-      return p(), _("div", nt, [
-        g(d, {
+    return (V, s) => {
+      var W, z;
+      const c = U("Button"), x = U("Message"), E = U("Checkbox"), Y = U("Tag");
+      return d(), _("div", jt, [
+        f(c, {
           label: "All recipes",
           class: "btn-back",
           icon: "pi pi-arrow-left",
           text: "",
-          onClick: l[0] || (l[0] = (P) => {
-            var G, r;
-            return (r = (G = J(a)).navigate) == null ? void 0 : r.call(G, "/recipes");
+          onClick: s[0] || (s[0] = (M) => {
+            var X, y;
+            return (y = (X = G(o)).navigate) == null ? void 0 : y.call(X, "/recipes");
           })
         }),
-        h.value ? (p(), X(A, {
+        v.value ? (d(), ee(x, {
           key: 0,
           severity: "error"
         }, {
-          default: le(() => [
-            Q(
-              D(h.value),
+          default: ae(() => [
+            le(
+              N(v.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : x("v-if", !0),
-        u.value ? (p(), _(
-          te,
+        })) : D("v-if", !0),
+        i.value ? (d(), _(
+          oe,
           { key: 1 },
           [
-            ((j = u.value.languages) == null ? void 0 : j.length) > 1 ? (p(), _("div", at, [
-              l[4] || (l[4] = t(
+            ((W = i.value.languages) == null ? void 0 : W.length) > 1 ? (d(), _("div", Kt, [
+              s[4] || (s[4] = n(
                 "span",
                 null,
                 "Languages:",
                 -1
                 /* CACHED */
               )),
-              (p(!0), _(
-                te,
+              (d(!0), _(
+                oe,
                 null,
-                ne(u.value.languages, (P) => (p(), X(d, {
-                  key: P,
-                  label: P.toUpperCase(),
+                ie(i.value.languages, (M) => (d(), ee(c, {
+                  key: M,
+                  label: M.toUpperCase(),
                   size: "small",
-                  outlined: P !== u.value.language,
-                  onClick: (G) => O(`${u.value.group_id}_${P}`)
+                  outlined: M !== i.value.language,
+                  onClick: (X) => q(`${i.value.group_id}_${M}`)
                 }, null, 8, ["label", "outlined", "onClick"]))),
                 128
                 /* KEYED_FRAGMENT */
               ))
-            ])) : x("v-if", !0),
-            t("div", ot, [
-              t("div", null, [
-                t(
+            ])) : D("v-if", !0),
+            n("div", Gt, [
+              n("div", null, [
+                n(
                   "h1",
                   null,
-                  D(((M = k.value) == null ? void 0 : M.title) || u.value.title),
+                  N(((z = S.value) == null ? void 0 : z.title) || i.value.title),
                   1
                   /* TEXT */
                 ),
-                C.value ? (p(), _("div", it, [
-                  t(
+                A.value ? (d(), _("div", Yt, [
+                  n(
                     "i",
                     {
-                      class: fe(J(we)(C.value.type)),
+                      class: Te(G(Be)(A.value.type)),
                       "aria-hidden": "true"
                     },
                     null,
                     2
                     /* CLASS */
                   ),
-                  l[6] || (l[6] = t(
+                  s[6] || (s[6] = n(
                     "span",
                     { class: "source-prefix" },
                     "From: ",
                     -1
                     /* CACHED */
                   )),
-                  t(
+                  n(
                     "button",
                     {
                       type: "button",
                       class: "source-filter-link",
-                      onClick: l[1] || (l[1] = (P) => Y(C.value.name))
+                      onClick: s[1] || (s[1] = (M) => te(A.value.name))
                     },
-                    D(C.value.name),
+                    N(A.value.name),
                     1
                     /* TEXT */
                   ),
-                  C.value.type === "cookbook" && C.value.page ? (p(), _(
+                  A.value.type === "cookbook" && A.value.page ? (d(), _(
                     "span",
-                    st,
-                    ", p. " + D(C.value.page),
+                    Ht,
+                    ", p. " + N(A.value.page),
                     1
                     /* TEXT */
-                  )) : x("v-if", !0),
-                  C.value.author ? (p(), _(
+                  )) : D("v-if", !0),
+                  A.value.author ? (d(), _(
                     "span",
-                    ut,
-                    " by " + D(C.value.author),
+                    Wt,
+                    " by " + N(A.value.author),
                     1
                     /* TEXT */
-                  )) : x("v-if", !0),
-                  C.value.url ? (p(), _("a", {
+                  )) : D("v-if", !0),
+                  A.value.url ? (d(), _("a", {
                     key: 2,
-                    href: C.value.url,
+                    href: A.value.url,
                     target: "_blank",
                     rel: "noopener noreferrer",
                     class: "source-external-link",
                     "aria-label": "Open source URL"
-                  }, [...l[5] || (l[5] = [
-                    t(
+                  }, [...s[5] || (s[5] = [
+                    n(
                       "i",
                       {
                         class: "pi pi-external-link",
@@ -700,35 +864,35 @@ const nt = { class: "recipe-detail-page" }, at = {
                       -1
                       /* CACHED */
                     )
-                  ])], 8, rt)) : x("v-if", !0),
-                  C.value.notes ? (p(), _(
+                  ])], 8, Xt)) : D("v-if", !0),
+                  A.value.notes ? (d(), _(
                     "span",
-                    ct,
-                    " — " + D(C.value.notes),
+                    Zt,
+                    " — " + N(A.value.notes),
                     1
                     /* TEXT */
-                  )) : x("v-if", !0)
-                ])) : x("v-if", !0),
-                !k.value && u.value.description ? (p(), _(
+                  )) : D("v-if", !0)
+                ])) : D("v-if", !0),
+                !S.value && i.value.description ? (d(), _(
                   "p",
-                  dt,
-                  D(u.value.description),
+                  Qt,
+                  N(i.value.description),
                   1
                   /* TEXT */
-                )) : x("v-if", !0)
+                )) : D("v-if", !0)
               ]),
-              t("div", pt, [
-                g(J(ae), {
+              n("div", el, [
+                f(G(de), {
                   name: "recipe.detail.actions",
-                  context: ee.value
+                  context: ne.value
                 }, null, 8, ["context"]),
-                g(J(ae), {
+                f(G(de), {
                   name: "recipe.card.actions",
-                  context: { recipe: u.value, isShortlisted: $.value }
+                  context: { recipe: i.value, isShortlisted: b.value }
                 }, null, 8, ["context"]),
-                g(J(ge), {
+                f(G(Re), {
                   hub: "recipe:actions",
-                  context: { recipe: u.value, onBeforeDelete: () => {
+                  context: { recipe: i.value, onBeforeDelete: () => {
                     w.value = !0;
                   }, onDeleteAborted: () => {
                     w.value = !1;
@@ -737,130 +901,130 @@ const nt = { class: "recipe-detail-page" }, at = {
                 }, null, 8, ["context"])
               ])
             ]),
-            T.value ? (p(), _("img", {
+            R.value ? (d(), _("img", {
               key: 1,
-              src: J(a).url(`/api/assets/${T.value}/file`),
-              alt: u.value.title,
+              src: G(o).url(`/api/assets/${R.value}/file`),
+              alt: i.value.title,
               class: "recipe-cover"
-            }, null, 8, vt)) : x("v-if", !0),
-            t("div", mt, [
-              l[7] || (l[7] = t(
+            }, null, 8, tl)) : D("v-if", !0),
+            n("div", ll, [
+              s[7] || (s[7] = n(
                 "span",
                 null,
                 "Servings:",
                 -1
                 /* CACHED */
               )),
-              g(d, {
+              f(c, {
                 class: "btn-scaler-minus",
                 icon: "pi pi-minus",
                 "aria-label": "Decrease servings",
                 rounded: "",
                 outlined: "",
-                disabled: o.value <= 1,
-                onClick: l[2] || (l[2] = (P) => o.value--)
+                disabled: a.value <= 1,
+                onClick: s[2] || (s[2] = (M) => a.value--)
               }, null, 8, ["disabled"]),
-              t(
+              n(
                 "span",
-                ft,
-                D(o.value),
+                nl,
+                N(a.value),
                 1
                 /* TEXT */
               ),
-              g(d, {
+              f(c, {
                 class: "btn-scaler-plus",
                 icon: "pi pi-plus",
                 "aria-label": "Increase servings",
                 rounded: "",
                 outlined: "",
-                onClick: l[3] || (l[3] = (P) => o.value++)
+                onClick: s[3] || (s[3] = (M) => a.value++)
               })
             ]),
-            g(J(ae), {
+            f(G(de), {
               name: "recipe.detail.customize",
-              context: ee.value
+              context: ne.value
             }, null, 8, ["context"]),
-            k.value ? x("v-if", !0) : (p(), _("div", gt, [
-              t("section", null, [
-                l[8] || (l[8] = t(
+            S.value ? D("v-if", !0) : (d(), _("div", ol, [
+              n("section", null, [
+                s[8] || (s[8] = n(
                   "h3",
                   null,
                   "Ingredients",
                   -1
                   /* CACHED */
                 )),
-                t("ul", yt, [
-                  (p(!0), _(
-                    te,
+                n("ul", il, [
+                  (d(!0), _(
+                    oe,
                     null,
-                    ne(u.value.ingredients, (P, G) => (p(), _("li", {
-                      key: G,
+                    ie(i.value.ingredients, (M, X) => (d(), _("li", {
+                      key: X,
                       class: "ingredient-item"
                     }, [
-                      g(z, {
-                        inputId: `ingredient-${G}`,
-                        modelValue: v.value[G],
-                        "onUpdate:modelValue": (r) => v.value[G] = r,
+                      f(E, {
+                        inputId: `ingredient-${X}`,
+                        modelValue: p.value[X],
+                        "onUpdate:modelValue": (y) => p.value[X] = y,
                         binary: ""
                       }, null, 8, ["inputId", "modelValue", "onUpdate:modelValue"]),
-                      t("label", {
-                        for: `ingredient-${G}`,
-                        class: fe({ struck: v.value[G] })
+                      n("label", {
+                        for: `ingredient-${X}`,
+                        class: Te({ struck: p.value[X] })
                       }, [
-                        t(
+                        n(
                           "strong",
                           null,
-                          D(W(P.quantity)),
+                          N(j(M.quantity)),
                           1
                           /* TEXT */
                         ),
-                        Q(
-                          " " + D(P.unit) + " " + D(P.name),
+                        le(
+                          " " + N(M.unit) + " " + N(M.name),
                           1
                           /* TEXT */
                         ),
-                        P.notes ? (p(), _(
+                        M.notes ? (d(), _(
                           "span",
-                          bt,
-                          " (" + D(P.notes) + ")",
+                          sl,
+                          " (" + N(M.notes) + ")",
                           1
                           /* TEXT */
-                        )) : x("v-if", !0)
-                      ], 10, _t)
+                        )) : D("v-if", !0)
+                      ], 10, al)
                     ]))),
                     128
                     /* KEYED_FRAGMENT */
                   ))
                 ])
               ]),
-              t("section", null, [
-                l[9] || (l[9] = t(
+              n("section", null, [
+                s[9] || (s[9] = n(
                   "h3",
                   null,
                   "Instructions",
                   -1
                   /* CACHED */
                 )),
-                t("ol", ht, [
-                  (p(!0), _(
-                    te,
+                n("ol", ul, [
+                  (d(!0), _(
+                    oe,
                     null,
-                    ne(u.value.steps, (P) => (p(), _("li", {
-                      key: P.id
+                    ie(i.value.steps, (M) => (d(), _("li", {
+                      key: M.id
                     }, [
-                      t(
+                      n(
                         "p",
                         null,
-                        D(P.instruction),
+                        N(M.instruction),
                         1
                         /* TEXT */
                       ),
-                      P.timer_minutes ? (p(), X(K, {
+                      M.timer_minutes ? (d(), ee(Y, {
                         key: 0,
-                        value: `${P.timer_minutes} min`,
+                        value: `${M.timer_minutes} min`,
                         icon: "pi pi-clock",
                         severity: "info"
-                      }, null, 8, ["value"])) : x("v-if", !0)
+                      }, null, 8, ["value"])) : D("v-if", !0)
                     ]))),
                     128
                     /* KEYED_FRAGMENT */
@@ -868,283 +1032,283 @@ const nt = { class: "recipe-detail-page" }, at = {
                 ])
               ])
             ])),
-            g(J(ae), {
+            f(G(de), {
               name: "recipe.detail.sidebar",
-              context: { recipe: u.value }
+              context: { recipe: i.value }
             }, null, 8, ["context"]),
-            g(J(ae), {
+            f(G(de), {
               name: "recipe.detail.footer",
-              context: { recipe: u.value }
+              context: { recipe: i.value }
             }, null, 8, ["context"])
           ],
           64
           /* STABLE_FRAGMENT */
-        )) : x("v-if", !0)
+        )) : D("v-if", !0)
       ]);
     };
   }
-}), $t = /* @__PURE__ */ ie(kt, [["__scopeId", "data-v-fb246efa"]]), wt = { class: "ingredient-row-list" }, Ct = { class: "reorder-btns" }, Vt = /* @__PURE__ */ oe({
+}), cl = /* @__PURE__ */ ue(rl, [["__scopeId", "data-v-281fd8b2"]]), dl = { class: "ingredient-row-list" }, pl = { class: "reorder-btns" }, vl = /* @__PURE__ */ se({
   __name: "IngredientRowList",
   props: {
     modelValue: {}
   },
   emits: ["update:modelValue"],
-  setup(s, { emit: c }) {
-    const e = s, y = c, a = f(JSON.parse(JSON.stringify(e.modelValue || [])));
-    se(() => e.modelValue, (k) => {
-      a.value = JSON.parse(JSON.stringify(k || []));
+  setup(t, { emit: l }) {
+    const e = t, r = l, o = m(JSON.parse(JSON.stringify(e.modelValue || [])));
+    pe(() => e.modelValue, (S) => {
+      o.value = JSON.parse(JSON.stringify(S || []));
     }, { deep: !0 });
-    const u = [null, "g", "kg", "ml", "l", "tsp", "tbsp", "cup", "oz", "lb", "piece", "clove", "pinch", "can"].map((k) => ({ id: k, label: k || "(none)" }));
-    function o() {
-      y("update:modelValue", a.value);
+    const i = [null, "g", "kg", "ml", "l", "tsp", "tbsp", "cup", "oz", "lb", "piece", "clove", "pinch", "can"].map((S) => ({ id: S, label: S || "(none)" }));
+    function a() {
+      r("update:modelValue", o.value);
     }
-    function v() {
-      a.value.push({ id: crypto.randomUUID(), quantity: 1, unit: "g", name: "", notes: "" }), o();
+    function p() {
+      o.value.push({ id: crypto.randomUUID(), quantity: 1, unit: "g", name: "", notes: "" }), a();
     }
-    function h(k) {
-      a.value.splice(k, 1), o();
+    function v(S) {
+      o.value.splice(S, 1), a();
     }
-    function $(k, I) {
-      const U = k + I;
-      U < 0 || U >= a.value.length || (a.value.splice(U, 0, a.value.splice(k, 1)[0]), o());
+    function b(S, T) {
+      const k = S + T;
+      k < 0 || k >= o.value.length || (o.value.splice(k, 0, o.value.splice(S, 1)[0]), a());
     }
-    return (k, I) => {
-      const U = R("Button"), T = R("InputNumber"), w = R("Select"), B = R("InputText");
-      return p(), _("div", wt, [
-        (p(!0), _(
-          te,
+    return (S, T) => {
+      const k = U("Button"), R = U("InputNumber"), w = U("Select"), B = U("InputText");
+      return d(), _("div", dl, [
+        (d(!0), _(
+          oe,
           null,
-          ne(a.value, (N, O) => (p(), _("div", {
-            key: N.id,
+          ie(o.value, (O, q) => (d(), _("div", {
+            key: O.id,
             class: "ingredient-row"
           }, [
-            t("div", Ct, [
-              g(U, {
+            n("div", pl, [
+              f(k, {
                 icon: "pi pi-angle-up",
                 "aria-label": "Move ingredient up",
                 text: "",
                 size: "small",
-                disabled: O === 0,
-                onClick: (C) => $(O, -1)
+                disabled: q === 0,
+                onClick: (A) => b(q, -1)
               }, null, 8, ["disabled", "onClick"]),
-              g(U, {
+              f(k, {
                 icon: "pi pi-angle-down",
                 "aria-label": "Move ingredient down",
                 text: "",
                 size: "small",
-                disabled: O === a.value.length - 1,
-                onClick: (C) => $(O, 1)
+                disabled: q === o.value.length - 1,
+                onClick: (A) => b(q, 1)
               }, null, 8, ["disabled", "onClick"])
             ]),
-            g(T, {
-              modelValue: N.quantity,
-              "onUpdate:modelValue": [(C) => N.quantity = C, o],
+            f(R, {
+              modelValue: O.quantity,
+              "onUpdate:modelValue": [(A) => O.quantity = A, a],
               inputClass: "input-qty",
-              "aria-label": `Ingredient ${O + 1} quantity`,
+              "aria-label": `Ingredient ${q + 1} quantity`,
               min: 0,
               maxFractionDigits: 3
             }, null, 8, ["modelValue", "onUpdate:modelValue", "aria-label"]),
-            g(w, {
-              modelValue: N.unit,
-              "onUpdate:modelValue": [(C) => N.unit = C, o],
-              options: J(u),
+            f(w, {
+              modelValue: O.unit,
+              "onUpdate:modelValue": [(A) => O.unit = A, a],
+              options: G(i),
               optionLabel: "label",
               optionValue: "id",
               class: "select-unit",
-              "aria-label": `Ingredient ${O + 1} unit`
+              "aria-label": `Ingredient ${q + 1} unit`
             }, null, 8, ["modelValue", "onUpdate:modelValue", "options", "aria-label"]),
-            g(B, {
-              modelValue: N.name,
-              "onUpdate:modelValue": (C) => N.name = C,
+            f(B, {
+              modelValue: O.name,
+              "onUpdate:modelValue": (A) => O.name = A,
               class: "input-name",
-              "aria-label": `Ingredient ${O + 1} name`,
+              "aria-label": `Ingredient ${q + 1} name`,
               placeholder: "Ingredient name",
-              onInput: o
+              onInput: a
             }, null, 8, ["modelValue", "onUpdate:modelValue", "aria-label"]),
-            g(B, {
-              modelValue: N.notes,
-              "onUpdate:modelValue": (C) => N.notes = C,
+            f(B, {
+              modelValue: O.notes,
+              "onUpdate:modelValue": (A) => O.notes = A,
               class: "input-notes",
-              "aria-label": `Ingredient ${O + 1} notes`,
+              "aria-label": `Ingredient ${q + 1} notes`,
               placeholder: "Notes",
-              onInput: o
+              onInput: a
             }, null, 8, ["modelValue", "onUpdate:modelValue", "aria-label"]),
-            g(U, {
+            f(k, {
               icon: "pi pi-times",
               class: "btn-remove",
               "aria-label": "Remove ingredient",
               text: "",
               severity: "danger",
-              onClick: (C) => h(O)
+              onClick: (A) => v(q)
             }, null, 8, ["onClick"])
           ]))),
           128
           /* KEYED_FRAGMENT */
         )),
-        g(U, {
+        f(k, {
           label: "Add Ingredient",
           class: "btn-add-ingredient",
           icon: "pi pi-plus",
           outlined: "",
-          onClick: v
+          onClick: p
         })
       ]);
     };
   }
-}), St = /* @__PURE__ */ ie(Vt, [["__scopeId", "data-v-6a40d29c"]]), It = { class: "step-list" }, Tt = { class: "step-inputs" }, At = { class: "timer-row" }, Rt = ["for"], Ut = /* @__PURE__ */ oe({
+}), ml = /* @__PURE__ */ ue(vl, [["__scopeId", "data-v-6a40d29c"]]), fl = { class: "step-list" }, gl = { class: "step-inputs" }, _l = { class: "timer-row" }, hl = ["for"], bl = /* @__PURE__ */ se({
   __name: "StepList",
   props: {
     modelValue: {}
   },
   emits: ["update:modelValue"],
-  setup(s, { emit: c }) {
-    const e = s, y = c, a = f(JSON.parse(JSON.stringify(e.modelValue || [])));
-    se(() => e.modelValue, (h) => {
-      a.value = JSON.parse(JSON.stringify(h || []));
+  setup(t, { emit: l }) {
+    const e = t, r = l, o = m(JSON.parse(JSON.stringify(e.modelValue || [])));
+    pe(() => e.modelValue, (v) => {
+      o.value = JSON.parse(JSON.stringify(v || []));
     }, { deep: !0 });
-    function u() {
-      y("update:modelValue", a.value);
+    function i() {
+      r("update:modelValue", o.value);
     }
-    function o() {
-      a.value.push({ id: crypto.randomUUID(), instruction: "", timer_minutes: null }), u();
+    function a() {
+      o.value.push({ id: crypto.randomUUID(), instruction: "", timer_minutes: null }), i();
     }
-    function v(h) {
-      a.value.splice(h, 1), u();
+    function p(v) {
+      o.value.splice(v, 1), i();
     }
-    return (h, $) => {
-      const k = R("Tag"), I = R("Textarea"), U = R("InputNumber"), T = R("Button");
-      return p(), _("div", It, [
-        (p(!0), _(
-          te,
+    return (v, b) => {
+      const S = U("Tag"), T = U("Textarea"), k = U("InputNumber"), R = U("Button");
+      return d(), _("div", fl, [
+        (d(!0), _(
+          oe,
           null,
-          ne(a.value, (w, B) => (p(), _("div", {
+          ie(o.value, (w, B) => (d(), _("div", {
             key: w.id,
             class: "step-row"
           }, [
-            g(k, {
+            f(S, {
               value: String(B + 1),
               severity: "secondary"
             }, null, 8, ["value"]),
-            t("div", Tt, [
-              g(I, {
+            n("div", gl, [
+              f(T, {
                 modelValue: w.instruction,
-                "onUpdate:modelValue": (N) => w.instruction = N,
+                "onUpdate:modelValue": (O) => w.instruction = O,
                 class: "textarea-instruction",
                 "aria-label": `Step ${B + 1} instruction`,
                 rows: "3",
                 fluid: "",
-                onInput: u
+                onInput: i
               }, null, 8, ["modelValue", "onUpdate:modelValue", "aria-label"]),
-              t("div", At, [
-                t("label", {
+              n("div", _l, [
+                n("label", {
                   for: `timer-${w.id}`
-                }, "Timer (min)", 8, Rt),
-                g(U, {
+                }, "Timer (min)", 8, hl),
+                f(k, {
                   inputId: `timer-${w.id}`,
                   modelValue: w.timer_minutes,
-                  "onUpdate:modelValue": [(N) => w.timer_minutes = N, u],
+                  "onUpdate:modelValue": [(O) => w.timer_minutes = O, i],
                   min: 0,
                   inputClass: "input-timer"
                 }, null, 8, ["inputId", "modelValue", "onUpdate:modelValue"])
               ])
             ]),
-            g(T, {
+            f(R, {
               icon: "pi pi-times",
               class: "btn-remove",
               "aria-label": "Remove step",
               severity: "danger",
               text: "",
-              onClick: (N) => v(B)
+              onClick: (O) => p(B)
             }, null, 8, ["onClick"])
           ]))),
           128
           /* KEYED_FRAGMENT */
         )),
-        g(T, {
+        f(R, {
           label: "Add Step",
           class: "btn-add-step",
           icon: "pi pi-plus",
           outlined: "",
-          onClick: o
+          onClick: a
         })
       ]);
     };
   }
-}), xt = /* @__PURE__ */ ie(Ut, [["__scopeId", "data-v-4c4135f0"]]), Dt = { class: "source-editor" }, Lt = { class: "source-header" }, Nt = { class: "source-grid" }, Pt = { class: "form-group" }, Bt = { class: "form-group source-name-field" }, Ot = { class: "source-suggestion" }, zt = { class: "suggestion-name" }, Mt = { class: "suggestion-meta" }, Et = {
+}), yl = /* @__PURE__ */ ue(bl, [["__scopeId", "data-v-4c4135f0"]]), kl = { class: "source-editor" }, Sl = { class: "source-header" }, $l = { class: "source-grid" }, wl = { class: "form-group" }, Cl = { class: "form-group source-name-field" }, Vl = { class: "source-suggestion" }, Il = { class: "suggestion-name" }, Tl = { class: "suggestion-meta" }, Rl = {
   key: 0,
   class: "form-group"
-}, qt = {
+}, Al = {
   key: 1,
   class: "form-group"
-}, Ft = {
+}, Ul = {
   key: 2,
   class: "form-group source-url-field"
-}, Jt = {
+}, xl = {
   key: 3,
   class: "form-group source-notes-field"
-}, jt = /* @__PURE__ */ oe({
+}, Dl = /* @__PURE__ */ se({
   __name: "SourceEditor",
   props: {
     modelValue: {}
   },
   emits: ["update:modelValue"],
-  setup(s, { emit: c }) {
-    const e = s, y = c, a = re(), u = [
+  setup(t, { emit: l }) {
+    const e = t, r = l, o = ye(), i = [
       { value: "cookbook", label: "Cookbook" },
       { value: "website", label: "Website" },
       { value: "person", label: "Person" },
       { value: "other", label: "Other" }
-    ], o = f("cookbook"), v = f(""), h = f(""), $ = f(""), k = f(""), I = f(""), U = f([]), T = f([]);
+    ], a = m("cookbook"), p = m(""), v = m(""), b = m(""), S = m(""), T = m(""), k = m([]), R = m([]);
     let w = !1;
-    function B(l) {
-      w = !0, l && l.name ? (o.value = l.type || "other", v.value = l.name || "", h.value = l.author || "", $.value = l.page || "", k.value = l.url || "", I.value = l.notes || "") : (v.value = "", h.value = "", $.value = "", k.value = "", I.value = ""), w = !1;
+    function B(s) {
+      w = !0, s && s.name ? (a.value = s.type || "other", p.value = s.name || "", v.value = s.author || "", b.value = s.page || "", S.value = s.url || "", T.value = s.notes || "") : (p.value = "", v.value = "", b.value = "", S.value = "", T.value = ""), w = !1;
     }
-    se(() => e.modelValue, B, { immediate: !0, deep: !0 });
-    function N() {
+    pe(() => e.modelValue, B, { immediate: !0, deep: !0 });
+    function O() {
       if (w) return;
-      const l = v.value.trim();
-      if (!l) {
-        y("update:modelValue", null);
+      const s = p.value.trim();
+      if (!s) {
+        r("update:modelValue", null);
         return;
       }
-      const d = {
-        type: o.value,
-        name: l
-      }, A = h.value.trim(), z = $.value.trim(), K = k.value.trim(), j = I.value.trim();
-      A && (d.author = A), o.value === "cookbook" && z && (d.page = z), (o.value === "website" || o.value === "other") && K && (d.url = K), j && (d.notes = j), y("update:modelValue", d);
+      const c = {
+        type: a.value,
+        name: s
+      }, x = v.value.trim(), E = b.value.trim(), Y = S.value.trim(), W = T.value.trim();
+      x && (c.author = x), a.value === "cookbook" && E && (c.page = E), (a.value === "website" || a.value === "other") && Y && (c.url = Y), W && (c.notes = W), r("update:modelValue", c);
     }
-    se([o, v, h, $, k, I], N), me(async () => {
-      var l, d;
+    pe([a, p, v, b, S, T], O), be(async () => {
+      var s, c;
       try {
-        const A = await ((d = (l = a.api) == null ? void 0 : l.get) == null ? void 0 : d.call(l, "/api/recipes/sources"));
-        Array.isArray(A) ? U.value = A : A && Array.isArray(A.items) && (U.value = A.items);
+        const x = await ((c = (s = o.api) == null ? void 0 : s.get) == null ? void 0 : c.call(s, "/api/recipes/sources"));
+        Array.isArray(x) ? k.value = x : x && Array.isArray(x.items) && (k.value = x.items);
       } catch {
       }
     });
-    function O(l) {
-      const d = (l.query || "").trim().toLowerCase();
-      if (!d) {
-        T.value = [...U.value];
+    function q(s) {
+      const c = (s.query || "").trim().toLowerCase();
+      if (!c) {
+        R.value = [...k.value];
         return;
       }
-      T.value = U.value.filter(
-        (A) => A.name.toLowerCase().includes(d) || A.author && A.author.toLowerCase().includes(d)
+      R.value = k.value.filter(
+        (x) => x.name.toLowerCase().includes(c) || x.author && x.author.toLowerCase().includes(c)
       );
     }
-    function C(l) {
-      l && typeof l == "object" ? (v.value = l.name || "", l.type && (o.value = l.type), (l.author && !h.value.trim() || l.author) && (h.value = l.author)) : v.value = typeof l == "string" ? l : "";
+    function A(s) {
+      s && typeof s == "object" ? (p.value = s.name || "", s.type && (a.value = s.type), (s.author && !v.value.trim() || s.author) && (v.value = s.author)) : p.value = typeof s == "string" ? s : "";
     }
-    function Y(l) {
-      const d = l == null ? void 0 : l.value;
-      d && (v.value = d.name, d.type && (o.value = d.type), d.author && (h.value = d.author));
+    function te(s) {
+      const c = s == null ? void 0 : s.value;
+      c && (p.value = c.name, c.type && (a.value = c.type), c.author && (v.value = c.author));
     }
-    function W() {
-      v.value = "", h.value = "", $.value = "", k.value = "", I.value = "", y("update:modelValue", null);
+    function j() {
+      p.value = "", v.value = "", b.value = "", S.value = "", T.value = "", r("update:modelValue", null);
     }
-    const ee = Z(
-      () => !!(v.value.trim() || h.value.trim() || $.value.trim() || k.value.trim() || I.value.trim())
-    ), V = Z(() => {
-      switch (o.value) {
+    const ne = F(
+      () => !!(p.value.trim() || v.value.trim() || b.value.trim() || S.value.trim() || T.value.trim())
+    ), V = F(() => {
+      switch (a.value) {
         case "cookbook":
           return "e.g. Simple";
         case "website":
@@ -1155,94 +1319,94 @@ const nt = { class: "recipe-detail-page" }, at = {
           return "Source name";
       }
     });
-    return (l, d) => {
-      const A = R("Button"), z = R("Select"), K = R("AutoComplete"), j = R("InputText");
-      return p(), _("fieldset", Dt, [
-        t("div", Lt, [
-          d[5] || (d[5] = t(
+    return (s, c) => {
+      const x = U("Button"), E = U("Select"), Y = U("AutoComplete"), W = U("InputText");
+      return d(), _("fieldset", kl, [
+        n("div", Sl, [
+          c[5] || (c[5] = n(
             "legend",
             null,
             "Source",
             -1
             /* CACHED */
           )),
-          ee.value ? (p(), X(A, {
+          ne.value ? (d(), ee(x, {
             key: 0,
             type: "button",
             label: "Clear",
             size: "small",
             text: "",
             severity: "secondary",
-            onClick: W
-          })) : x("v-if", !0)
+            onClick: j
+          })) : D("v-if", !0)
         ]),
-        t("div", Nt, [
-          t("div", Pt, [
-            d[6] || (d[6] = t(
+        n("div", $l, [
+          n("div", wl, [
+            c[6] || (c[6] = n(
               "label",
               { for: "recipe-source-type" },
               "Source type",
               -1
               /* CACHED */
             )),
-            g(z, {
+            f(E, {
               inputId: "recipe-source-type",
-              modelValue: o.value,
-              "onUpdate:modelValue": d[0] || (d[0] = (M) => o.value = M),
-              options: u,
+              modelValue: a.value,
+              "onUpdate:modelValue": c[0] || (c[0] = (z) => a.value = z),
+              options: i,
               optionLabel: "label",
               optionValue: "value",
               fluid: ""
             }, null, 8, ["modelValue"])
           ]),
-          t("div", Bt, [
-            d[7] || (d[7] = t(
+          n("div", Cl, [
+            c[7] || (c[7] = n(
               "label",
               { for: "recipe-source-name" },
               "Source name",
               -1
               /* CACHED */
             )),
-            g(K, {
+            f(Y, {
               inputId: "recipe-source-name",
-              modelValue: v.value,
-              suggestions: T.value,
+              modelValue: p.value,
+              suggestions: R.value,
               optionLabel: "name",
               completeOnFocus: !0,
               placeholder: V.value,
               fluid: "",
-              "onUpdate:modelValue": C,
-              onComplete: O,
-              onItemSelect: Y
+              "onUpdate:modelValue": A,
+              onComplete: q,
+              onItemSelect: te
             }, {
-              option: le(({ option: M }) => [
-                t("div", Ot, [
-                  t(
+              option: ae(({ option: z }) => [
+                n("div", Vl, [
+                  n(
                     "span",
-                    zt,
-                    D(M.name),
+                    Il,
+                    N(z.name),
                     1
                     /* TEXT */
                   ),
-                  t("small", Mt, [
-                    Q(
-                      D(J(Ue)(M.type)),
+                  n("small", Tl, [
+                    le(
+                      N(G(nt)(z.type)),
                       1
                       /* TEXT */
                     ),
-                    M.author ? (p(), _(
-                      te,
+                    z.author ? (d(), _(
+                      oe,
                       { key: 0 },
                       [
-                        Q(
-                          " · " + D(M.author),
+                        le(
+                          " · " + N(z.author),
                           1
                           /* TEXT */
                         )
                       ],
                       64
                       /* STABLE_FRAGMENT */
-                    )) : x("v-if", !0)
+                    )) : D("v-if", !0)
                   ])
                 ])
               ]),
@@ -1250,213 +1414,213 @@ const nt = { class: "recipe-detail-page" }, at = {
               /* STABLE */
             }, 8, ["modelValue", "suggestions", "placeholder"])
           ]),
-          o.value !== "person" ? (p(), _("div", Et, [
-            d[8] || (d[8] = t(
+          a.value !== "person" ? (d(), _("div", Rl, [
+            c[8] || (c[8] = n(
               "label",
               { for: "recipe-source-author" },
               "Author",
               -1
               /* CACHED */
             )),
-            g(j, {
+            f(W, {
               id: "recipe-source-author",
-              modelValue: h.value,
-              "onUpdate:modelValue": d[1] || (d[1] = (M) => h.value = M),
+              modelValue: v.value,
+              "onUpdate:modelValue": c[1] || (c[1] = (z) => v.value = z),
               placeholder: "e.g. Yotam Ottolenghi",
               fluid: ""
             }, null, 8, ["modelValue"])
-          ])) : x("v-if", !0),
-          o.value === "cookbook" ? (p(), _("div", qt, [
-            d[9] || (d[9] = t(
+          ])) : D("v-if", !0),
+          a.value === "cookbook" ? (d(), _("div", Al, [
+            c[9] || (c[9] = n(
               "label",
               { for: "recipe-source-page" },
               "Page #",
               -1
               /* CACHED */
             )),
-            g(j, {
+            f(W, {
               id: "recipe-source-page",
-              modelValue: $.value,
-              "onUpdate:modelValue": d[2] || (d[2] = (M) => $.value = M),
+              modelValue: b.value,
+              "onUpdate:modelValue": c[2] || (c[2] = (z) => b.value = z),
               placeholder: "e.g. 142",
               fluid: ""
             }, null, 8, ["modelValue"])
-          ])) : x("v-if", !0),
-          o.value === "website" || o.value === "other" ? (p(), _("div", Ft, [
-            d[10] || (d[10] = t(
+          ])) : D("v-if", !0),
+          a.value === "website" || a.value === "other" ? (d(), _("div", Ul, [
+            c[10] || (c[10] = n(
               "label",
               { for: "recipe-source-url" },
               "URL",
               -1
               /* CACHED */
             )),
-            g(j, {
+            f(W, {
               id: "recipe-source-url",
-              modelValue: k.value,
-              "onUpdate:modelValue": d[3] || (d[3] = (M) => k.value = M),
+              modelValue: S.value,
+              "onUpdate:modelValue": c[3] || (c[3] = (z) => S.value = z),
               type: "url",
               placeholder: "https://…",
               fluid: ""
             }, null, 8, ["modelValue"])
-          ])) : x("v-if", !0),
-          o.value === "person" || o.value === "other" ? (p(), _("div", Jt, [
-            d[11] || (d[11] = t(
+          ])) : D("v-if", !0),
+          a.value === "person" || a.value === "other" ? (d(), _("div", xl, [
+            c[11] || (c[11] = n(
               "label",
               { for: "recipe-source-notes" },
               "Source notes",
               -1
               /* CACHED */
             )),
-            g(j, {
+            f(W, {
               id: "recipe-source-notes",
-              modelValue: I.value,
-              "onUpdate:modelValue": d[4] || (d[4] = (M) => I.value = M),
+              modelValue: T.value,
+              "onUpdate:modelValue": c[4] || (c[4] = (z) => T.value = z),
               placeholder: "Optional context or adaptation notes",
               fluid: ""
             }, null, 8, ["modelValue"])
-          ])) : x("v-if", !0)
+          ])) : D("v-if", !0)
         ])
       ]);
     };
   }
-}), Gt = /* @__PURE__ */ ie(jt, [["__scopeId", "data-v-59c08282"]]), Kt = { class: "edit-top-bar" }, Wt = { class: "edit-top-actions" }, Yt = { class: "form-group" }, Ht = { class: "form-group" }, Qt = { class: "form-row" }, Zt = { class: "form-group" }, Xt = { class: "form-group" }, el = { class: "form-group" }, tl = { class: "form-group" }, ll = { class: "form-group" }, nl = { class: "form-group" }, al = ["disabled"], ol = { key: 0 }, il = { key: 1 }, sl = ["src"], ul = /* @__PURE__ */ oe({
+}), Nl = /* @__PURE__ */ ue(Dl, [["__scopeId", "data-v-7bc35980"]]), Ol = { class: "edit-top-bar" }, Pl = { class: "edit-top-actions" }, Ml = { class: "form-group" }, El = { class: "form-group" }, Ll = { class: "form-row" }, Bl = { class: "form-group" }, zl = { class: "form-group" }, Fl = { class: "form-group" }, ql = { class: "form-group" }, Jl = { class: "form-group" }, jl = { class: "form-group" }, Kl = ["disabled"], Gl = { key: 0 }, Yl = { key: 1 }, Hl = ["src"], Wl = /* @__PURE__ */ se({
   __name: "RecipeEditPage",
   props: {
     recipeId: {},
     id: {}
   },
   emits: ["saved"],
-  setup(s, { emit: c }) {
-    var q;
-    const e = s, y = c, a = re(), u = Z(() => e.id || e.recipeId || ""), o = f(""), v = f(""), h = f(((q = a.store.household.value) == null ? void 0 : q.languages.primary) || "en"), $ = f(2), k = f(""), I = f(null), U = f(null), T = f([]), w = f(null), B = f([]), N = f([]), O = f(null), C = f(null), Y = f([]), W = f([]), ee = f(1), V = f([]), l = f(!1), d = f(!1), A = f(!1), z = f(""), K = a.on("recipe:deleted", (m) => {
-      d.value || !u.value || Ie(m, { id: u.value, group_id: k.value }) && (A.value = !0);
+  setup(t, { emit: l }) {
+    var K;
+    const e = t, r = l, o = ye(), i = F(() => e.id || e.recipeId || ""), a = m(""), p = m(""), v = m(((K = o.store.household.value) == null ? void 0 : K.languages.primary) || "en"), b = m(2), S = m(""), T = m(null), k = m(null), R = m([]), w = m(null), B = m([]), O = m([]), q = m(null), A = m(null), te = m([]), j = m([]), ne = m(1), V = m([]), s = m(!1), c = m(!1), x = m(!1), E = m(""), Y = o.on("recipe:deleted", (g) => {
+      c.value || !i.value || Qe(g, { id: i.value, group_id: S.value }) && (x.value = !0);
     });
-    ve(() => {
-      typeof K == "function" && K();
-    }), me(async () => {
-      var m, n;
+    Ve(() => {
+      typeof Y == "function" && Y();
+    }), be(async () => {
+      var g, u;
       try {
-        const L = await ((n = (m = a.api) == null ? void 0 : m.get) == null ? void 0 : n.call(m, "/api/recipes/tags"));
-        Array.isArray(L) ? B.value = L : L && Array.isArray(L.items) && (B.value = L.items);
+        const P = await ((u = (g = o.api) == null ? void 0 : g.get) == null ? void 0 : u.call(g, "/api/recipes/tags"));
+        Array.isArray(P) ? B.value = P : P && Array.isArray(P.items) && (B.value = P.items);
       } catch {
       }
     });
-    function j(m) {
-      const n = (m.query || "").trim().toLowerCase(), L = new Set(T.value);
-      N.value = B.value.map((b) => b.name).filter((b) => !L.has(b) && (!n || b.toLowerCase().includes(n)));
+    function W(g) {
+      const u = (g.query || "").trim().toLowerCase(), P = new Set(R.value);
+      O.value = B.value.map((h) => h.name).filter((h) => !P.has(h) && (!u || h.toLowerCase().includes(u)));
     }
-    function M(m) {
-      var b, H;
-      const n = m.target;
-      if (!n || n.tagName !== "INPUT" || n.getAttribute("aria-activedescendant")) return;
-      const L = n.value.trim();
-      L && (m.preventDefault(), m.stopPropagation(), T.value.includes(L) || (T.value = [...T.value, L]), n.value = "", N.value = [], (H = (b = O.value) == null ? void 0 : b.hide) == null || H.call(b));
+    function z(g) {
+      var h, Z;
+      const u = g.target;
+      if (!u || u.tagName !== "INPUT" || u.getAttribute("aria-activedescendant")) return;
+      const P = u.value.trim();
+      P && (g.preventDefault(), g.stopPropagation(), R.value.includes(P) || (R.value = [...R.value, P]), u.value = "", O.value = [], (Z = (h = q.value) == null ? void 0 : h.hide) == null || Z.call(h));
     }
-    se(u, async (m) => {
-      if (A.value = !1, !!m)
+    pe(i, async (g) => {
+      if (x.value = !1, !!g)
         try {
-          const n = await a.api.get(`/api/recipes/${m}`);
-          o.value = n.title, v.value = n.description || "", h.value = n.language, $.value = n.servings, I.value = n.prep_time_minutes, U.value = n.cook_time_minutes, T.value = [...n.tags], C.value = n.source || null, Y.value = n.ingredients, W.value = n.steps, ee.value = n.revision, V.value = n.languages || [], w.value = await _e(a.api, n.group_id), k.value = n.group_id;
-        } catch (n) {
-          z.value = (n == null ? void 0 : n.message) || "Could not load recipe";
+          const u = await o.api.get(`/api/recipes/${g}`);
+          a.value = u.title, p.value = u.description || "", v.value = u.language, b.value = u.servings, T.value = u.prep_time_minutes, k.value = u.cook_time_minutes, R.value = [...u.tags], A.value = u.source || null, te.value = u.ingredients, j.value = u.steps, ne.value = u.revision, V.value = u.languages || [], w.value = await Xe(o.api, u.group_id), S.value = u.group_id;
+        } catch (u) {
+          E.value = (u == null ? void 0 : u.message) || "Could not load recipe";
         }
     }, { immediate: !0 });
-    async function P(m) {
-      var L;
-      const n = (L = m.target.files) == null ? void 0 : L[0];
-      if (!(!n || l.value || !k.value)) {
-        l.value = !0, z.value = "";
+    async function M(g) {
+      var P;
+      const u = (P = g.target.files) == null ? void 0 : P[0];
+      if (!(!u || s.value || !S.value)) {
+        s.value = !0, E.value = "";
         try {
-          const b = new FormData();
-          b.append("file", n), b.append("entity_type", "recipe"), b.append("entity_id", k.value), b.append("slot", "cover"), w.value = (await a.api.upload("/api/assets", b)).id, a.notify({ level: "success", message: "Cover image saved" });
-        } catch (b) {
-          z.value = (b == null ? void 0 : b.message) || "Could not upload image";
+          const h = new FormData();
+          h.append("file", u), h.append("entity_type", "recipe"), h.append("entity_id", S.value), h.append("slot", "cover"), w.value = (await o.api.upload("/api/assets", h)).id, o.notify({ level: "success", message: "Cover image saved" });
+        } catch (h) {
+          E.value = (h == null ? void 0 : h.message) || "Could not upload image";
         } finally {
-          l.value = !1;
+          s.value = !1;
         }
       }
     }
-    async function G() {
-      var n;
-      if (!o.value.trim() || l.value || A.value) return;
-      l.value = !0, z.value = "";
-      const m = {
-        title: o.value.trim(),
-        description: v.value.trim(),
-        language: h.value,
-        servings: $.value,
-        prep_time_minutes: I.value,
-        cook_time_minutes: U.value,
-        tags: T.value,
-        ingredients: Y.value,
-        steps: W.value
+    async function X() {
+      var u;
+      if (!a.value.trim() || s.value || x.value) return;
+      s.value = !0, E.value = "";
+      const g = {
+        title: a.value.trim(),
+        description: p.value.trim(),
+        language: v.value,
+        servings: b.value,
+        prep_time_minutes: T.value,
+        cook_time_minutes: k.value,
+        tags: R.value,
+        ingredients: te.value,
+        steps: j.value
       };
-      (C.value !== null || u.value) && (m.source = C.value);
+      (A.value !== null || i.value) && (g.source = A.value);
       try {
-        const L = u.value ? await a.api.patch(`/api/recipes/${u.value}`, { ...m, revision: ee.value }) : await a.api.post("/api/recipes", m);
-        y("saved", L), a.notify({ level: "success", message: "Recipe saved" }), (n = a.navigate) == null || n.call(a, `/recipes/${L.id}`);
-      } catch (L) {
-        z.value = (L == null ? void 0 : L.message) || "Could not save recipe";
+        const P = i.value ? await o.api.patch(`/api/recipes/${i.value}`, { ...g, revision: ne.value }) : await o.api.post("/api/recipes", g);
+        r("saved", P), o.notify({ level: "success", message: "Recipe saved" }), (u = o.navigate) == null || u.call(o, `/recipes/${P.id}`);
+      } catch (P) {
+        E.value = (P == null ? void 0 : P.message) || "Could not save recipe";
       } finally {
-        l.value = !1;
+        s.value = !1;
       }
     }
-    async function r() {
-      if (!(!u.value || l.value || A.value)) {
-        l.value = !0, d.value = !0, z.value = "";
+    async function y() {
+      if (!(!i.value || s.value || x.value)) {
+        s.value = !0, c.value = !0, E.value = "";
         try {
-          await Te(a, {
-            id: u.value,
-            group_id: k.value || void 0,
-            title: o.value.trim() || "this recipe",
+          await et(o, {
+            id: i.value,
+            group_id: S.value || void 0,
+            title: a.value.trim() || "this recipe",
             languages: V.value
-          }) || (d.value = !1);
-        } catch (m) {
-          d.value = !1, z.value = (m == null ? void 0 : m.message) || "Could not delete recipe";
+          }) || (c.value = !1);
+        } catch (g) {
+          c.value = !1, E.value = (g == null ? void 0 : g.message) || "Could not delete recipe";
         } finally {
-          l.value = !1;
+          s.value = !1;
         }
       }
     }
-    function i(m) {
-      m.title && (o.value = m.title), m.description !== void 0 && (v.value = m.description || ""), m.servings && ($.value = m.servings), m.prep_time_minutes !== void 0 && (I.value = m.prep_time_minutes), m.cook_time_minutes !== void 0 && (U.value = m.cook_time_minutes), m.tags && (T.value = [...m.tags]), m.source !== void 0 && (C.value = m.source || null), m.ingredients && (Y.value = [...m.ingredients]), m.steps && (W.value = [...m.steps]);
+    function $(g) {
+      g.title && (a.value = g.title), g.description !== void 0 && (p.value = g.description || ""), g.servings && (b.value = g.servings), g.prep_time_minutes !== void 0 && (T.value = g.prep_time_minutes), g.cook_time_minutes !== void 0 && (k.value = g.cook_time_minutes), g.tags && (R.value = [...g.tags]), g.source !== void 0 && (A.value = g.source || null), g.ingredients && (te.value = [...g.ingredients]), g.steps && (j.value = [...g.steps]);
     }
-    const S = Z(() => ({
-      targetId: u.value,
+    const H = F(() => ({
+      targetId: i.value,
       recipe: {
-        id: u.value,
-        title: o.value,
-        description: v.value,
-        language: h.value,
-        servings: $.value,
-        prep_time_minutes: I.value,
-        cook_time_minutes: U.value,
-        tags: T.value,
-        source: C.value,
-        ingredients: Y.value,
-        steps: W.value
+        id: i.value,
+        title: a.value,
+        description: p.value,
+        language: v.value,
+        servings: b.value,
+        prep_time_minutes: T.value,
+        cook_time_minutes: k.value,
+        tags: R.value,
+        source: A.value,
+        ingredients: te.value,
+        steps: j.value
       },
-      applyAdaptation: i
+      applyAdaptation: $
     }));
-    return (m, n) => {
-      const L = R("Button"), b = R("Message"), H = R("InputText"), E = R("Textarea"), ce = R("InputNumber"), Ae = R("AutoComplete");
-      return p(), _(
+    return (g, u) => {
+      const P = U("Button"), h = U("Message"), Z = U("InputText"), ve = U("Textarea"), me = U("InputNumber"), Ie = U("AutoComplete");
+      return d(), _(
         "form",
         {
           class: "recipe-edit-page",
-          onSubmit: pe(G, ["prevent"])
+          onSubmit: we(X, ["prevent"])
         },
         [
-          t("div", Kt, [
-            t(
+          n("div", Ol, [
+            n(
               "h2",
               null,
-              D(u.value ? "Edit Recipe" : "New Recipe"),
+              N(i.value ? "Edit Recipe" : "New Recipe"),
               1
               /* TEXT */
             ),
-            t("div", Wt, [
-              u.value ? (p(), X(L, {
+            n("div", Pl, [
+              i.value ? (d(), ee(P, {
                 key: 0,
                 type: "button",
                 label: "Delete Recipe",
@@ -1464,41 +1628,41 @@ const nt = { class: "recipe-detail-page" }, at = {
                 icon: "pi pi-trash",
                 severity: "danger",
                 outlined: "",
-                loading: d.value && l.value,
-                disabled: l.value || A.value,
-                onClick: r
-              }, null, 8, ["loading", "disabled"])) : x("v-if", !0),
-              g(J(ae), {
+                loading: c.value && s.value,
+                disabled: s.value || x.value,
+                onClick: y
+              }, null, 8, ["loading", "disabled"])) : D("v-if", !0),
+              f(G(de), {
                 name: "recipe.edit.actions",
-                context: S.value
+                context: H.value
               }, null, 8, ["context"]),
-              g(L, {
+              f(P, {
                 type: "button",
                 label: "Cancel",
                 class: "btn-cancel",
                 severity: "secondary",
-                disabled: l.value,
-                onClick: n[0] || (n[0] = (F) => {
-                  var he, ke;
-                  return (ke = (he = J(a)).navigate) == null ? void 0 : ke.call(he, u.value ? `/recipes/${u.value}` : "/recipes");
+                disabled: s.value,
+                onClick: u[0] || (u[0] = (J) => {
+                  var ke, fe;
+                  return (fe = (ke = G(o)).navigate) == null ? void 0 : fe.call(ke, i.value ? `/recipes/${i.value}` : "/recipes");
                 })
               }, null, 8, ["disabled"]),
-              g(L, {
+              f(P, {
                 type: "submit",
                 label: "Save Recipe",
                 class: "btn-primary",
                 icon: "pi pi-check",
-                loading: l.value && !d.value,
-                disabled: !o.value.trim() || l.value || A.value
+                loading: s.value && !c.value,
+                disabled: !a.value.trim() || s.value || x.value
               }, null, 8, ["loading", "disabled"])
             ])
           ]),
-          A.value ? (p(), X(b, {
+          x.value ? (d(), ee(h, {
             key: 0,
             severity: "warn"
           }, {
-            default: le(() => [...n[11] || (n[11] = [
-              Q(
+            default: ae(() => [...u[11] || (u[11] = [
+              le(
                 "This recipe was deleted in another session. Saving is disabled, or you can copy your changes before leaving.",
                 -1
                 /* CACHED */
@@ -1506,193 +1670,193 @@ const nt = { class: "recipe-detail-page" }, at = {
             ])]),
             _: 1
             /* STABLE */
-          })) : x("v-if", !0),
-          z.value ? (p(), X(b, {
+          })) : D("v-if", !0),
+          E.value ? (d(), ee(h, {
             key: 1,
             severity: "error"
           }, {
-            default: le(() => [
-              Q(
-                D(z.value),
+            default: ae(() => [
+              le(
+                N(E.value),
                 1
                 /* TEXT */
               )
             ]),
             _: 1
             /* STABLE */
-          })) : x("v-if", !0),
-          t("div", Yt, [
-            n[12] || (n[12] = t(
+          })) : D("v-if", !0),
+          n("div", Ml, [
+            u[12] || (u[12] = n(
               "label",
               { for: "recipe-title" },
               "Title",
               -1
               /* CACHED */
             )),
-            g(H, {
+            f(Z, {
               id: "recipe-title",
-              modelValue: o.value,
-              "onUpdate:modelValue": n[1] || (n[1] = (F) => o.value = F),
+              modelValue: a.value,
+              "onUpdate:modelValue": u[1] || (u[1] = (J) => a.value = J),
               class: "input-title",
               required: "",
               fluid: ""
             }, null, 8, ["modelValue"])
           ]),
-          t("div", Ht, [
-            n[13] || (n[13] = t(
+          n("div", El, [
+            u[13] || (u[13] = n(
               "label",
               { for: "recipe-description" },
               "Description",
               -1
               /* CACHED */
             )),
-            g(E, {
+            f(ve, {
               id: "recipe-description",
-              modelValue: v.value,
-              "onUpdate:modelValue": n[2] || (n[2] = (F) => v.value = F),
+              modelValue: p.value,
+              "onUpdate:modelValue": u[2] || (u[2] = (J) => p.value = J),
               class: "textarea",
               rows: "3",
               fluid: ""
             }, null, 8, ["modelValue"])
           ]),
-          t("div", Qt, [
-            t("div", Zt, [
-              n[14] || (n[14] = t(
+          n("div", Ll, [
+            n("div", Bl, [
+              u[14] || (u[14] = n(
                 "label",
                 { for: "recipe-language" },
                 "Language",
                 -1
                 /* CACHED */
               )),
-              g(H, {
+              f(Z, {
                 id: "recipe-language",
-                modelValue: h.value,
-                "onUpdate:modelValue": n[3] || (n[3] = (F) => h.value = F),
+                modelValue: v.value,
+                "onUpdate:modelValue": u[3] || (u[3] = (J) => v.value = J),
                 fluid: ""
               }, null, 8, ["modelValue"])
             ]),
-            t("div", Xt, [
-              n[15] || (n[15] = t(
+            n("div", zl, [
+              u[15] || (u[15] = n(
                 "label",
                 { for: "recipe-servings" },
                 "Servings",
                 -1
                 /* CACHED */
               )),
-              g(ce, {
+              f(me, {
                 inputId: "recipe-servings",
-                modelValue: $.value,
-                "onUpdate:modelValue": n[4] || (n[4] = (F) => $.value = F),
+                modelValue: b.value,
+                "onUpdate:modelValue": u[4] || (u[4] = (J) => b.value = J),
                 min: 1,
                 fluid: ""
               }, null, 8, ["modelValue"])
             ]),
-            t("div", el, [
-              n[16] || (n[16] = t(
+            n("div", Fl, [
+              u[16] || (u[16] = n(
                 "label",
                 { for: "recipe-prep" },
                 "Prep time (min)",
                 -1
                 /* CACHED */
               )),
-              g(ce, {
+              f(me, {
                 inputId: "recipe-prep",
-                modelValue: I.value,
-                "onUpdate:modelValue": n[5] || (n[5] = (F) => I.value = F),
+                modelValue: T.value,
+                "onUpdate:modelValue": u[5] || (u[5] = (J) => T.value = J),
                 min: 0,
                 fluid: ""
               }, null, 8, ["modelValue"])
             ]),
-            t("div", tl, [
-              n[17] || (n[17] = t(
+            n("div", ql, [
+              u[17] || (u[17] = n(
                 "label",
                 { for: "recipe-cook" },
                 "Cook time (min)",
                 -1
                 /* CACHED */
               )),
-              g(ce, {
+              f(me, {
                 inputId: "recipe-cook",
-                modelValue: U.value,
-                "onUpdate:modelValue": n[6] || (n[6] = (F) => U.value = F),
+                modelValue: k.value,
+                "onUpdate:modelValue": u[6] || (u[6] = (J) => k.value = J),
                 min: 0,
                 fluid: ""
               }, null, 8, ["modelValue"])
             ])
           ]),
-          t("div", ll, [
-            n[18] || (n[18] = t(
+          n("div", Jl, [
+            u[18] || (u[18] = n(
               "label",
               { for: "recipe-tags" },
               "Tags",
               -1
               /* CACHED */
             )),
-            g(Ae, {
+            f(Ie, {
               ref_key: "tagAutoComplete",
-              ref: O,
+              ref: q,
               inputId: "recipe-tags",
-              modelValue: T.value,
-              "onUpdate:modelValue": n[7] || (n[7] = (F) => T.value = F),
+              modelValue: R.value,
+              "onUpdate:modelValue": u[7] || (u[7] = (J) => R.value = J),
               multiple: "",
-              suggestions: N.value,
+              suggestions: O.value,
               delay: 0,
-              onComplete: j,
-              onKeydown: Re(M, ["enter"]),
+              onComplete: W,
+              onKeydown: lt(z, ["enter"]),
               fluid: ""
             }, null, 8, ["modelValue", "suggestions"])
           ]),
-          g(Gt, {
-            modelValue: C.value,
-            "onUpdate:modelValue": n[8] || (n[8] = (F) => C.value = F)
+          f(Nl, {
+            modelValue: A.value,
+            "onUpdate:modelValue": u[8] || (u[8] = (J) => A.value = J)
           }, null, 8, ["modelValue"]),
-          t("div", nl, [
-            n[19] || (n[19] = t(
+          n("div", jl, [
+            u[19] || (u[19] = n(
               "label",
               { for: "recipe-cover" },
               "Cover image",
               -1
               /* CACHED */
             )),
-            t("input", {
+            n("input", {
               id: "recipe-cover",
               type: "file",
               accept: "image/*",
-              disabled: l.value || !k.value,
-              onChange: P
-            }, null, 40, al),
-            u.value ? (p(), _("small", il, "Cover uploads are saved immediately, separately from recipe edits.")) : (p(), _("small", ol, "Save your recipe first to add a cover image.")),
-            w.value ? (p(), _("img", {
+              disabled: s.value || !S.value,
+              onChange: M
+            }, null, 40, Kl),
+            i.value ? (d(), _("small", Yl, "Cover uploads are saved immediately, separately from recipe edits.")) : (d(), _("small", Gl, "Save your recipe first to add a cover image.")),
+            w.value ? (d(), _("img", {
               key: 2,
-              src: J(a).url(`/api/assets/${w.value}/file`),
+              src: G(o).url(`/api/assets/${w.value}/file`),
               alt: "Recipe cover",
               class: "cover-preview"
-            }, null, 8, sl)) : x("v-if", !0)
+            }, null, 8, Hl)) : D("v-if", !0)
           ]),
-          t("section", null, [
-            n[20] || (n[20] = t(
+          n("section", null, [
+            u[20] || (u[20] = n(
               "h3",
               null,
               "Ingredients",
               -1
               /* CACHED */
             )),
-            g(St, {
-              modelValue: Y.value,
-              "onUpdate:modelValue": n[9] || (n[9] = (F) => Y.value = F)
+            f(ml, {
+              modelValue: te.value,
+              "onUpdate:modelValue": u[9] || (u[9] = (J) => te.value = J)
             }, null, 8, ["modelValue"])
           ]),
-          t("section", null, [
-            n[21] || (n[21] = t(
+          n("section", null, [
+            u[21] || (u[21] = n(
               "h3",
               null,
               "Instructions",
               -1
               /* CACHED */
             )),
-            g(xt, {
-              modelValue: W.value,
-              "onUpdate:modelValue": n[10] || (n[10] = (F) => W.value = F)
+            f(yl, {
+              modelValue: j.value,
+              "onUpdate:modelValue": u[10] || (u[10] = (J) => j.value = J)
             }, null, 8, ["modelValue"])
           ])
         ],
@@ -1701,134 +1865,134 @@ const nt = { class: "recipe-detail-page" }, at = {
       );
     };
   }
-}), $e = /* @__PURE__ */ ie(ul, [["__scopeId", "data-v-0d7a866e"]]), rl = { class: "ss-recipe-tag-settings" }, cl = { class: "tag-settings-group" }, dl = { class: "device-toggle" }, pl = { class: "limit-field" }, vl = {
+}), Ee = /* @__PURE__ */ ue(Wl, [["__scopeId", "data-v-0d7a866e"]]), Xl = { class: "ss-recipe-tag-settings" }, Zl = { class: "tag-settings-group" }, Ql = { class: "device-toggle" }, en = { class: "limit-field" }, tn = {
   key: 0,
   class: "pinned-list"
-}, ml = { class: "tag-list" }, fl = ["data-pinned-tag"], gl = { class: "tag-row-label" }, yl = {
+}, ln = { class: "tag-list" }, nn = ["data-pinned-tag"], on = { class: "tag-row-label" }, an = {
   key: 1,
   class: "muted"
-}, _l = { class: "tag-row-actions" }, bl = { class: "tag-settings-group" }, hl = {
+}, sn = { class: "tag-row-actions" }, un = { class: "tag-settings-group" }, rn = {
   key: 1,
   class: "muted"
-}, kl = {
+}, cn = {
   key: 2,
   class: "tag-list"
-}, $l = ["data-tag-name"], wl = { class: "tag-row-label" }, Cl = { class: "tag-row-actions" }, Vl = { class: "section-help" }, Sl = { class: "limit-field rename-field" }, Il = { class: "rename-actions" }, Tl = /* @__PURE__ */ oe({
+}, dn = ["data-tag-name"], pn = { class: "tag-row-label" }, vn = { class: "tag-row-actions" }, mn = { class: "section-help" }, fn = { class: "limit-field rename-field" }, gn = { class: "rename-actions" }, _n = /* @__PURE__ */ se({
   __name: "RecipeTagSettings",
-  setup(s) {
-    var M, P, G;
-    const c = re(), e = f(ue()), y = f(String(e.value.visibleCount)), a = f([]), u = f(!1), o = f(!1), v = f(""), h = f(!1), $ = f(""), k = f(""), I = f(""), U = Z(() => new Set(e.value.pinnedTags)), T = Z(() => new Map(a.value.map((r) => [r.name, r.count]))), w = Z(() => k.value.trim()), B = Z(
-      () => w.value !== "" && w.value !== $.value && T.value.has(w.value)
-    ), N = Z(
-      () => !o.value && w.value !== "" && w.value !== $.value
+  setup(t) {
+    var z, M, X;
+    const l = ye(), e = m(ge()), r = m(String(e.value.visibleCount)), o = m([]), i = m(!1), a = m(!1), p = m(""), v = m(!1), b = m(""), S = m(""), T = m(""), k = F(() => new Set(e.value.pinnedTags)), R = F(() => new Map(o.value.map((y) => [y.name, y.count]))), w = F(() => S.value.trim()), B = F(
+      () => w.value !== "" && w.value !== b.value && R.value.has(w.value)
+    ), O = F(
+      () => !a.value && w.value !== "" && w.value !== b.value
     );
-    function O(r) {
-      e.value = be(r), y.value = String(e.value.visibleCount);
+    function q(y) {
+      e.value = xe(y), r.value = String(e.value.visibleCount);
     }
-    function C(r) {
-      O({ ...e.value, showAll: r });
+    function A(y) {
+      q({ ...e.value, showAll: y });
     }
-    function Y() {
-      const r = String(y.value ?? "").trim(), i = r === "" ? Number.NaN : Number(r);
-      if (!Number.isInteger(i) || i < 0) {
-        y.value = String(e.value.visibleCount);
+    function te() {
+      const y = String(r.value ?? "").trim(), $ = y === "" ? Number.NaN : Number(y);
+      if (!Number.isInteger($) || $ < 0) {
+        r.value = String(e.value.visibleCount);
         return;
       }
-      O({ ...e.value, visibleCount: i });
+      q({ ...e.value, visibleCount: $ });
     }
-    function W(r) {
-      const i = U.value.has(r) ? e.value.pinnedTags.filter((S) => S !== r) : [...e.value.pinnedTags, r];
-      O({ ...e.value, pinnedTags: i });
+    function j(y) {
+      const $ = k.value.has(y) ? e.value.pinnedTags.filter((H) => H !== y) : [...e.value.pinnedTags, y];
+      q({ ...e.value, pinnedTags: $ });
     }
-    function ee(r, i) {
-      const S = [...e.value.pinnedTags], q = r + i;
-      q < 0 || q >= S.length || ([S[r], S[q]] = [S[q], S[r]], O({ ...e.value, pinnedTags: S }));
+    function ne(y, $) {
+      const H = [...e.value.pinnedTags], K = y + $;
+      K < 0 || K >= H.length || ([H[y], H[K]] = [H[K], H[y]], q({ ...e.value, pinnedTags: H }));
     }
-    function V(r) {
-      $.value = r.name, k.value = r.name, I.value = "", h.value = !0;
+    function V(y) {
+      b.value = y.name, S.value = y.name, T.value = "", v.value = !0;
     }
-    async function l() {
-      var q;
-      if (!N.value) return;
-      const r = $.value, i = w.value, S = B.value;
-      o.value = !0, I.value = "";
+    async function s() {
+      var K;
+      if (!O.value) return;
+      const y = b.value, $ = w.value, H = B.value;
+      a.value = !0, T.value = "";
       try {
-        await c.api.post("/api/recipes/tags/rename", {
-          from_name: r,
-          to_name: i
-        }), e.value = je(r, i), h.value = !1, await A(), (q = c.notify) == null || q.call(c, {
+        await l.api.post("/api/recipes/tags/rename", {
+          from_name: y,
+          to_name: $
+        }), e.value = ht(y, $), v.value = !1, await x(), (K = l.notify) == null || K.call(l, {
           level: "success",
-          message: S ? `Merged '${r}' into '${i}'` : `Renamed '${r}' to '${i}'`
+          message: H ? `Merged '${y}' into '${$}'` : `Renamed '${y}' to '${$}'`
         });
-      } catch (m) {
-        I.value = (m == null ? void 0 : m.message) || "Could not rename tag";
+      } catch (g) {
+        T.value = (g == null ? void 0 : g.message) || "Could not rename tag";
       } finally {
-        o.value = !1;
+        a.value = !1;
       }
     }
-    async function d(r) {
-      var q;
-      if (o.value) return;
-      const i = r.count === 1 ? "recipe" : "recipes";
-      if (await c.confirm({
+    async function c(y) {
+      var K;
+      if (a.value) return;
+      const $ = y.count === 1 ? "recipe" : "recipes";
+      if (await l.confirm({
         header: "Delete tag",
-        message: `Remove tag '${r.name}' from ${r.count} ${i} across your household?`,
+        message: `Remove tag '${y.name}' from ${y.count} ${$} across your household?`,
         acceptLabel: "Delete",
         rejectLabel: "Cancel",
         severity: "danger"
       })) {
-        o.value = !0, v.value = "";
+        a.value = !0, p.value = "";
         try {
-          await c.api.post("/api/recipes/tags/delete", { name: r.name }), e.value = Ge(r.name), await A(), (q = c.notify) == null || q.call(c, { level: "success", message: `Deleted tag '${r.name}'` });
-        } catch (m) {
-          v.value = (m == null ? void 0 : m.message) || "Could not delete tag";
+          await l.api.post("/api/recipes/tags/delete", { name: y.name }), e.value = bt(y.name), await x(), (K = l.notify) == null || K.call(l, { level: "success", message: `Deleted tag '${y.name}'` });
+        } catch (g) {
+          p.value = (g == null ? void 0 : g.message) || "Could not delete tag";
         } finally {
-          o.value = !1;
+          a.value = !1;
         }
       }
     }
-    async function A() {
-      u.value = !0, v.value = "";
+    async function x() {
+      i.value = !0, p.value = "";
       try {
-        const r = await c.api.get("/api/recipes/tags");
-        a.value = Array.isArray(r) ? r : r && Array.isArray(r.items) ? r.items : [];
-      } catch (r) {
-        v.value = (r == null ? void 0 : r.message) || "Could not load recipe tags";
+        const y = await l.api.get("/api/recipes/tags");
+        o.value = Array.isArray(y) ? y : y && Array.isArray(y.items) ? y.items : [];
+      } catch (y) {
+        p.value = (y == null ? void 0 : y.message) || "Could not load recipe tags";
       } finally {
-        u.value = !1;
+        i.value = !1;
       }
     }
-    const z = (M = c.on) == null ? void 0 : M.call(c, "recipe:created", A), K = (P = c.on) == null ? void 0 : P.call(c, "recipe:updated", A), j = (G = c.on) == null ? void 0 : G.call(c, "recipe:deleted", A);
-    return ve(() => {
-      typeof z == "function" && z(), typeof K == "function" && K(), typeof j == "function" && j();
-    }), me(() => {
-      e.value = ue(), y.value = String(e.value.visibleCount), A();
-    }), (r, i) => {
-      const S = R("ToggleSwitch"), q = R("InputText"), m = R("Button"), n = R("Message"), L = R("Dialog");
-      return p(), _("div", rl, [
-        t("section", cl, [
-          i[8] || (i[8] = t(
+    const E = (z = l.on) == null ? void 0 : z.call(l, "recipe:created", x), Y = (M = l.on) == null ? void 0 : M.call(l, "recipe:updated", x), W = (X = l.on) == null ? void 0 : X.call(l, "recipe:deleted", x);
+    return Ve(() => {
+      typeof E == "function" && E(), typeof Y == "function" && Y(), typeof W == "function" && W();
+    }), be(() => {
+      e.value = ge(), r.value = String(e.value.visibleCount), x();
+    }), (y, $) => {
+      const H = U("ToggleSwitch"), K = U("InputText"), g = U("Button"), u = U("Message"), P = U("Dialog");
+      return d(), _("div", Xl, [
+        n("section", Zl, [
+          $[8] || ($[8] = n(
             "h3",
             null,
             "Display on this device",
             -1
             /* CACHED */
           )),
-          i[9] || (i[9] = t(
+          $[9] || ($[9] = n(
             "p",
             { class: "section-help" },
             " These display preferences apply only to this device. Pinned tags always appear first on the Recipes overview, followed by your top unpinned tags. ",
             -1
             /* CACHED */
           )),
-          t("div", dl, [
-            g(S, {
+          n("div", Ql, [
+            f(H, {
               inputId: "tag-show-all",
               "aria-label": "Show all tags",
               modelValue: e.value.showAll,
-              "onUpdate:modelValue": C
+              "onUpdate:modelValue": A
             }, null, 8, ["modelValue"]),
-            i[4] || (i[4] = t(
+            $[4] || ($[4] = n(
               "label",
               { for: "tag-show-all" },
               "Show all tags",
@@ -1836,25 +2000,25 @@ const nt = { class: "recipe-detail-page" }, at = {
               /* CACHED */
             ))
           ]),
-          t("div", pl, [
-            i[5] || (i[5] = t(
+          n("div", en, [
+            $[5] || ($[5] = n(
               "label",
               { for: "tag-visible-count" },
               "Top tags to show",
               -1
               /* CACHED */
             )),
-            g(q, {
+            f(K, {
               id: "tag-visible-count",
-              modelValue: y.value,
-              "onUpdate:modelValue": i[0] || (i[0] = (b) => y.value = b),
+              modelValue: r.value,
+              "onUpdate:modelValue": $[0] || ($[0] = (h) => r.value = h),
               type: "number",
               min: "0",
               step: "1",
               disabled: e.value.showAll,
-              onChange: Y
+              onChange: te
             }, null, 8, ["modelValue", "disabled"]),
-            i[6] || (i[6] = t(
+            $[6] || ($[6] = n(
               "small",
               { class: "field-help" },
               "Set to 0 to show only pinned tags until you click More.",
@@ -1862,243 +2026,243 @@ const nt = { class: "recipe-detail-page" }, at = {
               /* CACHED */
             ))
           ]),
-          e.value.pinnedTags.length ? (p(), _("div", vl, [
-            i[7] || (i[7] = t(
+          e.value.pinnedTags.length ? (d(), _("div", tn, [
+            $[7] || ($[7] = n(
               "h4",
               null,
               "Pinned order (this device)",
               -1
               /* CACHED */
             )),
-            t("ul", ml, [
-              (p(!0), _(
-                te,
+            n("ul", ln, [
+              (d(!0), _(
+                oe,
                 null,
-                ne(e.value.pinnedTags, (b, H) => (p(), _("li", {
-                  key: b,
+                ie(e.value.pinnedTags, (h, Z) => (d(), _("li", {
+                  key: h,
                   class: "tag-row",
-                  "data-pinned-tag": b
+                  "data-pinned-tag": h
                 }, [
-                  t("span", gl, [
-                    Q(
-                      D(b) + " ",
+                  n("span", on, [
+                    le(
+                      N(h) + " ",
                       1
                       /* TEXT */
                     ),
-                    T.value.has(b) ? (p(), _(
-                      te,
+                    R.value.has(h) ? (d(), _(
+                      oe,
                       { key: 0 },
                       [
-                        Q(
-                          " (" + D(T.value.get(b)) + ")",
+                        le(
+                          " (" + N(R.value.get(h)) + ")",
                           1
                           /* TEXT */
                         )
                       ],
                       64
                       /* STABLE_FRAGMENT */
-                    )) : (p(), _("small", yl, " (0 recipes — hidden on overview)"))
+                    )) : (d(), _("small", an, " (0 recipes — hidden on overview)"))
                   ]),
-                  t("div", _l, [
-                    g(m, {
+                  n("div", sn, [
+                    f(g, {
                       icon: "pi pi-arrow-up",
                       size: "small",
                       text: "",
-                      "aria-label": `Move ${b} up`,
-                      disabled: H === 0,
-                      onClick: (E) => ee(H, -1)
+                      "aria-label": `Move ${h} up`,
+                      disabled: Z === 0,
+                      onClick: (ve) => ne(Z, -1)
                     }, null, 8, ["aria-label", "disabled", "onClick"]),
-                    g(m, {
+                    f(g, {
                       icon: "pi pi-arrow-down",
                       size: "small",
                       text: "",
-                      "aria-label": `Move ${b} down`,
-                      disabled: H === e.value.pinnedTags.length - 1,
-                      onClick: (E) => ee(H, 1)
+                      "aria-label": `Move ${h} down`,
+                      disabled: Z === e.value.pinnedTags.length - 1,
+                      onClick: (ve) => ne(Z, 1)
                     }, null, 8, ["aria-label", "disabled", "onClick"]),
-                    g(m, {
+                    f(g, {
                       label: "Unpin",
                       size: "small",
                       text: "",
-                      "aria-label": `Unpin ${b}`,
-                      onClick: (E) => W(b)
+                      "aria-label": `Unpin ${h}`,
+                      onClick: (ve) => j(h)
                     }, null, 8, ["aria-label", "onClick"])
                   ])
-                ], 8, fl))),
+                ], 8, nn))),
                 128
                 /* KEYED_FRAGMENT */
               ))
             ])
-          ])) : x("v-if", !0)
+          ])) : D("v-if", !0)
         ]),
-        t("section", bl, [
-          i[10] || (i[10] = t(
+        n("section", un, [
+          $[10] || ($[10] = n(
             "h3",
             null,
             "Household tags",
             -1
             /* CACHED */
           )),
-          i[11] || (i[11] = t(
+          $[11] || ($[11] = n(
             "p",
             { class: "section-help" },
             " Tags aggregated across all Recipes in your household. Pinning applies only to this device; renaming, merging, or deleting updates Recipes for everyone in your household. ",
             -1
             /* CACHED */
           )),
-          v.value ? (p(), X(n, {
+          p.value ? (d(), ee(u, {
             key: 0,
             severity: "error"
           }, {
-            default: le(() => [
-              Q(
-                D(v.value),
+            default: ae(() => [
+              le(
+                N(p.value),
                 1
                 /* TEXT */
               )
             ]),
             _: 1
             /* STABLE */
-          })) : !u.value && !a.value.length ? (p(), _("p", hl, "No tags in your household recipes yet.")) : (p(), _("ul", kl, [
-            (p(!0), _(
-              te,
+          })) : !i.value && !o.value.length ? (d(), _("p", rn, "No tags in your household recipes yet.")) : (d(), _("ul", cn, [
+            (d(!0), _(
+              oe,
               null,
-              ne(a.value, (b) => (p(), _("li", {
-                key: b.name,
+              ie(o.value, (h) => (d(), _("li", {
+                key: h.name,
                 class: "tag-row",
-                "data-tag-name": b.name
+                "data-tag-name": h.name
               }, [
-                t(
+                n(
                   "span",
-                  wl,
-                  D(b.name) + " (" + D(b.count) + ")",
+                  pn,
+                  N(h.name) + " (" + N(h.count) + ")",
                   1
                   /* TEXT */
                 ),
-                t("div", Cl, [
-                  g(m, {
-                    label: U.value.has(b.name) ? "Unpin" : "Pin",
+                n("div", vn, [
+                  f(g, {
+                    label: k.value.has(h.name) ? "Unpin" : "Pin",
                     size: "small",
-                    outlined: !U.value.has(b.name),
-                    "aria-label": `${U.value.has(b.name) ? "Unpin" : "Pin"} ${b.name}`,
-                    onClick: (H) => W(b.name)
+                    outlined: !k.value.has(h.name),
+                    "aria-label": `${k.value.has(h.name) ? "Unpin" : "Pin"} ${h.name}`,
+                    onClick: (Z) => j(h.name)
                   }, null, 8, ["label", "outlined", "aria-label", "onClick"]),
-                  g(m, {
+                  f(g, {
                     label: "Rename",
                     size: "small",
                     text: "",
-                    disabled: o.value,
-                    "aria-label": `Rename ${b.name}`,
-                    onClick: (H) => V(b)
+                    disabled: a.value,
+                    "aria-label": `Rename ${h.name}`,
+                    onClick: (Z) => V(h)
                   }, null, 8, ["disabled", "aria-label", "onClick"]),
-                  g(m, {
+                  f(g, {
                     label: "Delete",
                     size: "small",
                     text: "",
                     severity: "danger",
-                    disabled: o.value,
-                    "aria-label": `Delete ${b.name}`,
-                    onClick: (H) => d(b)
+                    disabled: a.value,
+                    "aria-label": `Delete ${h.name}`,
+                    onClick: (Z) => c(h)
                   }, null, 8, ["disabled", "aria-label", "onClick"])
                 ])
-              ], 8, $l))),
+              ], 8, dn))),
               128
               /* KEYED_FRAGMENT */
             ))
           ]))
         ]),
-        g(L, {
-          visible: h.value,
-          "onUpdate:visible": i[3] || (i[3] = (b) => h.value = b),
+        f(P, {
+          visible: v.value,
+          "onUpdate:visible": $[3] || ($[3] = (h) => v.value = h),
           modal: "",
           header: "Rename or merge tag",
           style: { width: "min(26rem, 92vw)" }
         }, {
-          default: le(() => [
-            t(
+          default: ae(() => [
+            n(
               "form",
               {
                 class: "rename-form",
-                onSubmit: pe(l, ["prevent"])
+                onSubmit: we(s, ["prevent"])
               },
               [
-                I.value ? (p(), X(n, {
+                T.value ? (d(), ee(u, {
                   key: 0,
                   severity: "error"
                 }, {
-                  default: le(() => [
-                    Q(
-                      D(I.value),
+                  default: ae(() => [
+                    le(
+                      N(T.value),
                       1
                       /* TEXT */
                     )
                   ]),
                   _: 1
                   /* STABLE */
-                })) : x("v-if", !0),
-                t("p", Vl, [
-                  i[12] || (i[12] = Q(
+                })) : D("v-if", !0),
+                n("p", mn, [
+                  $[12] || ($[12] = le(
                     " Renaming ",
                     -1
                     /* CACHED */
                   )),
-                  t(
+                  n(
                     "strong",
                     null,
-                    D($.value),
+                    N(b.value),
                     1
                     /* TEXT */
                   ),
-                  i[13] || (i[13] = Q(
+                  $[13] || ($[13] = le(
                     " updates every matching Recipe across the household. ",
                     -1
                     /* CACHED */
                   ))
                 ]),
-                t("div", Sl, [
-                  i[14] || (i[14] = t(
+                n("div", fn, [
+                  $[14] || ($[14] = n(
                     "label",
                     { for: "tag-rename-input" },
                     "New tag name",
                     -1
                     /* CACHED */
                   )),
-                  g(q, {
+                  f(K, {
                     id: "tag-rename-input",
-                    modelValue: k.value,
-                    "onUpdate:modelValue": i[1] || (i[1] = (b) => k.value = b),
+                    modelValue: S.value,
+                    "onUpdate:modelValue": $[1] || ($[1] = (h) => S.value = h),
                     required: "",
                     fluid: ""
                   }, null, 8, ["modelValue"])
                 ]),
-                B.value ? (p(), X(n, {
+                B.value ? (d(), ee(u, {
                   key: 1,
                   severity: "info"
                 }, {
-                  default: le(() => [
-                    Q(
-                      " Tag '" + D(w.value) + "' already exists — saving will merge '" + D($.value) + "' into '" + D(w.value) + "' without duplicates. ",
+                  default: ae(() => [
+                    le(
+                      " Tag '" + N(w.value) + "' already exists — saving will merge '" + N(b.value) + "' into '" + N(w.value) + "' without duplicates. ",
                       1
                       /* TEXT */
                     )
                   ]),
                   _: 1
                   /* STABLE */
-                })) : x("v-if", !0),
-                t("div", Il, [
-                  g(m, {
+                })) : D("v-if", !0),
+                n("div", gn, [
+                  f(g, {
                     type: "button",
                     label: "Cancel",
                     severity: "secondary",
                     text: "",
-                    disabled: o.value,
-                    onClick: i[2] || (i[2] = (b) => h.value = !1)
+                    disabled: a.value,
+                    onClick: $[2] || ($[2] = (h) => v.value = !1)
                   }, null, 8, ["disabled"]),
-                  g(m, {
+                  f(g, {
                     type: "submit",
                     label: "Save rename",
-                    loading: o.value,
-                    disabled: !N.value
+                    loading: a.value,
+                    disabled: !O.value
                   }, null, 8, ["loading", "disabled"])
                 ])
               ],
@@ -2112,15 +2276,104 @@ const nt = { class: "recipe-detail-page" }, at = {
       ]);
     };
   }
-}), Al = /* @__PURE__ */ ie(Tl, [["__scopeId", "data-v-456258cb"]]);
-function xl(s) {
-  var c;
-  s.route({ path: "/recipes", component: tt, nav: { label: "Recipes", icon: "book", order: 10 } }), s.route({ path: "/recipes/new", component: $e }), s.route({ path: "/recipes/:id", component: $t }), s.route({ path: "/recipes/:id/edit", component: $e }), (c = s.settings) != null && c.section && s.settings.section({
+}), hn = /* @__PURE__ */ ue(_n, [["__scopeId", "data-v-1fc3989a"]]), bn = { class: "ss-recipe-sort-settings" }, yn = { class: "sort-option-list" }, kn = ["data-sort-option"], Sn = { class: "sort-option-toggle" }, $n = ["for"], wn = {
+  key: 0,
+  class: "muted"
+}, Cn = { class: "sort-option-actions" }, Vn = /* @__PURE__ */ se({
+  __name: "RecipeSortSettings",
+  setup(t) {
+    const l = Le(De), e = m(Ce()), r = F(() => We(l.value, e.value)), o = F(() => r.value.filter((v) => v.enabled).length);
+    function i(v) {
+      v !== e.value && (e.value = Ut(v));
+    }
+    function a(v, b) {
+      i(Nt(e.value, l.value, v, b));
+    }
+    function p(v, b) {
+      i(Ot(e.value, l.value, v, b));
+    }
+    return be(() => {
+      e.value = Ce();
+    }), (v, b) => {
+      const S = U("ToggleSwitch"), T = U("Button");
+      return d(), _("div", bn, [
+        b[0] || (b[0] = n(
+          "h3",
+          null,
+          "Display on this device",
+          -1
+          /* CACHED */
+        )),
+        b[1] || (b[1] = n(
+          "p",
+          { class: "section-help" },
+          " Choose which sort options the Recipes overview offers on this device, and in which order. The first option that is on is used until you pick another one. ",
+          -1
+          /* CACHED */
+        )),
+        n("ul", yn, [
+          (d(!0), _(
+            oe,
+            null,
+            ie(r.value, (k, R) => (d(), _("li", {
+              key: k.option.id,
+              class: "sort-option-row",
+              "data-sort-option": k.option.id
+            }, [
+              n("div", Sn, [
+                f(S, {
+                  inputId: `sort-option-${k.option.id}`,
+                  "aria-label": `Show ${k.option.label}`,
+                  modelValue: k.enabled,
+                  disabled: k.enabled && o.value === 1,
+                  "onUpdate:modelValue": (w) => a(k.option.id, w)
+                }, null, 8, ["inputId", "aria-label", "modelValue", "disabled", "onUpdate:modelValue"]),
+                n("label", {
+                  for: `sort-option-${k.option.id}`,
+                  class: "sort-option-label"
+                }, N(k.option.label), 9, $n),
+                k.enabled && o.value === 1 ? (d(), _("small", wn, "At least one sort option stays on.")) : D("v-if", !0)
+              ]),
+              n("div", Cn, [
+                f(T, {
+                  icon: "pi pi-arrow-up",
+                  size: "small",
+                  text: "",
+                  "aria-label": `Move ${k.option.label} up`,
+                  disabled: R === 0,
+                  onClick: (w) => p(k.option.id, -1)
+                }, null, 8, ["aria-label", "disabled", "onClick"]),
+                f(T, {
+                  icon: "pi pi-arrow-down",
+                  size: "small",
+                  text: "",
+                  "aria-label": `Move ${k.option.label} down`,
+                  disabled: R === r.value.length - 1,
+                  onClick: (w) => p(k.option.id, 1)
+                }, null, 8, ["aria-label", "disabled", "onClick"])
+              ])
+            ], 8, kn))),
+            128
+            /* KEYED_FRAGMENT */
+          ))
+        ])
+      ]);
+    };
+  }
+}), In = /* @__PURE__ */ ue(Vn, [["__scopeId", "data-v-a81cd7e9"]]);
+function Un(t) {
+  var l;
+  t.route({ path: "/recipes", component: qt, nav: { label: "Recipes", icon: "book", order: 10 } }), t.route({ path: "/recipes/new", component: Ee }), t.route({ path: "/recipes/:id", component: cl }), t.route({ path: "/recipes/:id/edit", component: Ee }), (l = t.settings) != null && l.section && (t.settings.section({
     id: "recipe-tags",
     title: "Recipe Tags",
     order: 30,
-    component: Al
-  }), s.intent.hub({ id: "recipe:create", title: "Add or Import Recipe" }), s.intent.provider({
+    component: hn
+  }), t.settings.section({
+    id: "recipe-sorting",
+    title: "Recipe Sorting",
+    order: 31,
+    component: In
+  })), Vt(t), t.intent.hub({ id: "recipe:create", title: "Add or Import Recipe" }), t.intent.provider({
     hub: "recipe:create",
     id: "manual",
     title: "Blank recipe",
@@ -2128,39 +2381,39 @@ function xl(s) {
     order: 100,
     kind: "headless",
     execute: () => {
-      s.navigate ? s.navigate("/recipes/new") : window.location.href = s.url ? s.url("/recipes/new") : "/recipes/new";
+      t.navigate ? t.navigate("/recipes/new") : window.location.href = t.url ? t.url("/recipes/new") : "/recipes/new";
     }
-  }), s.intent.hub({ id: "recipe:actions", title: "Recipe Actions" }), s.intent.provider({
+  }), t.intent.hub({ id: "recipe:actions", title: "Recipe Actions" }), t.intent.provider({
     hub: "recipe:actions",
     id: "edit",
     title: "Edit",
     order: 10,
     kind: "headless",
     execute: (e) => {
-      var y;
-      (y = e == null ? void 0 : e.recipe) != null && y.id && (s.navigate ? s.navigate(`/recipes/${e.recipe.id}/edit`) : window.location.href = s.url ? s.url(`/recipes/${e.recipe.id}/edit`) : `/recipes/${e.recipe.id}/edit`);
+      var r;
+      (r = e == null ? void 0 : e.recipe) != null && r.id && (t.navigate ? t.navigate(`/recipes/${e.recipe.id}/edit`) : window.location.href = t.url ? t.url(`/recipes/${e.recipe.id}/edit`) : `/recipes/${e.recipe.id}/edit`);
     }
-  }), s.intent.provider({
+  }), t.intent.provider({
     hub: "recipe:actions",
     id: "delete",
     title: "Delete",
     icon: "trash",
     order: 999,
     kind: "headless",
-    isAvailable: (e) => !!Se((e == null ? void 0 : e.recipe) || {}),
+    isAvailable: (e) => !!Ze((e == null ? void 0 : e.recipe) || {}),
     execute: async (e) => {
-      var y, a, u;
+      var r, o, i;
       if (!(e != null && e.recipe)) return !1;
-      (y = e.onBeforeDelete) == null || y.call(e);
+      (r = e.onBeforeDelete) == null || r.call(e);
       try {
-        const o = await Te(s, e.recipe);
-        return o || (a = e.onDeleteAborted) == null || a.call(e), o;
-      } catch (o) {
-        throw (u = e.onDeleteAborted) == null || u.call(e), o;
+        const a = await et(t, e.recipe);
+        return a || (o = e.onDeleteAborted) == null || o.call(e), a;
+      } catch (a) {
+        throw (i = e.onDeleteAborted) == null || i.call(e), a;
       }
     }
   });
 }
 export {
-  xl as default
+  Un as default
 };

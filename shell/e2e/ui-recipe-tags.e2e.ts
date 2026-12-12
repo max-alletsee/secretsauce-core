@@ -28,7 +28,10 @@ test('displays household-wide tag counts and filters server-side past 50 recipes
 
   await rareBtn.click()
   await expect(rareBtn).toHaveAttribute('aria-pressed', 'false')
-  await expect(page.locator('.recipe-card')).toHaveCount(50)
+  // The list loads every recipe, not just the first page of 50.
+  const all = await (await request.get('/api/recipes?limit=200')).json()
+  expect(all.total).toBeGreaterThan(52)
+  await expect(page.locator('.recipe-card')).toHaveCount(all.total)
 })
 
 test('collapses tags beyond top 8 behind More/Less and preserves active hidden tag when collapsed', async ({ page, request }) => {

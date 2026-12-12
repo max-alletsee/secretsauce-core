@@ -1,45 +1,45 @@
-import { defineComponent as N, computed as S, ref as b, watch as I, resolveComponent as k, resolveDirective as R, openBlock as f, createElementBlock as x, withDirectives as w, createVNode as M, unref as y, createElementVNode as $, toDisplayString as V, createBlock as q, withCtx as z, createTextVNode as E, createCommentVNode as B } from "vue";
-import { useSecretSauce as O } from "@secretsauce/ui";
-const T = {
+import { defineComponent as $, computed as D, ref as b, watch as N, resolveComponent as k, resolveDirective as I, openBlock as f, createElementBlock as x, withDirectives as w, createVNode as M, unref as y, createElementVNode as R, toDisplayString as V, createBlock as q, withCtx as z, createTextVNode as E, createCommentVNode as B } from "vue";
+import { useSecretSauce as T } from "@secretsauce/ui";
+const H = {
   key: 0,
   class: "vote-rating"
-}, U = {
+}, O = {
   class: "net-score",
   "aria-live": "polite"
-}, j = /* @__PURE__ */ N({
+}, U = /* @__PURE__ */ $({
   __name: "VoteRating",
   props: {
     context: {}
   },
-  setup(u) {
-    const s = u, t = O(), m = S(() => {
-      var r, e;
-      return ((e = (r = s.context) == null ? void 0 : r.entry) == null ? void 0 : e.status) === "cooked";
-    }), c = b(0), i = b(null), p = b(!1), _ = b("");
+  setup(i) {
+    const t = i, e = T(), m = D(() => {
+      var o, r;
+      return ((r = (o = t.context) == null ? void 0 : o.entry) == null ? void 0 : r.status) === "cooked";
+    }), c = b(0), l = b(null), p = b(!1), _ = b("");
     let g = 0;
-    async function C() {
-      var n, a, l, d;
-      const r = (a = (n = s.context) == null ? void 0 : n.entry) == null ? void 0 : a.id, e = (l = t.store.currentMember.value) == null ? void 0 : l.id, o = ++g;
-      if (i.value = null, !(!r || !m.value))
+    async function h() {
+      var s, a, u, d;
+      const o = (a = (s = t.context) == null ? void 0 : s.entry) == null ? void 0 : a.id, r = (u = e.store.currentMember.value) == null ? void 0 : u.id, n = ++g;
+      if (l.value = null, !(!o || !m.value))
         try {
-          const v = await t.api.get("/api/x/core-ratings", { timeline_entry_id: r });
-          if (o !== g) return;
-          c.value = v.net_score, i.value = ((d = v.scores.find((D) => D.member_id === e)) == null ? void 0 : d.score) ?? null;
+          const v = await e.api.get("/api/x/core-ratings", { timeline_entry_id: o });
+          if (n !== g) return;
+          c.value = v.net_score, l.value = ((d = v.scores.find((S) => S.member_id === r)) == null ? void 0 : d.score) ?? null;
         } catch (v) {
-          o === g && (_.value = (v == null ? void 0 : v.message) || "Could not load ratings");
+          n === g && (_.value = (v == null ? void 0 : v.message) || "Could not load ratings");
         }
     }
-    I(() => {
-      var r, e, o, n, a;
-      return [(e = (r = s.context) == null ? void 0 : r.entry) == null ? void 0 : e.id, (n = (o = s.context) == null ? void 0 : o.entry) == null ? void 0 : n.status, (a = t.store.currentMember.value) == null ? void 0 : a.id];
-    }, C, { immediate: !0 });
-    async function h(r) {
-      var n, a, l;
-      const e = (a = (n = s.context) == null ? void 0 : n.entry) == null ? void 0 : a.id, o = (l = t.store.currentMember.value) == null ? void 0 : l.id;
-      if (!(!e || !m.value || !o || p.value)) {
+    N(() => {
+      var o, r, n, s, a;
+      return [(r = (o = t.context) == null ? void 0 : o.entry) == null ? void 0 : r.id, (s = (n = t.context) == null ? void 0 : n.entry) == null ? void 0 : s.status, (a = e.store.currentMember.value) == null ? void 0 : a.id];
+    }, h, { immediate: !0 });
+    async function C(o) {
+      var s, a, u;
+      const r = (a = (s = t.context) == null ? void 0 : s.entry) == null ? void 0 : a.id, n = (u = e.store.currentMember.value) == null ? void 0 : u.id;
+      if (!(!r || !m.value || !n || p.value)) {
         p.value = !0, _.value = "";
         try {
-          i.value === r ? await t.api.delete("/api/x/core-ratings", { timeline_entry_id: e, member_id: o }) : await t.api.put("/api/x/core-ratings", { timeline_entry_id: e, member_id: o, score: r }), await C();
+          l.value === o ? await e.api.delete("/api/x/core-ratings", { timeline_entry_id: r, member_id: n }) : await e.api.put("/api/x/core-ratings", { timeline_entry_id: r, member_id: n, score: o }), await h();
         } catch (d) {
           _.value = (d == null ? void 0 : d.message) || "Could not save rating";
         } finally {
@@ -47,46 +47,46 @@ const T = {
         }
       }
     }
-    return (r, e) => {
-      const o = k("Button"), n = k("Message"), a = R("tooltip");
-      return m.value ? (f(), x("div", T, [
+    return (o, r) => {
+      const n = k("Button"), s = k("Message"), a = I("tooltip");
+      return m.value ? (f(), x("div", H, [
         w((f(), x("span", null, [
-          M(o, {
+          M(n, {
             class: "upvote-btn",
             icon: "pi pi-thumbs-up",
             "aria-label": "Upvote",
-            "aria-pressed": i.value === 1,
-            outlined: i.value !== 1,
+            "aria-pressed": l.value === 1,
+            outlined: l.value !== 1,
             size: "small",
-            disabled: p.value || !y(t).store.currentMember.value,
-            onClick: e[0] || (e[0] = (l) => h(1))
+            disabled: p.value || !y(e).store.currentMember.value,
+            onClick: r[0] || (r[0] = (u) => C(1))
           }, null, 8, ["aria-pressed", "outlined", "disabled"])
         ])), [
-          [a, y(t).store.currentMember.value ? "" : "Choose a member to rate this meal"]
+          [a, y(e).store.currentMember.value ? "" : "Choose a member to rate this meal"]
         ]),
-        $(
+        R(
           "span",
-          U,
+          O,
           V(c.value > 0 ? `+${c.value}` : c.value),
           1
           /* TEXT */
         ),
         w((f(), x("span", null, [
-          M(o, {
+          M(n, {
             class: "downvote-btn",
             icon: "pi pi-thumbs-down",
             "aria-label": "Downvote",
-            "aria-pressed": i.value === -1,
-            outlined: i.value !== -1,
+            "aria-pressed": l.value === -1,
+            outlined: l.value !== -1,
             severity: "secondary",
             size: "small",
-            disabled: p.value || !y(t).store.currentMember.value,
-            onClick: e[1] || (e[1] = (l) => h(-1))
+            disabled: p.value || !y(e).store.currentMember.value,
+            onClick: r[1] || (r[1] = (u) => C(-1))
           }, null, 8, ["aria-pressed", "outlined", "disabled"])
         ])), [
-          [a, y(t).store.currentMember.value ? "" : "Choose a member to rate this meal"]
+          [a, y(e).store.currentMember.value ? "" : "Choose a member to rate this meal"]
         ]),
-        _.value ? (f(), q(n, {
+        _.value ? (f(), q(s, {
           key: 0,
           severity: "error"
         }, {
@@ -103,15 +103,28 @@ const T = {
       ])) : B("v-if", !0);
     };
   }
-}), A = (u, s) => {
-  const t = u.__vccOpts || u;
-  for (const [m, c] of s)
-    t[m] = c;
-  return t;
-}, F = /* @__PURE__ */ A(j, [["__scopeId", "data-v-5069883d"]]);
-function J(u) {
-  u.slot("timeline.entry.footer", F, { order: 10 });
+}), j = (i, t) => {
+  const e = i.__vccOpts || i;
+  for (const [m, c] of t)
+    e[m] = c;
+  return e;
+}, A = /* @__PURE__ */ j(U, [["__scopeId", "data-v-5069883d"]]);
+function F(i) {
+  var e;
+  const t = (e = i.attributes) == null ? void 0 : e["core-ratings.score"];
+  return typeof t != "number" ? null : t > 0 ? `+${t}` : `${t}`;
+}
+function K(i) {
+  var t, e;
+  i.slot("timeline.entry.footer", A, { order: 10 }), (e = (t = i.sort) == null ? void 0 : t.option) == null || e.call(t, "recipe.list", {
+    id: "top-rated",
+    label: "Top rated",
+    sort: "-core-ratings.score",
+    order: 60,
+    hint: F
+  });
 }
 export {
-  J as default
+  K as default,
+  F as recipeScoreHint
 };
