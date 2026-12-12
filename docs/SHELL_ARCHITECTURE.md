@@ -97,6 +97,7 @@ shell/
 │   │   ├── slots.ts                 # Slot registry
 │   │   ├── intents.ts               # Intent hubs and providers
 │   │   ├── settings.ts              # Settings sections
+│   │   ├── sorts.ts                 # Sort options plugins add to list sort menus
 │   │   ├── i18n.ts                  # Localization messages
 │   │   └── plugins.ts               # Dynamic ES module plugin loader
 │   ├── stores/                      # Pinia reactive state stores
@@ -212,7 +213,7 @@ export interface SecretSauceUI {
 ### Host controls, context and confirmation
 `API_VERSION` remains **1**. `shell/src/ui/install.ts` installs PrimeVue, ToastService, ConfirmationService and `v-tooltip`. It reserves these global component names: `Button`, `SplitButton`, `Menu`, `Dialog`, `ConfirmDialog`, `Drawer`, `Accordion`, `AccordionPanel`, `AccordionHeader`, `AccordionContent`, `Tabs`, `TabList`, `Tab`, `TabPanels`, `TabPanel`, `InputText`, `Textarea`, `InputNumber`, `Select`, `SelectButton`, `AutoComplete`, `ToggleSwitch`, `Checkbox`, `IconField`, `InputIcon`, `Tag`, `Avatar`, `Message`, `ProgressSpinner`, `Card`, `Divider`. Plugins use the global tags, not private copies or competing global registrations. CSS uses PrimeVue semantic tokens rather than fixed theme colors.
 
-`shell/src/pluginContext.ts` wraps route, slot, Settings and UI-intent components, providing the owning plugin's `ss` both as a legacy prop and through `useSecretSauce()`. `SECRET_SAUCE_UI_KEY` is the string `__SS_UI__`; registry injection keys also remain strings (`__SS_SLOT_REGISTRY__`, `__SS_INTENT_REGISTRY__`, etc.). Do not replace them with cross-bundle Symbols. `ss.confirm({ message, header?, acceptLabel?, rejectLabel?, severity? })` resolves true only on acceptance; rejection or dismissal resolves false. One host `ConfirmDialog` handles destructive confirmations.
+`shell/src/pluginContext.ts` wraps route, slot, Settings and UI-intent components, providing the owning plugin's `ss` both as a legacy prop and through `useSecretSauce()`. `SECRET_SAUCE_UI_KEY` is the string `__SS_UI__`; registry injection keys also remain strings (`__SS_SLOT_REGISTRY__`, `__SS_INTENT_REGISTRY__`, `__SS_SORT_REGISTRY__`, etc.). Do not replace them with cross-bundle Symbols. `ss.confirm({ message, header?, acceptLabel?, rejectLabel?, severity? })` resolves true only on acceptance; rejection or dismissal resolves false. One host `ConfirmDialog` handles destructive confirmations.
 
 ### Component Isolation & Slots
 - Plugins insert UI into predefined shell locations via `<Slot name="location.id" :context="context" />`.

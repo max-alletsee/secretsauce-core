@@ -134,7 +134,7 @@ The kernel uses a single Master Key stored at `/data/secret.key` (with strict `0
   2. Household primary language (`household_config.languages.primary`).
   3. Oldest available language row in group.
 - **Foreign Key Safe Deletion**: Deleting a language row re-points every foreign key that references it to the primary-language row of the group, or the oldest surviving one. Deleting the last row deletes the whole group with its assets and attributes.
-- **Listing**: `list_recipes` resolves every group in one windowed query (`ROW_NUMBER() OVER (PARTITION BY group_id ...)`) and applies search, tag and attribute filters and sorting to the resolved row, so the query count does not grow with the number of recipes.
+- **Listing**: `list_recipes` resolves every group in one windowed query (`ROW_NUMBER() OVER (PARTITION BY group_id ...)`) and applies search, tag and attribute filters and sorting to the resolved row, so the query count does not grow with the number of recipes. The same query computes Date Added (`MIN(created_at)` over the group), joins per-recipe Times Cooked and Last Cooked from cooked Timeline Entries (indexed by `idx_timeline_recipe_status`) and the latest cover asset, and orders `random:<seed>` with `ss_seeded_hash`, a deterministic SQL function `Database` registers on every connection.
 
 ### 4.2 Household Members (`secretsauce/nouns/members.py`)
 - Stores member profiles, avatars, dietary restrictions, allergies, and serving ratios.

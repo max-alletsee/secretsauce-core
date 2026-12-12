@@ -196,12 +196,30 @@ Request bodies for members, recipes, schedule and journal are validated: wrong t
 One recipe per group, resolved into `lang`: the row in that language, else the household's primary language, else the oldest row. Filters and sorting apply to the resolved row.
 - **Query Parameters:**
   - `lang`: Language to resolve into (default: primary language).
-  - `q`: Search. Three or more characters use trigram full-text search over `lang` and the primary language, in rank order; shorter terms match titles with `LIKE`, sorted by title.
+  - `q`: Search filter. Three or more characters use trigram full-text search over `lang` and the primary language; shorter terms match titles with `LIKE`. The order comes from `sort`, which defaults to best match while searching.
   - `tag` (repeatable): The resolved row must carry every tag.
   - `attr` (repeatable): Attribute filter `<plugin_id>.<key><op><value>` with `op` in `= != < <= > >=`; numeric values compare against numbers, others against text. Filters combine with AND. A malformed filter answers 422.
-  - `sort`: Comma-separated `title`, `created_at`, `updated_at` or `<plugin_id>.<key>`, each optionally prefixed with `-`. Attribute sorts put recipes without the attribute last.
+  - `sort`: Up to 5 comma-separated keys, each optionally prefixed with `-` for descending. Default: `relevance` when `q` is given, otherwise `title`. Every sort ends with title, then `group_id`, so ties and pages are stable.
+
+    | Key | Orders by | Missing values |
+    |---|---|---|
+    | `title` | Title of the resolved row, case-insensitive | – |
+    | `created_at`, `updated_at` | The resolved row's own timestamps | – |
+    | `added_at` | Date Added: when the recipe's first translation was created, whatever `lang` shows | – |
+    | `prep_time_minutes` | Prep time | Last, in both directions |
+    | `times_cooked` | Times Cooked: Timeline Entries marked `cooked`, across all translations (planned entries never count) | Never cooked counts as 0 |
+    | `last_cooked` | Last Cooked: date of the latest cooked Timeline Entry | Never cooked counts as cooked longest ago: first ascending, last descending |
+    | `<plugin_id>.<key>` | Attribute value, e.g. `-core-ratings.score` | Last |
+    | `relevance` | Best search match (no `-`). Needs `q`; with a 1–2 character `q` it adds nothing, so the order is by title | – |
+    | `random:<seed>` | A shuffle that depends only on the seed (0–4294967295) and the recipe (no `-`), so it stays the same across filters and pages | – |
+
+    An unknown key, a bare `random`, a bad seed, `-random:…`, `-relevance`, `relevance` without `q`, or more than 5 keys answer `422 validation` with `details.fields.sort`.
   - `limit` (1–200, default 50), `offset`.
-- **Response:** `{"items": [Recipe], "total": <matching groups>, "limit", "offset"}`; each recipe carries `languages`.
+- **Response:** `{"items": [Recipe], "total": <matching groups>, "limit", "offset"}`. Besides the recipe row, each item carries:
+  - `languages`: the group's languages;
+  - `times_cooked` (int) and `last_cooked` (`YYYY-MM-DD` or `null`);
+  - `cover_asset_id`: the recipe's latest `cover` asset, or `null`;
+  - `attributes`: the values of the attribute keys named in `sort`, e.g. `{"core-ratings.score": 2.0}` (`null` when the recipe has none); `{}` without an attribute sort.
 
 ### `POST /api/recipes`
 Creates a recipe, or adds a language row when `group_id` names an existing recipe.
@@ -395,7 +413,7 @@ Records or changes a member's vote on a Timeline Entry.
 #### `DELETE /api/x/core-ratings?timeline_entry_id=<id>&member_id=<id>`
 Removes a member's vote. **Response:** `{"status": "ok"}`
 
-**Attribute mirroring:** every change recomputes the net score of the recipe behind the Timeline Entry and stores it as the attribute `core-ratings.score` on the recipe group (removed when no votes remain), so `GET /api/recipes?sort=-core-ratings.score` lists the favourites first. The `rebuild` command recomputes every score.
+**Attribute mirroring:** every change recomputes the net score of the recipe behind the Timeline Entry and stores it as the attribute `core-ratings.score` on the recipe group (removed when no votes remain), so `GET /api/recipes?sort=-core-ratings.score` lists the favourites first; the plugin's UI adds this as "Top rated" to the recipe list's sort menu. The `rebuild` command recomputes every score.
 
 ---
 

@@ -331,7 +331,28 @@ A scoped trigger supports custom icon controls:
 ```
 The recurring provider uses `titleFor` for “Repeat every <weekday>”; its browser weekday is mapped to the API's Monday-zero convention. It is unavailable for notes and entries originating from `plugin:core-recurring`.
 
-### 6.4 The `activate(ss)` Function
+### 6.4 Sort Options
+
+Lists with a sort menu accept options from plugins through `ss.sort.option(list, option)`. Today the recipe list (`'recipe.list'`) is the only such list; core-recipes registers Title, Newest/Oldest first, Most cooked, Not cooked lately, Prep time (orders 10–70) and Random (80), and core-ratings adds Top rated (60).
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique within the list; stored as the device's chosen sort and in its Recipe Sorting settings. |
+| `label` | Menu text. |
+| `sort` | The server sort string sent as `GET /api/recipes?sort=` (see the API reference). `{seed}` is replaced by the list's shuffle seed, and a Shuffle button appears while such an option is active. |
+| `order` | Default menu position (default 50). Each device can reorder and switch options off in Settings → Recipe Sorting; an option seen for the first time starts switched on, at the end. |
+| `hint(item)` | Optional short text shown on each card while the option is active. The item is the list item, including `attributes` for the attribute keys named in `sort`. |
+
+```ts
+ss.sort?.option?.('recipe.list', {
+  id: 'top-rated', label: 'Top rated', sort: '-core-ratings.score', order: 60,
+  hint: recipe => typeof recipe.attributes?.['core-ratings.score'] === 'number' ? `${recipe.attributes['core-ratings.score']}` : null,
+})
+```
+
+An option without `id`, `label` or `sort`, or one whose `id` the list already has, is ignored with a console error. Disabling the plugin removes its options; a device whose chosen sort disappears falls back to its first enabled option and keeps the choice for when the plugin returns. Guard the call with `?.` as above so the plugin also runs on shells without sort options.
+
+### 6.5 The `activate(ss)` Function
 The entry point of `ui.js` must default export an activation function receiving `SecretSauceUI`:
 
 ```ts
@@ -368,7 +389,10 @@ export default function activate(ss: SecretSauceUI) {
   // 4. Programmatic navigation without direct router imports
   // ss.navigate?.('/recipes')
 
-  // 5. Register settings sections in /settings
+  // 5. Add an option to the recipe list's sort menu (see 6.4)
+  ss.sort.option('recipe.list', { id: 'most-protein', label: 'Most protein', sort: '-nutrition.protein', order: 65 })
+
+  // Register settings sections in /settings
   ss.settings.section({
     id: 'nutrition',
     title: 'Nutrition Settings',

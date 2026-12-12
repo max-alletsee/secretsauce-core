@@ -23,7 +23,7 @@ All core plugins located at `secretsauce/plugins/core/` follow uniform architect
 | `core-recipes` | Base recipes repository, scaling, tags, and multilingual groups | None | (Core noun tables) |
 | `core-members` | Household members, avatar management, and dietary restrictions | None | (Core noun tables) |
 | `core-timeline` | Live vertical day feed, default/extra/skipped day slots, meal dialogs, and cooked status tracking | None | `plugin_core_timeline_day_slots` plus core `timeline_entries` noun table |
-| `core-ratings` | Household member upvotes/downvotes on cooked Timeline Entries and recipe score mirroring | None | `plugin_core_ratings_scores` |
+| `core-ratings` | Household member upvotes/downvotes on cooked Timeline Entries, recipe score mirroring and the recipe list's "Top rated" sort | None | `plugin_core_ratings_scores` |
 | `core-recurring` | Weekly recurring meal rules (recipes and notes) with explicit timeline approval | `core-timeline?` (optional) | `plugin_core_recurring_rules`, `plugin_core_recurring_materialized` |
 | `core-shortlist` | Household recipe shortlist / favorites filter | None | `plugin_core_shortlist_entries` |
 | `core-units` | Unit conversion and measurement standardization engine | None | In-memory unit tables |
