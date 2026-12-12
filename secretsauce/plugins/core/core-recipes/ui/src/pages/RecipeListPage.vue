@@ -145,7 +145,8 @@ onMounted(() => {
   loadSources()
   loadTags()
 })
-watch(trimmedSearch, () => { searchSortId.value = null })
+// Starting or clearing a search returns to Best match / the saved sort; refining a search keeps the pick.
+watch(() => trimmedSearch.value !== '', () => { searchSortId.value = null })
 watch([trimmedSearch, selectedSources, activeTag, activeSortString], loadRecipes)
 const sourceOptions = computed(() => {
   const options: { value: string; label: string }[] = [

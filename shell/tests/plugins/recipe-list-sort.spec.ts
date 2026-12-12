@@ -114,6 +114,20 @@ describe('recipe list sorting (API boundary double)', () => {
     expect(await sortMenuLabels()).not.toContain('Best match')
   })
 
+  it('keeps a sort picked during a search while the search is refined', async () => {
+    const { api, listCalls } = recipeListApi(() => [recipe(1)])
+    const { wrapper } = await registeredRoute(activate, 'core-recipes', api, '/recipes')
+    wrappers.push(wrapper)
+    await wrapper.find('input[type=search]').setValue('sou')
+    await flushPromises()
+    await pickSort('Prep time')
+
+    await wrapper.find('input[type=search]').setValue('soup')
+    await flushPromises()
+    expect(listCalls.at(-1)).toEqual({ q: 'soup', sort: 'prep_time_minutes', limit: 200, offset: 0 })
+    expect(shownSort()).toBe('Prep time')
+  })
+
   it('keeps a random order for the session until shuffled', async () => {
     const { api, listCalls } = recipeListApi(() => [recipe(1)])
     const first = await registeredRoute(activate, 'core-recipes', api, '/recipes')

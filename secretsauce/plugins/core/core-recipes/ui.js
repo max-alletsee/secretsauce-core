@@ -446,7 +446,7 @@ const Pt = { class: "recipe-list-page" }, Mt = { class: "intent-header-bar" }, E
       for (const C of J) typeof C == "function" && C();
     }), be(() => {
       O.value = B(), T.value = ge(), A.value = Ce(), $e.value && (v.value = [...$e.value], $e.value = null), u(), $(), H(), K();
-    }), pe(V, () => {
+    }), pe(() => V.value !== "", () => {
       j.value = null;
     }), pe([V, v, a, Y], u);
     const ke = F(() => {
@@ -605,7 +605,7 @@ const Pt = { class: "recipe-list-page" }, Mt = { class: "intent-header-bar" }, E
       ]);
     };
   }
-}), qt = /* @__PURE__ */ ue(Ft, [["__scopeId", "data-v-9d0e93eb"]]);
+}), qt = /* @__PURE__ */ ue(Ft, [["__scopeId", "data-v-7e25cef9"]]);
 async function Xe(t, l) {
   var e;
   if (!l) return null;
