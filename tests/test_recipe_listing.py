@@ -87,3 +87,24 @@ async def test_listing_takes_a_constant_number_of_queries(repos):
     res = await repo.list_recipes(tags=["weeknight"], limit=50)
     assert res["total"] == 30
     assert calls <= 3
+
+    for sort in ("-times_cooked,-last_cooked", "-core-ratings.score", "random:1", "added_at"):
+        calls = 0
+        res = await repo.list_recipes(tags=["weeknight"], sort=sort, limit=50)
+        assert res["total"] == 30
+        assert calls <= 3, sort
+
+
+async def test_ties_fall_back_to_title_then_group_id(repos):
+    db, repo, attrs = repos
+    for title in ("Delta", "bravo", "Charlie", "Alpha"):
+        rec = await _recipe(repo, title)
+        await attrs.set_attribute("core-ratings", "recipe", rec["group_id"], "score", 1)
+    for title in ("Soup", "Soup"):
+        await _recipe(repo, title)
+
+    res = await repo.list_recipes(sort="-core-ratings.score")
+    titles = [r["title"] for r in res["items"]]
+    assert titles == ["Alpha", "bravo", "Charlie", "Delta", "Soup", "Soup"]
+    soups = [r["group_id"] for r in res["items"] if r["title"] == "Soup"]
+    assert soups == sorted(soups)

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import json
 import re
 from typing import Any, Sequence
@@ -674,7 +675,7 @@ class RecipesRepo:
         tags: Sequence[str] | None = None,
         sources: Sequence[str] | None = None,
         attrs: Sequence[str] | None = None,
-        sort: str = "title",
+        sort: str | None = None,
         limit: int = 50,
         offset: int = 0,
         conn: aiosqlite.Connection | None = None,
@@ -683,22 +684,25 @@ class RecipesRepo:
 
         Resolution order per group: the requested language, the household's
         primary language, the oldest row. Filters and sorting apply to the
-        resolved row; `total` counts matching groups.
+        resolved row; `total` counts matching groups. `q` only filters; the order
+        comes from `sort` (see `_sort_plan`), which defaults to best match while
+        searching and to title otherwise.
         """
         cfg = await self.household_repo.get_config()
         primary_lang = cfg.get("languages", {}).get("primary", "en")
         target_lang = lang or primary_lang
 
+        query = (q or "").strip()
+        search = "fts" if len(query) >= 3 else ("like" if query else None)
+        plan = _sort_plan(sort, search)
+
         join = ""
         join_params: list[Any] = []
         where = ["r.rn = 1"]
         where_params: list[Any] = []
-        order_by = _recipe_order_by(sort)
-        order_params = _recipe_order_params(sort)
 
-        query = (q or "").strip()
-        if len(query) >= 3:
-            # Trigram FTS over the requested and primary language; rank order, sort ignored.
+        if search == "fts":
+            # Trigram FTS over the requested and primary language, as a filter.
             tokens = [re.sub(r'["\']', "", t) for t in query.split()]
             join = (
                 "JOIN (SELECT group_id, MIN(rank) AS fts_rank FROM recipes_fts "
@@ -706,15 +710,13 @@ class RecipesRepo:
                 "ON f.group_id = r.group_id"
             )
             join_params = [" ".join(f'"{t}"' for t in tokens if t), target_lang, primary_lang]
-            order_by, order_params = "f.fts_rank, r.group_id", []
-        elif query:
-            # Too short for the trigram index: LIKE on titles, sorted by title.
+        elif search == "like":
+            # Too short for the trigram index: LIKE on titles.
             where.append(
                 "r.group_id IN (SELECT group_id FROM recipes "
                 "WHERE lower(title) LIKE lower(?) AND language IN (?, ?))"
             )
             where_params += [f"%{query}%", target_lang, primary_lang]
-            order_by, order_params = "r.title COLLATE NOCASE, r.group_id", []
 
         for tag in tags or []:
             where.append("EXISTS (SELECT 1 FROM json_each(r.tags) WHERE value = ?)")
@@ -748,17 +750,37 @@ class RecipesRepo:
                     PARTITION BY group_id
                     ORDER BY CASE language WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
                              created_at, rowid
-                ) AS rn
+                ) AS rn,
+                MIN(created_at) OVER (PARTITION BY group_id) AS added_at
                 FROM recipes
+            ),
+            cooked AS (
+                SELECT rec.group_id, COUNT(*) AS times_cooked, MAX(t.date) AS last_cooked
+                FROM timeline_entries t JOIN recipes rec ON rec.id = t.recipe_id
+                WHERE t.status = 'cooked'
+                GROUP BY rec.group_id
+            ),
+            covers AS (
+                SELECT entity_id AS group_id, id AS cover_asset_id, ROW_NUMBER() OVER (
+                    PARTITION BY entity_id ORDER BY created_at DESC, rowid DESC
+                ) AS n
+                FROM assets WHERE entity_type = 'recipe' AND slot = 'cover'
             )
-            SELECT {{columns}} FROM r {join}
+            SELECT {{columns}} FROM r
+            LEFT JOIN cooked c ON c.group_id = r.group_id
+            LEFT JOIN covers cv ON cv.group_id = r.group_id AND cv.n = 1
+            {join}
+            {plan.joins}
             WHERE {" AND ".join(where)}
         """
-        filter_params = [target_lang, primary_lang, *join_params, *where_params]
+        filter_params = [target_lang, primary_lang, *join_params, *plan.join_params, *where_params]
+        columns = (
+            "r.*, COALESCE(c.times_cooked, 0) AS times_cooked, c.last_cooked AS last_cooked, "
+            f"cv.cover_asset_id AS cover_asset_id{plan.columns}, COUNT(*) OVER () AS total_groups"
+        )
         rows = await self.db.read_all(
-            base.format(columns="r.*, COUNT(*) OVER () AS total_groups")
-            + f" ORDER BY {order_by} LIMIT ? OFFSET ?;",
-            [*filter_params, *order_params, limit, offset],
+            base.format(columns=columns) + f" ORDER BY {plan.order_by} LIMIT ? OFFSET ?;",
+            [*filter_params, *plan.order_params, limit, offset],
             conn=conn,
         )
         if rows:
@@ -772,9 +794,11 @@ class RecipesRepo:
         languages = await self._languages_for([r["group_id"] for r in rows], conn)
         items = []
         for row in rows:
-            row.pop("rn", None)
-            row.pop("total_groups", None)
+            for key in ("rn", "total_groups", "added_at"):
+                row.pop(key, None)
+            attributes = {name: row.pop(alias) for name, alias in plan.attributes}
             rec = _deserialize_recipe(row)
+            rec["attributes"] = attributes
             rec["languages"] = languages.get(row["group_id"], [])
             items.append(rec)
         return {"items": items, "total": total, "limit": limit, "offset": offset}
@@ -1102,49 +1126,111 @@ class RecipesRepo:
         return result
 
 
-_SORT_COLUMNS = {"title": "r.title COLLATE NOCASE", "created_at": "r.created_at", "updated_at": "r.updated_at"}
+# Sort keys of GET /api/recipes, besides `<plugin_id>.<key>` attribute sorts.
+# Each maps to (ascending, descending) ORDER BY terms over the resolved row `r`,
+# the per-recipe cooking stats `c` and the search ranking `f`.
+_SORT_TERMS: dict[str, tuple[str, str]] = {
+    "title": ("r.title COLLATE NOCASE ASC", "r.title COLLATE NOCASE DESC"),
+    "created_at": ("r.created_at ASC", "r.created_at DESC"),
+    "updated_at": ("r.updated_at ASC", "r.updated_at DESC"),
+    # Date Added: when the Recipe's first translation was created.
+    "added_at": ("r.added_at ASC", "r.added_at DESC"),
+    "prep_time_minutes": (
+        "r.prep_time_minutes ASC NULLS LAST",
+        "r.prep_time_minutes DESC NULLS LAST",
+    ),
+    "times_cooked": ("COALESCE(c.times_cooked, 0) ASC", "COALESCE(c.times_cooked, 0) DESC"),
+    # Never cooked counts as cooked longest ago.
+    "last_cooked": ("c.last_cooked ASC NULLS FIRST", "c.last_cooked DESC NULLS LAST"),
+}
+SORT_KEYS = (*_SORT_TERMS, "relevance", "random")
+MAX_SORT_FIELDS = 5
+MAX_RANDOM_SEED = 2**32 - 1
 _ATTR_SORT = re.compile(r"^([a-z][a-z0-9-]{1,40})\.([A-Za-z0-9_-]+)$")
+_SORT_HELP = (
+    "Use up to 5 of title, added_at, created_at, updated_at, prep_time_minutes, "
+    "times_cooked, last_cooked or <plugin_id>.<key> (prefix - for descending), "
+    "relevance (with q) or random:<seed>"
+)
 
 
-def _sort_fields(sort: str) -> list[tuple[str, bool]]:
-    fields = []
-    for raw in (sort or "title").split(","):
-        raw = raw.strip()
-        if raw:
-            fields.append((raw.lstrip("-"), raw.startswith("-")))
-    return fields or [("title", False)]
+@dataclass(frozen=True)
+class _SortPlan:
+    order_by: str
+    order_params: list[Any]
+    joins: str
+    join_params: list[Any]
+    columns: str
+    attributes: list[tuple[str, str]]  # (qualified attribute key, column alias)
 
 
-def _recipe_order_by(sort: str) -> str:
-    """ORDER BY for the Appendix A sort grammar; attribute sorts put missing values last."""
-    terms = []
-    for name, desc in _sort_fields(sort):
-        direction = "DESC" if desc else "ASC"
-        if name in _SORT_COLUMNS:
-            terms.append(f"{_SORT_COLUMNS[name]} {direction}")
-        elif _ATTR_SORT.match(name):
-            value = (
-                "(SELECT COALESCE(a.value_numeric, a.value_text) FROM entity_attributes a "
-                "WHERE a.entity_type = 'recipe' AND a.entity_id = r.group_id "
-                "AND a.plugin_id = ? AND a.key = ?)"
+def _sort_error(message: str) -> ValidationError:
+    return ValidationError(message, fields={"sort": _SORT_HELP})
+
+
+def _sort_plan(sort: str | None, search: str | None) -> _SortPlan:
+    """ORDER BY, joins and extra columns for a recipe list sort.
+
+    `search` is "fts" (q of 3+ chars), "like" (shorter q) or None. Every sort ends
+    with title, then group_id, so ties and pages are stable. Attribute sorts put
+    missing values last and return the sorted values as `attributes`.
+    """
+    raw_fields = [f.strip() for f in (sort or "").split(",") if f.strip()]
+    if not raw_fields:
+        raw_fields = ["relevance" if search else "title"]
+    if len(raw_fields) > MAX_SORT_FIELDS:
+        raise _sort_error(f"At most {MAX_SORT_FIELDS} sort fields are allowed")
+
+    terms: list[str] = []
+    order_params: list[Any] = []
+    joins: list[str] = []
+    join_params: list[Any] = []
+    columns = ""
+    attributes: list[tuple[str, str]] = []
+    for raw in raw_fields:
+        desc = raw.startswith("-")
+        name = raw[1:] if desc else raw
+        if name in _SORT_TERMS:
+            terms.append(_SORT_TERMS[name][1 if desc else 0])
+        elif name == "relevance":
+            if desc:
+                raise _sort_error("relevance sorts best match first and has no descending order")
+            if search is None:
+                raise _sort_error("relevance needs a search query (q)")
+            if search == "fts":
+                terms.append("f.fts_rank ASC")
+        elif name == "random" or name.startswith("random:"):
+            seed = name.partition(":")[2]
+            if desc:
+                raise _sort_error("random has no descending order")
+            if not seed.isdigit() or int(seed) > MAX_RANDOM_SEED:
+                raise _sort_error(f"Use random:<seed> with a seed from 0 to {MAX_RANDOM_SEED}")
+            terms.append("ss_seeded_hash(?, r.group_id) ASC")
+            order_params.append(int(seed))
+        elif match := _ATTR_SORT.match(name):
+            alias = f"sort_attr_{len(attributes)}"
+            joins.append(
+                f"LEFT JOIN entity_attributes {alias} ON {alias}.plugin_id = ? "
+                f"AND {alias}.entity_type = 'recipe' AND {alias}.entity_id = r.group_id "
+                f"AND {alias}.key = ?"
             )
-            terms.append(f"{value} {direction} NULLS LAST")
+            join_params.extend(match.groups())
+            value = f"COALESCE({alias}.value_numeric, {alias}.value_text)"
+            columns += f", {value} AS {alias}"
+            terms.append(f"{value} {'DESC' if desc else 'ASC'} NULLS LAST")
+            attributes.append((name, alias))
         else:
-            raise ValidationError(
-                f"Unknown sort field '{name}'",
-                fields={"sort": "Use title, created_at, updated_at or <plugin_id>.<key>"},
-            )
-    terms.append("r.group_id")
-    return ", ".join(terms)
+            raise _sort_error(f"Unknown sort field '{name}'")
 
-
-def _recipe_order_params(sort: str) -> list[Any]:
-    params: list[Any] = []
-    for name, _ in _sort_fields(sort):
-        m = _ATTR_SORT.match(name) if name not in _SORT_COLUMNS else None
-        if m:
-            params.extend(m.groups())
-    return params
+    terms += ["r.title COLLATE NOCASE ASC", "r.group_id ASC"]
+    return _SortPlan(
+        order_by=", ".join(terms),
+        order_params=order_params,
+        joins="\n            ".join(joins),
+        join_params=join_params,
+        columns=columns,
+        attributes=attributes,
+    )
 
 
 RecipeRepo = RecipesRepo

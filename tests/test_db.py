@@ -74,3 +74,32 @@ async def test_database_transactions_and_lock(tmp_path):
         assert fail_row is None
     finally:
         await db.close()
+
+
+async def test_seeded_hash_is_registered_on_reader_and_writer(tmp_path):
+    db = Database(tmp_path / "hash.db")
+    await db.connect()
+    try:
+        read = await db.read_val("SELECT ss_seeded_hash(7, 'abc');")
+        async with db.transaction() as conn:
+            written = await db.read_val("SELECT ss_seeded_hash(7, 'abc');", conn=conn)
+        assert isinstance(read, int) and read == written
+        assert await db.read_val("SELECT ss_seeded_hash(7, 'abc');") == read
+        assert await db.read_val("SELECT ss_seeded_hash(8, 'abc');") != read
+        assert await db.read_val("SELECT ss_seeded_hash(7, NULL);") is None
+    finally:
+        await db.close()
+
+
+async def test_timeline_entries_are_indexed_by_recipe(tmp_path):
+    db = Database(tmp_path / "index.db")
+    await db.connect()
+    try:
+        await db.run_migrations()
+        plan = await db.read_all(
+            "EXPLAIN QUERY PLAN SELECT recipe_id, COUNT(*), MAX(date) FROM timeline_entries "
+            "WHERE status = 'cooked' GROUP BY recipe_id;"
+        )
+        assert any("idx_timeline_recipe_status" in row["detail"] for row in plan), plan
+    finally:
+        await db.close()

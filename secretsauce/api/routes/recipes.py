@@ -14,7 +14,7 @@ async def list_recipes(
     tag: list[str] | None = Query(default=None),
     source: list[str] | None = Query(default=None),
     attr: list[str] | None = Query(default=None),
-    sort: str = "title",
+    sort: str | None = None,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):

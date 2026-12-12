@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+import hashlib
 import inspect
 import logging
 from pathlib import Path
@@ -13,6 +14,19 @@ import aiosqlite
 logger = logging.getLogger(__name__)
 
 _SQL_COMMENTS = re.compile(r"--[^\n]*|/\*.*?\*/", re.DOTALL)
+
+
+def _seeded_hash(seed: Any, value: Any) -> int | None:
+    """SQL `ss_seeded_hash(seed, value)`: a stable pseudo-random int64 for `value` under `seed`.
+
+    Sorting by it gives a shuffled order that depends only on the seed and the values, so it
+    stays the same across filters and pages.
+    """
+    if seed is None or value is None:
+        return None
+    key = int(seed).to_bytes(8, "big", signed=True)
+    digest = hashlib.blake2b(str(value).encode(), digest_size=8, key=key).digest()
+    return int.from_bytes(digest, "big", signed=True)
 
 
 def split_sql_script(script: str) -> list[str]:
@@ -76,6 +90,7 @@ class Database:
             pass
         async with conn.execute("PRAGMA busy_timeout=5000;"):
             pass
+        await conn.create_function("ss_seeded_hash", 2, _seeded_hash, deterministic=True)
 
     async def __aenter__(self) -> "Database":
         await self.connect()

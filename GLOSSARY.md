@@ -28,6 +28,22 @@ _Avoid_: Meal Type, Time Slot
 A household member's positive or negative vote on a completed Timeline Entry, reflecting how that meal turned out.
 _Avoid_: Review, Star Rating, Recipe Vote
 
+**Recipe Score**:
+A Recipe's net household Rating: thumbs up minus thumbs down across all its cooked Timeline Entries.
+_Avoid_: Popularity, Stars, Recipe Rating
+
+**Times Cooked**:
+How many of a Recipe's Timeline Entries, across all its Recipe Translations, are marked cooked; planned meals never count, even once their date has passed.
+_Avoid_: Popularity, Cook Count, Times Made
+
+**Last Cooked**:
+The date of a Recipe's most recent Timeline Entry marked cooked; a Recipe with none has never been cooked.
+_Avoid_: Last Made, Last Eaten
+
+**Date Added**:
+When a Recipe first entered the household's collection: the creation of its earliest Recipe Translation, unaffected by translations added later.
+_Avoid_: Created Date, Import Date
+
 **Recipe**:
 A dish's structured ingredients, steps, metadata, and media managed by the household as a single logical item across one or more language versions.
 _Avoid_: Dish, Recipe Group
