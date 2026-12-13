@@ -12,6 +12,29 @@ router = APIRouter()
 
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 
+_static_hash_cache: dict[Path, tuple[int, str]] = {}
+
+
+def _static_file_hash(target: Path) -> str | None:
+    """Short content hash of a static file, re-read only when mtime changes."""
+    try:
+        mtime_ns = target.stat().st_mtime_ns
+    except FileNotFoundError:
+        _static_hash_cache.pop(target, None)
+        return None
+    cached = _static_hash_cache.get(target)
+    if cached is None or cached[0] != mtime_ns:
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()[:16]
+        cached = (mtime_ns, digest)
+        _static_hash_cache[target] = cached
+    return cached[1]
+
+
+def _vendor_url(norm_base: str, filename: str) -> str:
+    file_hash = _static_file_hash(STATIC_DIR / "vendor" / filename)
+    suffix = f"?v={file_hash}" if file_hash else ""
+    return f"{norm_base}static/vendor/{filename}{suffix}"
+
 
 def compute_precache_info() -> dict[str, Any]:
     if not STATIC_DIR.exists():
@@ -20,9 +43,12 @@ def compute_precache_info() -> dict[str, Any]:
     hasher = hashlib.sha256()
     for p in sorted(STATIC_DIR.rglob("*")):
         if p.is_file() and p.name != "sw.js" and p.name != "index.html":
+            content = p.read_bytes()
             rel = "/" + p.relative_to(STATIC_DIR.parent).as_posix()
+            if rel.startswith("/static/vendor/"):
+                rel = f"{rel}?v={hashlib.sha256(content).hexdigest()[:16]}"
             files.append(rel)
-            hasher.update(p.read_bytes())
+            hasher.update(content)
     version = getattr(secretsauce, "__version__", "0.1.0")
     hasher.update(version.encode("utf-8"))
     return {"build": hasher.hexdigest()[:16], "files": files}
@@ -97,7 +123,7 @@ async def get_sw(request: Request) -> Response:
 
 
 @router.get("/static/{file_path:path}")
-async def get_static_file(file_path: str) -> Response:
+async def get_static_file(file_path: str, request: Request) -> Response:
     if file_path == "sw.js" or file_path == "index.html" or ".." in file_path:
         raise HTTPException(status_code=404, detail="Not found")
     target = (STATIC_DIR / file_path).resolve()
@@ -109,15 +135,23 @@ async def get_static_file(file_path: str) -> Response:
 
     if not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="File not found")
+
+    # Unhashed vendor bundles change across releases; only cache them immutably
+    # when requested with a content-version query param (as rendered in importmap).
+    if file_path.startswith("vendor/") and not request.query_params.get("v"):
+        cache_control = "no-cache"
+    else:
+        cache_control = "public, max-age=31536000, immutable"
+
     return FileResponse(
         target,
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={"Cache-Control": cache_control},
     )
 
 
 @router.get("/assets/{file_path:path}")
-async def get_asset_file_fallback(file_path: str) -> Response:
-    return await get_static_file(f"assets/{file_path}")
+async def get_asset_file_fallback(file_path: str, request: Request) -> Response:
+    return await get_static_file(f"assets/{file_path}", request)
 
 
 def render_index_html(kernel, base_path: str) -> str:
@@ -152,11 +186,11 @@ def render_index_html(kernel, base_path: str) -> str:
     import_map_tag = f"""<script type="importmap">
     {{
       "imports": {{
-        "vue": "{norm_base}static/vendor/vue.js",
-        "pinia": "{norm_base}static/vendor/pinia.js",
-        "vue-router": "{norm_base}static/vendor/vue-router.js",
-        "@secretsauce/ui": "{norm_base}static/vendor/secretsauce-ui.js",
-        "@secretsauce/units": "{norm_base}static/vendor/secretsauce-units.js"
+        "vue": "{_vendor_url(norm_base, 'vue.js')}",
+        "pinia": "{_vendor_url(norm_base, 'pinia.js')}",
+        "vue-router": "{_vendor_url(norm_base, 'vue-router.js')}",
+        "@secretsauce/ui": "{_vendor_url(norm_base, 'secretsauce-ui.js')}",
+        "@secretsauce/units": "{_vendor_url(norm_base, 'secretsauce-units.js')}"
       }}
     }}
     </script>"""

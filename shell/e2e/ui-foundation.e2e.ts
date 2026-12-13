@@ -62,3 +62,56 @@ test('unknown themes and denied device storage do not break boot', async ({ page
   expect(pageErrors).toEqual([])
   expect(consoleErrors).toEqual([])
 })
+
+test('versioned importmap bypasses stale cached unversioned vendor bundles', async ({ page }) => {
+  // Model a pre-upgrade browser whose HTTP cache holds an immutable 1-year
+  // entry at the legacy unversioned vendor URL (with no query string).
+  await page.route('**/static/vendor/secretsauce-ui.js', async (route) => {
+    if (new URL(route.request().url()).search === '') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/javascript; charset=utf-8',
+        headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+        body: 'export const stalePreUpgrade = true;\n',
+      })
+    } else {
+      await route.continue()
+    }
+  })
+
+  const consoleErrors: string[] = []
+  page.on('console', msg => { if (msg.type() === 'error' && !msg.text().includes('401 (Unauthorized)')) consoleErrors.push(msg.text()) })
+
+  await login(page)
+  const date = await page.evaluate(() => {
+    const day = new Date()
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+  })
+  const recipe = await (await page.request.post('/api/recipes', {
+    data: { title: 'Cache-busted Pasta', language: 'en', ingredients: [{ name: 'Pasta', quantity: 200, unit: 'g' }], steps: [{ instruction: 'Boil.' }] },
+  })).json()
+  const entry = await (await page.request.post('/api/timeline', {
+    data: { date, meal_type: 'dinner', entry_type: 'recipe', recipe_id: recipe.id, title: recipe.title },
+  })).json()
+  try {
+    await page.goto('/timeline')
+    await expect(page.locator('nav:visible').getByRole('link', { name: 'Recipes', exact: true })).toBeVisible()
+    const card = page.locator('.timeline-card').filter({ hasText: 'Cache-busted Pasta' })
+    await expect(card).toBeVisible()
+    await card.click()
+    await page.getByRole('menuitem', { name: 'View recipe', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/recipes/${recipe.id}$`))
+    await expect(page.getByRole('heading', { name: 'Cache-busted Pasta', exact: true })).toBeVisible()
+
+    const importMap = await page.evaluate(() => {
+      const el = document.querySelector('script[type="importmap"]')
+      return el ? JSON.parse(el.textContent || '{}') : null
+    })
+    expect(importMap?.imports?.['@secretsauce/ui']).toMatch(/\/static\/vendor\/secretsauce-ui\.js\?v=[0-9a-f]{16}$/)
+    expect(consoleErrors).toEqual([])
+  } finally {
+    const current = await page.request.get(`/api/timeline/${entry.id}`)
+    if (current.ok()) await page.request.delete(`/api/timeline/${entry.id}?revision=${(await current.json()).revision}`)
+    await page.request.delete(`/api/recipes/${recipe.group_id}`)
+  }
+})
