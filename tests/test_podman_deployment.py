@@ -12,6 +12,13 @@ def test_containerfile_builds_shell_and_runs_non_root_runtime():
     assert "pnpm --prefix shell install --frozen-lockfile" in containerfile
     assert "pnpm --prefix shell build" in containerfile
     assert "uv sync --frozen --no-dev" in containerfile
+    # Built frontend static assets and plugin bundles must be copied into
+    # secretsauce/ before uv sync builds and installs the wheel into .venv.
+    static_copy = containerfile.index("COPY --from=shell-build /src/secretsauce/static ./secretsauce/static")
+    plugins_copy = containerfile.index("COPY --from=shell-build /src/secretsauce/plugins ./secretsauce/plugins")
+    uv_sync = containerfile.index("RUN uv sync --frozen --no-dev")
+    assert static_copy < uv_sync
+    assert plugins_copy < uv_sync
     assert "USER 10001:10001" in containerfile
     assert 'VOLUME ["/data"]' in containerfile
     assert "HEALTHCHECK" in containerfile

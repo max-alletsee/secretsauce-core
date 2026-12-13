@@ -13,8 +13,9 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
 COPY secretsauce ./secretsauce
-RUN uv sync --frozen --no-dev --no-editable
 COPY --from=shell-build /src/secretsauce/static ./secretsauce/static
+COPY --from=shell-build /src/secretsauce/plugins ./secretsauce/plugins
+RUN uv sync --frozen --no-dev --no-editable
 
 RUN groupadd --gid 10001 secretsauce \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin secretsauce \
