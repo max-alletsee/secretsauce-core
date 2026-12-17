@@ -1,107 +1,93 @@
-import { defineComponent as X, ref as o, computed as H, watch as Y, onBeforeUnmount as ie, resolveComponent as w, openBlock as v, createElementBlock as D, createElementVNode as d, createTextVNode as q, createVNode as p, createBlock as U, createCommentVNode as $, withCtx as G, toDisplayString as z, Fragment as Z, renderList as ue } from "vue";
-import { useSecretSauce as K } from "@secretsauce/ui";
-const de = { class: "meal-planner-widget" }, ce = {
+import { defineComponent as Z, ref as o, computed as H, watch as Y, onBeforeUnmount as ue, resolveComponent as w, openBlock as v, createElementBlock as F, createElementVNode as u, createTextVNode as q, createVNode as p, createBlock as U, createCommentVNode as C, withCtx as G, toDisplayString as O, Fragment as K, renderList as de } from "vue";
+import { useSecretSauce as ee } from "@secretsauce/ui";
+const ce = { class: "meal-planner-widget" }, re = {
   key: 0,
   class: "planner-form"
-}, re = { class: "actions" }, ve = {
+}, ve = { class: "actions" }, pe = {
   key: 3,
   class: "suggestions-pool"
-}, pe = { class: "actions" }, me = {
+}, me = { class: "actions" }, fe = {
   key: 2,
   class: "suggestion-actions"
-}, fe = ["for"], ge = { class: "actions" }, ye = {
+}, ge = ["for"], ye = { class: "actions" }, _e = {
   key: 0,
   class: "show-more-row"
-}, _e = /* @__PURE__ */ X({
+}, be = /* @__PURE__ */ Z({
   __name: "MealPlannerWidget",
   emits: ["scheduled"],
   setup(b, { emit: k }) {
-    const f = k, c = K(), h = o(5), i = o(""), F = o(""), y = o(!0), r = o(!1), _ = o(null), S = o(""), j = o(""), V = o([]), M = o({}), l = o(5), t = o(5), n = o({}), m = o({});
-    function x(a) {
+    const f = k, d = ee(), h = o(5), i = o(""), L = o(""), y = o(!0), c = o(!1), _ = o(null), S = o(""), j = o(""), V = o([]), M = o({}), l = o(5), t = o(5), n = o({}), m = o({});
+    function $(a) {
       var e;
-      return (n.value[a] || ((e = c.store.household.value) == null ? void 0 : e.meal_types) || []).filter((u) => !u.skipped);
+      return n.value[a] || ((e = d.store.household.value) == null ? void 0 : e.meal_types) || [];
     }
-    const I = H(() => x(O()));
-    let L = 0, B = !1;
+    function I(a) {
+      return $(a).filter((e) => !e.skipped);
+    }
+    const z = H(() => $(A()));
+    let B = 0, N = !1;
     async function P() {
-      const a = ++L, e = /* @__PURE__ */ new Date(`${O()}T12:00:00`);
+      const a = ++B, e = /* @__PURE__ */ new Date(`${A()}T12:00:00`);
       e.setDate(e.getDate() + 31);
       try {
-        const u = await c.api.get("/api/x/core-timeline/slots", { from: O(), to: e.toLocaleDateString("en-CA") });
-        a === L && !B && (n.value = { ...n.value, ...u.days });
+        const r = await d.api.get("/api/x/core-timeline/slots", { from: A(), to: e.toLocaleDateString("en-CA") });
+        a === B && !N && (n.value = { ...n.value, ...r.days });
       } catch {
-        a === L && !B && (n.value = {});
+        a === B && !N && (n.value = {});
       }
     }
-    const N = /* @__PURE__ */ new Map();
-    async function A(a) {
+    const T = /* @__PURE__ */ new Map();
+    async function D(a) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || n.value[a]) return;
-      if (N.has(a)) return N.get(a);
+      if (T.has(a)) return T.get(a);
       const e = (async () => {
         try {
-          const u = await c.api.get("/api/x/core-timeline/slots", { from: a, to: a });
-          B || (n.value = { ...n.value, ...u.days });
+          const r = await d.api.get("/api/x/core-timeline/slots", { from: a, to: a });
+          N || (n.value = { ...n.value, ...r.days });
         } catch {
         } finally {
-          N.delete(a);
+          T.delete(a);
         }
       })();
-      return N.set(a, e), e;
+      return T.set(a, e), e;
     }
     Y(M, (a) => {
-      for (const e of new Set(Object.values(a))) A(e);
-    }, { deep: !0 }), Y(() => c.store.household.value.meal_types, P, { immediate: !0 });
-    const T = c.on("core-timeline:slots-changed", () => {
+      for (const e of new Set(Object.values(a))) D(e);
+    }, { deep: !0 }), Y(() => d.store.household.value.meal_types, P, { immediate: !0 });
+    const J = d.on("core-timeline:slots-changed", () => {
       n.value = {}, P();
-      for (const a of new Set(Object.values(M.value))) A(a);
+      for (const a of new Set(Object.values(M.value))) D(a);
     });
-    ie(() => {
-      B = !0, ++L, typeof T == "function" && T();
-    }), Y(I, (a) => {
-      var e, u;
-      a.some((g) => g.id === i.value) || (i.value = ((e = a.find((g) => g.id === "dinner")) == null ? void 0 : e.id) || ((u = a[0]) == null ? void 0 : u.id) || "");
+    ue(() => {
+      N = !0, ++B, typeof J == "function" && J();
+    }), Y(z, (a) => {
+      var e, r;
+      a.some((g) => g.id === i.value) || (i.value = ((e = a.find((g) => g.id === "dinner")) == null ? void 0 : e.id) || ((r = a[0]) == null ? void 0 : r.id) || "");
     }, { immediate: !0 });
-    const J = H(() => V.value.slice(0, l.value)), le = H(() => l.value < V.value.length);
-    function O() {
+    const Q = H(() => V.value.slice(0, l.value)), ae = H(() => l.value < V.value.length);
+    function A() {
       const a = /* @__PURE__ */ new Date();
       return `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, "0")}-${String(a.getDate()).padStart(2, "0")}`;
     }
-    function ae() {
+    function te() {
       l.value = Math.min(V.value.length, l.value + t.value);
     }
-    async function te() {
-      if (!(r.value || !i.value)) {
-        r.value = !0, S.value = "", j.value = "";
+    async function ne() {
+      if (!(c.value || !i.value)) {
+        c.value = !0, S.value = "", j.value = "";
         try {
-          const a = Math.max(1, Number(h.value) || 5), e = await c.api.post("/api/x/core-meal-planner-ai/generate", { days: a, prompt: F.value.trim() || void 0, meal_types: [i.value] }), u = Array.isArray(e == null ? void 0 : e.suggestions) ? e.suggestions : [];
-          if (V.value = u, t.value = a, l.value = Math.min(u.length, a), !u.length)
+          const a = Math.max(1, Number(h.value) || 5), e = await d.api.post("/api/x/core-meal-planner-ai/generate", { days: a, prompt: L.value.trim() || void 0, meal_types: [i.value] }), r = Array.isArray(e == null ? void 0 : e.suggestions) ? e.suggestions : [];
+          if (V.value = r, t.value = a, l.value = Math.min(r.length, a), !r.length)
             j.value = (e == null ? void 0 : e.message) || "No eligible recipes available for suggestions.", y.value = !0;
           else {
             y.value = !1;
-            for (const g of u)
-              M.value[g.id] = g.suggested_date || O(), m.value[g.id] = i.value;
+            for (const g of r)
+              M.value[g.id] = g.suggested_date || A(), m.value[g.id] = i.value;
           }
         } catch (a) {
           S.value = (a == null ? void 0 : a.message) || "Failed to generate meal suggestions";
         } finally {
-          r.value = !1;
-        }
-      }
-    }
-    async function ne(a) {
-      if (!_.value) {
-        _.value = a.id, S.value = "";
-        try {
-          const e = M.value[a.id] || O();
-          await A(e);
-          const u = x(e), g = m.value[a.id] || i.value, E = u.find((R) => R.id === g) || u[0];
-          if (!E) throw new Error("No available meal slots on this day");
-          const C = await c.api.post(`/api/x/core-meal-planner-ai/suggestions/${a.id}/accept`, { date: e, meal_type: E.id });
-          Object.assign(a, C), c.notify({ level: "success", message: `Scheduled ${a.recipe_title} for ${e}` }), f("scheduled", C);
-        } catch (e) {
-          S.value = (e == null ? void 0 : e.message) || "Failed to schedule meal";
-        } finally {
-          _.value = null;
+          c.value = !1;
         }
       }
     }
@@ -109,7 +95,24 @@ const de = { class: "meal-planner-widget" }, ce = {
       if (!_.value) {
         _.value = a.id, S.value = "";
         try {
-          Object.assign(a, await c.api.post(`/api/x/core-meal-planner-ai/suggestions/${a.id}/dismiss`));
+          const e = M.value[a.id] || A();
+          await D(e);
+          const r = I(e), g = m.value[a.id] || i.value, E = r.find((R) => R.id === g) || r[0];
+          if (!E) throw new Error("No available meal slots on this day");
+          const x = await d.api.post(`/api/x/core-meal-planner-ai/suggestions/${a.id}/accept`, { date: e, meal_type: E.id });
+          Object.assign(a, x), d.notify({ level: "success", message: `Scheduled ${a.recipe_title} for ${e}` }), f("scheduled", x);
+        } catch (e) {
+          S.value = (e == null ? void 0 : e.message) || "Failed to schedule meal";
+        } finally {
+          _.value = null;
+        }
+      }
+    }
+    async function oe(a) {
+      if (!_.value) {
+        _.value = a.id, S.value = "";
+        try {
+          Object.assign(a, await d.api.post(`/api/x/core-meal-planner-ai/suggestions/${a.id}/dismiss`));
         } catch (e) {
           S.value = (e == null ? void 0 : e.message) || "Failed to dismiss suggestion";
         } finally {
@@ -118,13 +121,13 @@ const de = { class: "meal-planner-widget" }, ce = {
       }
     }
     return (a, e) => {
-      const u = w("InputNumber"), g = w("Select"), E = w("InputText"), C = w("Button"), R = w("Message"), Q = w("Tag"), oe = w("Card");
-      return v(), D("section", de, [
-        e[8] || (e[8] = d(
+      const r = w("InputNumber"), g = w("Select"), E = w("InputText"), x = w("Button"), R = w("Message"), X = w("Tag"), ie = w("Card");
+      return v(), F("section", ce, [
+        e[8] || (e[8] = u(
           "h3",
           null,
           [
-            d("i", {
+            u("i", {
               class: "pi pi-sparkles",
               "aria-hidden": "true"
             }),
@@ -133,15 +136,15 @@ const de = { class: "meal-planner-widget" }, ce = {
           -1
           /* CACHED */
         )),
-        y.value || !V.value.length ? (v(), D("div", ce, [
-          e[5] || (e[5] = d(
+        y.value || !V.value.length ? (v(), F("div", re, [
+          e[5] || (e[5] = u(
             "label",
             { for: "planner-days" },
             "Days to plan",
             -1
             /* CACHED */
           )),
-          p(u, {
+          p(r, {
             inputId: "planner-days",
             modelValue: h.value,
             "onUpdate:modelValue": e[0] || (e[0] = (s) => h.value = s),
@@ -149,7 +152,7 @@ const de = { class: "meal-planner-widget" }, ce = {
             max: 14,
             fluid: ""
           }, null, 8, ["modelValue"]),
-          e[6] || (e[6] = d(
+          e[6] || (e[6] = u(
             "label",
             { for: "planner-slot" },
             "Meal slot",
@@ -161,12 +164,12 @@ const de = { class: "meal-planner-widget" }, ce = {
             "aria-label": "Meal slot",
             modelValue: i.value,
             "onUpdate:modelValue": e[1] || (e[1] = (s) => i.value = s),
-            options: I.value,
+            options: z.value,
             optionLabel: "label",
             optionValue: "id",
             fluid: ""
           }, null, 8, ["modelValue", "options"]),
-          e[7] || (e[7] = d(
+          e[7] || (e[7] = u(
             "label",
             { for: "planner-prompt" },
             "Dietary focus / notes",
@@ -175,75 +178,75 @@ const de = { class: "meal-planner-widget" }, ce = {
           )),
           p(E, {
             id: "planner-prompt",
-            modelValue: F.value,
-            "onUpdate:modelValue": e[2] || (e[2] = (s) => F.value = s),
+            modelValue: L.value,
+            "onUpdate:modelValue": e[2] || (e[2] = (s) => L.value = s),
             placeholder: "Fast weeknight meals…",
             fluid: ""
           }, null, 8, ["modelValue"]),
-          d("div", re, [
-            V.value.length ? (v(), U(C, {
+          u("div", ve, [
+            V.value.length ? (v(), U(x, {
               key: 0,
               label: "Cancel",
               severity: "secondary",
               onClick: e[3] || (e[3] = (s) => y.value = !1)
-            })) : $("v-if", !0),
-            p(C, {
+            })) : C("v-if", !0),
+            p(x, {
               label: "Generate suggestions",
               icon: "pi pi-sparkles",
-              loading: r.value,
+              loading: c.value,
               disabled: !i.value,
-              onClick: te
+              onClick: ne
             }, null, 8, ["loading", "disabled"])
           ])
-        ])) : $("v-if", !0),
+        ])) : C("v-if", !0),
         S.value ? (v(), U(R, {
           key: 1,
           severity: "error"
         }, {
           default: G(() => [
             q(
-              z(S.value),
+              O(S.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : $("v-if", !0),
+        })) : C("v-if", !0),
         j.value ? (v(), U(R, {
           key: 2,
           severity: "info"
         }, {
           default: G(() => [
             q(
-              z(j.value),
+              O(j.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : $("v-if", !0),
-        V.value.length ? (v(), D("div", ve, [
-          d("div", pe, [
-            d(
+        })) : C("v-if", !0),
+        V.value.length ? (v(), F("div", pe, [
+          u("div", me, [
+            u(
               "span",
               null,
-              "Showing " + z(J.value.length) + " of " + z(V.value.length),
+              "Showing " + O(Q.value.length) + " of " + O(V.value.length),
               1
               /* TEXT */
             ),
-            p(C, {
+            p(x, {
               label: y.value ? "Close form" : "New suggestions",
               text: "",
               onClick: e[4] || (e[4] = (s) => y.value = !y.value)
             }, null, 8, ["label"])
           ]),
-          (v(!0), D(
-            Z,
+          (v(!0), F(
+            K,
             null,
-            ue(J.value, (s) => (v(), U(
-              oe,
+            de(Q.value, (s) => (v(), U(
+              ie,
               {
                 key: s.id,
                 class: "sug-card"
@@ -251,25 +254,25 @@ const de = { class: "meal-planner-widget" }, ce = {
               {
                 title: G(() => [
                   q(
-                    z(s.recipe_title),
+                    O(s.recipe_title),
                     1
                     /* TEXT */
                   )
                 ]),
                 content: G(() => [
-                  s.status === "accepted" ? (v(), U(Q, {
+                  s.status === "accepted" ? (v(), U(X, {
                     key: 0,
                     value: "Scheduled",
                     severity: "success",
                     icon: "pi pi-check"
-                  })) : s.status === "dismissed" ? (v(), U(Q, {
+                  })) : s.status === "dismissed" ? (v(), U(X, {
                     key: 1,
                     value: "Dismissed",
                     severity: "secondary"
-                  })) : (v(), D("div", me, [
-                    d("label", {
+                  })) : (v(), F("div", fe, [
+                    u("label", {
                       for: `schedule-${s.id}`
-                    }, "Schedule date", 8, fe),
+                    }, "Schedule date", 8, ge),
                     p(E, {
                       id: `schedule-${s.id}`,
                       modelValue: M.value[s.id],
@@ -282,25 +285,25 @@ const de = { class: "meal-planner-widget" }, ce = {
                       "aria-label": "Schedule meal slot",
                       modelValue: m.value[s.id],
                       "onUpdate:modelValue": (W) => m.value[s.id] = W,
-                      options: x(M.value[s.id] || O()),
+                      options: I(M.value[s.id] || A()),
                       optionLabel: "label",
                       optionValue: "id",
                       fluid: ""
                     }, null, 8, ["inputId", "modelValue", "onUpdate:modelValue", "options"]),
-                    d("div", ge, [
-                      p(C, {
+                    u("div", ye, [
+                      p(x, {
                         label: "Dismiss",
                         size: "small",
                         severity: "secondary",
                         disabled: !!_.value,
-                        onClick: (W) => se(s)
+                        onClick: (W) => oe(s)
                       }, null, 8, ["disabled", "onClick"]),
-                      p(C, {
+                      p(x, {
                         label: "Add to schedule",
                         size: "small",
                         loading: _.value === s.id,
                         disabled: !!_.value || !i.value,
-                        onClick: (W) => ne(s)
+                        onClick: (W) => se(s)
                       }, null, 8, ["loading", "disabled", "onClick"])
                     ])
                   ]))
@@ -314,42 +317,42 @@ const de = { class: "meal-planner-widget" }, ce = {
             128
             /* KEYED_FRAGMENT */
           )),
-          le.value ? (v(), D("div", ye, [
-            p(C, {
+          ae.value ? (v(), F("div", _e, [
+            p(x, {
               label: "Show more",
               icon: "pi pi-angle-down",
               size: "small",
               severity: "secondary",
               outlined: "",
               class: "btn-show-more",
-              onClick: ae
+              onClick: te
             })
-          ])) : $("v-if", !0)
-        ])) : $("v-if", !0)
+          ])) : C("v-if", !0)
+        ])) : C("v-if", !0)
       ]);
     };
   }
-}), ee = (b, k) => {
+}), le = (b, k) => {
   const f = b.__vccOpts || b;
-  for (const [c, h] of k)
-    f[c] = h;
+  for (const [d, h] of k)
+    f[d] = h;
   return f;
-}, be = /* @__PURE__ */ ee(_e, [["__scopeId", "data-v-c766cfc6"]]), ke = {
+}, ke = /* @__PURE__ */ le(be, [["__scopeId", "data-v-dfb49e42"]]), he = {
   key: 0,
   class: "plugin-inline-settings"
-}, he = { class: "settings-grid" }, Se = { class: "settings-actions" }, Ve = /* @__PURE__ */ X({
+}, Se = { class: "settings-grid" }, Ve = { class: "settings-actions" }, we = /* @__PURE__ */ Z({
   inheritAttrs: !1,
   __name: "MealPlannerPluginSettings",
   props: {
     context: {}
   },
   setup(b) {
-    const k = K(), f = o(!1), c = o(!1), h = o(!1), i = o(""), F = o(["default"]), y = o(["default"]), r = o({
+    const k = ee(), f = o(!1), d = o(!1), h = o(!1), i = o(""), L = o(["default"]), y = o(["default"]), c = o({
       generate_model_key: "decision",
       condense_model_key: "default"
     });
     function _(l) {
-      const t = F.value.length ? F.value : ["default"], n = t.map((m) => ({ value: m, label: m }));
+      const t = L.value.length ? L.value : ["default"], n = t.map((m) => ({ value: m, label: m }));
       return t.includes("decision") || n.unshift({ value: "decision", label: "decision (not configured — uses default LLM)" }), l && l !== "decision" && !t.includes(l) && n.unshift({ value: l, label: `${l} (missing — uses default)` }), n;
     }
     function S(l) {
@@ -363,9 +366,9 @@ const de = { class: "meal-planner-widget" }, ce = {
           k.api.get("/api/x/core-ai-provider/settings").catch(() => ({ models: { default: "gemini-3.8-flash" }, model_classes: { default: "llm" } })),
           k.api.get("/api/plugins/core-meal-planner-ai/config")
         ]), n = l != null && l.models && typeof l.models == "object" ? Object.keys(l.models) : ["default"], m = l != null && l.model_classes && typeof l.model_classes == "object" ? l.model_classes : {};
-        F.value = n.length ? n : ["default"];
-        const x = n.filter((I) => I === "default" || (m[I] || "llm") === "llm");
-        y.value = x.length ? x : ["default"], r.value = {
+        L.value = n.length ? n : ["default"];
+        const $ = n.filter((I) => I === "default" || (m[I] || "llm") === "llm");
+        y.value = $.length ? $ : ["default"], c.value = {
           generate_model_key: (t == null ? void 0 : t.generate_model_key) || "decision",
           condense_model_key: (t == null ? void 0 : t.condense_model_key) || "default"
         };
@@ -377,18 +380,18 @@ const de = { class: "meal-planner-widget" }, ce = {
       l && j();
     });
     async function V() {
-      if (!c.value) {
-        c.value = !0, i.value = "";
+      if (!d.value) {
+        d.value = !0, i.value = "";
         try {
-          const l = await k.api.put("/api/plugins/core-meal-planner-ai/config", { ...r.value });
-          r.value = {
-            generate_model_key: (l == null ? void 0 : l.generate_model_key) || r.value.generate_model_key,
-            condense_model_key: (l == null ? void 0 : l.condense_model_key) || r.value.condense_model_key
+          const l = await k.api.put("/api/plugins/core-meal-planner-ai/config", { ...c.value });
+          c.value = {
+            generate_model_key: (l == null ? void 0 : l.generate_model_key) || c.value.generate_model_key,
+            condense_model_key: (l == null ? void 0 : l.condense_model_key) || c.value.condense_model_key
           }, k.notify({ level: "success", message: "Meal planner settings updated." });
         } catch (l) {
           i.value = (l == null ? void 0 : l.message) || "Failed to save meal planner settings";
         } finally {
-          c.value = !1;
+          d.value = !1;
         }
       }
     }
@@ -405,10 +408,10 @@ const de = { class: "meal-planner-widget" }, ce = {
       }
     }
     return (l, t) => {
-      var I, L, B, P, N, A;
-      const n = w("Button"), m = w("Message"), x = w("Select");
-      return ((L = (I = b.context) == null ? void 0 : I.plugin) == null ? void 0 : L.id) === "core-meal-planner-ai" ? (v(), D(
-        Z,
+      var I, z, B, N, P, T;
+      const n = w("Button"), m = w("Message"), $ = w("Select");
+      return ((z = (I = b.context) == null ? void 0 : I.plugin) == null ? void 0 : z.id) === "core-meal-planner-ai" ? (v(), F(
+        K,
         { key: 0 },
         [
           p(n, {
@@ -416,45 +419,45 @@ const de = { class: "meal-planner-widget" }, ce = {
             icon: f.value ? "pi pi-chevron-up" : "pi pi-cog",
             size: "small",
             outlined: !f.value,
-            disabled: ((P = (B = b.context) == null ? void 0 : B.plugin) == null ? void 0 : P.state) !== "active",
+            disabled: ((N = (B = b.context) == null ? void 0 : B.plugin) == null ? void 0 : N.state) !== "active",
             class: "btn-planner-settings-toggle",
-            onClick: t[0] || (t[0] = (T) => f.value = !f.value)
+            onClick: t[0] || (t[0] = (D) => f.value = !f.value)
           }, null, 8, ["label", "icon", "outlined", "disabled"]),
-          f.value && ((A = (N = b.context) == null ? void 0 : N.plugin) == null ? void 0 : A.state) === "active" ? (v(), D("div", ke, [
+          f.value && ((T = (P = b.context) == null ? void 0 : P.plugin) == null ? void 0 : T.state) === "active" ? (v(), F("div", he, [
             i.value ? (v(), U(m, {
               key: 0,
               severity: "error"
             }, {
               default: G(() => [
                 q(
-                  z(i.value),
+                  O(i.value),
                   1
                   /* TEXT */
                 )
               ]),
               _: 1
               /* STABLE */
-            })) : $("v-if", !0),
-            d("div", he, [
-              d("div", null, [
-                t[3] || (t[3] = d(
+            })) : C("v-if", !0),
+            u("div", Se, [
+              u("div", null, [
+                t[3] || (t[3] = u(
                   "label",
                   { for: "planner-generate-model-key" },
                   "Meal plan generation model key",
                   -1
                   /* CACHED */
                 )),
-                p(x, {
+                p($, {
                   inputId: "planner-generate-model-key",
                   "aria-label": "Meal plan generation model key",
-                  modelValue: r.value.generate_model_key,
-                  "onUpdate:modelValue": t[1] || (t[1] = (T) => r.value.generate_model_key = T),
-                  options: _(r.value.generate_model_key),
+                  modelValue: c.value.generate_model_key,
+                  "onUpdate:modelValue": t[1] || (t[1] = (D) => c.value.generate_model_key = D),
+                  options: _(c.value.generate_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
                 }, null, 8, ["modelValue", "options"]),
-                t[4] || (t[4] = d(
+                t[4] || (t[4] = u(
                   "small",
                   { class: "settings-hint" },
                   "A decision model or an LLM. If its call fails, the default model from AI & Budget is used.",
@@ -462,27 +465,27 @@ const de = { class: "meal-planner-widget" }, ce = {
                   /* CACHED */
                 ))
               ]),
-              d("div", null, [
-                t[5] || (t[5] = d(
+              u("div", null, [
+                t[5] || (t[5] = u(
                   "label",
                   { for: "planner-condense-model-key" },
                   "Instruction condensation model key",
                   -1
                   /* CACHED */
                 )),
-                p(x, {
+                p($, {
                   inputId: "planner-condense-model-key",
                   "aria-label": "Instruction condensation model key",
-                  modelValue: r.value.condense_model_key,
-                  "onUpdate:modelValue": t[2] || (t[2] = (T) => r.value.condense_model_key = T),
-                  options: S(r.value.condense_model_key),
+                  modelValue: c.value.condense_model_key,
+                  "onUpdate:modelValue": t[2] || (t[2] = (D) => c.value.condense_model_key = D),
+                  options: S(c.value.condense_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
                 }, null, 8, ["modelValue", "options"])
               ])
             ]),
-            d("div", Se, [
+            u("div", Ve, [
               p(n, {
                 label: "Backfill condensed instructions",
                 icon: "pi pi-refresh",
@@ -497,23 +500,23 @@ const de = { class: "meal-planner-widget" }, ce = {
                 label: "Save Settings",
                 icon: "pi pi-check",
                 size: "small",
-                loading: c.value,
+                loading: d.value,
                 onClick: V
               }, null, 8, ["loading"])
             ])
-          ])) : $("v-if", !0)
+          ])) : C("v-if", !0)
         ],
         64
         /* STABLE_FRAGMENT */
-      )) : $("v-if", !0);
+      )) : C("v-if", !0);
     };
   }
-}), we = /* @__PURE__ */ ee(Ve, [["__scopeId", "data-v-03ddeafc"]]);
-function Ce(b) {
-  b.slot("timeline.sidebar", be, { order: 10 }), b.slot("plugin_manager.plugin.actions", we, { order: 10 });
+}), Me = /* @__PURE__ */ le(we, [["__scopeId", "data-v-03ddeafc"]]);
+function $e(b) {
+  b.slot("timeline.sidebar", ke, { order: 10 }), b.slot("plugin_manager.plugin.actions", Me, { order: 10 });
 }
 export {
-  we as MealPlannerPluginSettings,
-  be as MealPlannerWidget,
-  Ce as default
+  Me as MealPlannerPluginSettings,
+  ke as MealPlannerWidget,
+  $e as default
 };

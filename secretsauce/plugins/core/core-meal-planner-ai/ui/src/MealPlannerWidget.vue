@@ -9,8 +9,10 @@ const suggestions = ref<any[]>([]), scheduleDates = ref<Record<string, string>>(
 const visibleCount = ref(5), batchSize = ref(5)
 const resolvedSlots = ref<Record<string, any[]>>({})
 const scheduleMealTypes = ref<Record<string, string>>({})
-function availableForDate(date: string) { return (resolvedSlots.value[date] || ss.store.household.value?.meal_types || []).filter(slot => !slot.skipped) }
-const mealTypes = computed(() => availableForDate(today()))
+function slotsForDate(date: string): any[] { return resolvedSlots.value[date] || ss.store.household.value?.meal_types || [] }
+function availableForDate(date: string) { return slotsForDate(date).filter(slot => !slot.skipped) }
+// A plan spans several days, so a default slot skipped only today stays a choice.
+const mealTypes = computed(() => slotsForDate(today()))
 let slotRevision = 0, stopped = false
 async function loadSlots() {
   const n = ++slotRevision

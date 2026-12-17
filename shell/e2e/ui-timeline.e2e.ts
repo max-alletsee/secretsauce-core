@@ -194,6 +194,18 @@ test('planner acceptance resolves one-off choices outside its initial loaded dat
   }
 })
 
+test('planner meal slot offers every household default slot even when one is skipped today', async ({ page }) => {
+  await login(page)
+  expect((await page.request.patch('/api/household', {data:{meal_types:[{id:'lunch',label:'Lunch'},{id:'dinner',label:'Dinner'}]}})).ok()).toBe(true)
+  expect((await page.request.put(`/api/x/core-timeline/days/${day()}/slots/lunch`, {data:{kind:'skip'}})).ok()).toBe(true)
+  await page.goto('/timeline')
+  await expect(page.locator(`.day-card[data-timeline-date="${day()}"] [data-slot-id=lunch]`)).toContainText('Skipped this day')
+  const planner = page.locator('.meal-planner-widget')
+  await planner.getByLabel('Meal slot', {exact:true}).click()
+  await expect(page.getByRole('option', {name:'Lunch',exact:true})).toBeVisible()
+  await expect(page.getByRole('option', {name:'Dinner',exact:true})).toBeVisible()
+})
+
 test('returning to Timeline and disabling reenabling it keeps one live feed subscription', async ({ page, request }) => {
   await login(page); await page.goto('/timeline')
   await expect(page.locator('.day-card.is-today [data-slot-id]').first()).toBeVisible()

@@ -137,7 +137,7 @@ AI-assisted meal planning that honors household restrictions and creates flexibl
 - `POST /api/x/core-meal-planner-ai/suggestions/{id}/accept`: `{ date: str, meal_type: str, servings?: float }`
 - `POST /api/x/core-meal-planner-ai/suggestions/{id}/dismiss`: Dismiss suggestion.
 
-The planner widget resolves the selected day's Timeline slots (including dates outside its initial loaded window), uses canonical slot ids, refreshes on slot changes, and excludes skipped slots. Acceptance remains atomic and single-use.
+The planner widget resolves the selected day's Timeline slots (including dates outside its initial loaded window), uses canonical slot ids, refreshes on slot changes, and excludes skipped slots. Acceptance remains atomic and single-use. The **Meal slot** used to generate suggestions lists every household default slot plus today's extra slots; because a plan spans several days, a default slot skipped only today stays a choice.
 
 ---
 
