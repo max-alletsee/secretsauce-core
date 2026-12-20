@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useSecretSauce } from '@secretsauce/ui'
+import { AI_REQUEST_TIMEOUT_MS, useSecretSauce } from '@secretsauce/ui'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ context: { recipe: any } }>()
@@ -13,7 +13,7 @@ const busy = ref(false), error = ref(''), unavailable = ref(false)
 async function translate() {
   busy.value = true; error.value = ''; unavailable.value = false
   try {
-    const recipe = await ss.api.post<any>('/api/x/core-translator/translate', { recipe_id: props.context.recipe.id, target_language: target.value })
+    const recipe = await ss.api.post<any>('/api/x/core-translator/translate', { recipe_id: props.context.recipe.id, target_language: target.value }, { timeoutMs: AI_REQUEST_TIMEOUT_MS })
     ss.notify({ level: 'success', message: 'Recipe translated' })
     emit('resolve', recipe)
     ss.navigate(`/recipes/${recipe.id}`)

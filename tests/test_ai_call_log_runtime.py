@@ -221,6 +221,48 @@ async def test_provider_failure_is_logged_as_error_and_still_raised(tmp_path, mo
         )
 
 
+class _OnlyWhitespace(httpx.AsyncByteStream):
+    """What OpenRouter sends while a model is still reasoning: a 200, then whitespace."""
+
+    async def __aiter__(self):
+        while True:
+            yield b" "
+            await asyncio.sleep(0.01)
+
+
+async def _import_photo(client):
+    return await client.post("/api/x/core-recipe-importer/parse-image", json={"image_base64": "aGVsbG8=", "mime_type": "image/jpeg"})
+
+
+@pytest.mark.parametrize(
+    ("trigger", "call_type", "model_keys"),
+    [
+        (_import_photo, "recipe_import_image", ["default"]),
+        # The decision call times out, then so does the planner's fallback to the default model; newest row first.
+        (_generate_plan, "meal_plan_generate", ["default", "decision"]),
+    ],
+    ids=["llm", "decision"],
+)
+async def test_ai_call_that_takes_too_long_ends_with_a_clear_error(tmp_path, monkeypatch, trigger, call_type, model_keys):
+    async with runtime(tmp_path) as (app, client):
+        stub_provider_transport(monkeypatch, app, lambda request: httpx.Response(200, stream=_OnlyWhitespace()))
+        svc = app.state.kernel.services.get("core-ai-provider")
+        monkeypatch.setitem(type(svc).complete.__globals__, "AI_CALL_TIMEOUT_SECONDS", 0.1)
+        await _configure_openai(
+            client,
+            models={"default": "gpt-4o-mini", "decision": "gpt-6-luna"},
+            model_classes={"default": "llm", "decision": "decision"},
+        )
+
+        async with asyncio.timeout(5):  # without a limit the call never ends
+            response = await trigger(client)
+
+        assert response.status_code == 504, response.text
+        assert response.json()["error"]["code"] == "ai_timeout"
+        rows = await _recent_calls(client, call_type)
+        assert [(r["model_key"], r["status"]) for r in rows] == [(key, "error") for key in model_keys]
+
+
 # --- The meal planner uses the chosen Model Key (decision model or LLM) and falls back to 'default' ---
 
 PLANNER_LOGGER = "secretsauce.plugin.core-meal-planner-ai"

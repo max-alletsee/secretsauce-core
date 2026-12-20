@@ -1,8 +1,8 @@
 var L = Object.defineProperty;
 var j = (t, o, l) => o in t ? L(t, o, { enumerable: !0, configurable: !0, writable: !0, value: l }) : t[o] = l;
 var h = (t, o, l) => j(t, typeof o != "symbol" ? o + "" : o, l);
-import { inject as E, computed as b, defineComponent as P, openBlock as d, createElementBlock as y, Fragment as B, renderList as K, createBlock as T, resolveDynamicComponent as U, ref as u, shallowRef as J, resolveComponent as S, resolveDirective as Q, renderSlot as W, withDirectives as D, createVNode as I, withCtx as R, mergeProps as X, normalizeClass as Z, createCommentVNode as x, createElementVNode as ee, toDisplayString as M, createTextVNode as te } from "vue";
-const ie = 1;
+import { inject as E, computed as b, defineComponent as P, openBlock as d, createElementBlock as y, Fragment as U, renderList as K, createBlock as R, resolveDynamicComponent as B, ref as u, shallowRef as Q, resolveComponent as S, resolveDirective as J, renderSlot as W, withDirectives as N, createVNode as C, withCtx as I, mergeProps as X, normalizeClass as Z, createCommentVNode as x, createElementVNode as ee, toDisplayString as D, createTextVNode as te } from "vue";
+const ie = 1, re = 2e5;
 class V extends Error {
   constructor(l, s, v, c) {
     super(v);
@@ -12,29 +12,29 @@ class V extends Error {
     this.name = "ApiError", this.status = l, this.code = s, this.details = c;
   }
 }
-class re extends V {
+class ce extends V {
   constructor(l, s) {
     super(409, "conflict", l, { current: s });
     h(this, "current");
     this.name = "ConflictError", this.current = s;
   }
 }
-class ce extends V {
+class ue extends V {
   constructor(o = "Network unavailable") {
     super(0, "offline", o), this.name = "OfflineError";
   }
 }
 const ne = "__SS_UI__";
-function ue() {
+function ve() {
   const t = E(ne);
   if (!t) throw new Error("useSecretSauce() requires a registered plugin component");
   return t;
 }
-function ve(t) {
+function de(t) {
   const o = E("__SS_SORT_REGISTRY__", { getOptions: () => [] });
   return b(() => o.getOptions(t) || []);
 }
-const de = /* @__PURE__ */ P({
+const _e = /* @__PURE__ */ P({
   __name: "Slot",
   props: {
     name: {},
@@ -45,9 +45,9 @@ const de = /* @__PURE__ */ P({
       getContributions: () => []
     }), s = b(() => [...l.getContributions(o.name) || []].sort((c, r) => (c.order ?? 50) - (r.order ?? 50)));
     return (v, c) => (d(!0), y(
-      B,
+      U,
       null,
-      K(s.value, (r) => (d(), T(U(r.component), {
+      K(s.value, (r) => (d(), R(B(r.component), {
         key: r.id,
         context: o.context || {}
       }, null, 8, ["context"]))),
@@ -64,7 +64,7 @@ const de = /* @__PURE__ */ P({
   },
   emits: ["resolve", "cancel"],
   setup(t, { emit: o }) {
-    const l = t, s = o, v = E("__SS_INTENT_REGISTRY__", { getProviders: () => [] }), c = u(), r = u(null), i = J(null), m = u(!1), f = u(""), a = b(() => v.getProviders(l.hub).filter((e) => !e.isAvailable || e.isAvailable(l.context)).slice().sort((e, n) => e.order - n.order));
+    const l = t, s = o, v = E("__SS_INTENT_REGISTRY__", { getProviders: () => [] }), c = u(), r = u(null), i = Q(null), m = u(!1), f = u(""), a = b(() => v.getProviders(l.hub).filter((e) => !e.isAvailable || e.isAvailable(l.context)).slice().sort((e, n) => e.order - n.order));
     function g(e) {
       var n;
       return ((n = e.disabledReason) == null ? void 0 : n.call(e, l.context)) || "";
@@ -111,18 +111,18 @@ const de = /* @__PURE__ */ P({
     function Y(e) {
       i.value = null, s("resolve", e);
     }
-    function C() {
+    function T() {
       i.value && (i.value = null, s("cancel"));
     }
     return (e, n) => {
-      const p = S("Button"), G = S("Menu"), H = S("Message"), q = S("Dialog"), N = Q("tooltip");
+      const p = S("Button"), G = S("Menu"), H = S("Message"), q = S("Dialog"), M = J("tooltip");
       return a.value.length ? (d(), y(
-        B,
+        U,
         { key: 0 },
         [
           W(e.$slots, "default", { open: O }, () => [
-            D((d(), y("span", null, [
-              I(p, {
+            N((d(), y("span", null, [
+              C(p, {
                 class: "ss-intent-trigger",
                 label: t.label || k(a.value[0]),
                 loading: m.value,
@@ -133,18 +133,18 @@ const de = /* @__PURE__ */ P({
                 onClick: O
               }, null, 8, ["label", "loading", "disabled", "icon", "iconPos", "aria-haspopup"])
             ])), [
-              [N, a.value.length === 1 ? g(a.value[0]) : ""]
+              [M, a.value.length === 1 ? g(a.value[0]) : ""]
             ])
           ], !0),
-          I(G, {
+          C(G, {
             ref_key: "menu",
             ref: c,
             model: F.value,
             popup: "",
             onHide: n[0] || (n[0] = (_) => r.value = null)
           }, {
-            item: R(({ item: _, props: z }) => [
-              D((d(), y(
+            item: I(({ item: _, props: z }) => [
+              N((d(), y(
                 "a",
                 X(z.action, { class: "ss-intent-item" }),
                 [
@@ -162,7 +162,7 @@ const de = /* @__PURE__ */ P({
                   ee(
                     "span",
                     null,
-                    M(_.label),
+                    D(_.label),
                     1
                     /* TEXT */
                   )
@@ -170,19 +170,19 @@ const de = /* @__PURE__ */ P({
                 16
                 /* FULL_PROPS */
               )), [
-                [N, _.reason]
+                [M, _.reason]
               ])
             ]),
             _: 1
             /* STABLE */
           }, 8, ["model"]),
-          f.value ? (d(), T(H, {
+          f.value ? (d(), R(H, {
             key: 0,
             severity: "error"
           }, {
-            default: R(() => [
+            default: I(() => [
               te(
-                M(f.value),
+                D(f.value),
                 1
                 /* TEXT */
               )
@@ -190,22 +190,22 @@ const de = /* @__PURE__ */ P({
             _: 1
             /* STABLE */
           })) : x("v-if", !0),
-          I(q, {
+          C(q, {
             visible: !!i.value,
             header: i.value ? k(i.value) : "",
             modal: "",
             style: { width: "min(52rem, 95vw)" },
             "onUpdate:visible": n[1] || (n[1] = (_) => {
-              _ || C();
+              _ || T();
             }),
-            onHide: C
+            onHide: T
           }, {
-            default: R(() => [
-              i.value ? (d(), T(U(i.value.component), {
+            default: I(() => [
+              i.value ? (d(), R(B(i.value.component), {
                 key: 0,
                 context: t.context,
                 onResolve: Y,
-                onCancel: C
+                onCancel: T
               }, null, 40, ["context"])) : x("v-if", !0)
             ]),
             _: 1
@@ -222,8 +222,8 @@ const de = /* @__PURE__ */ P({
   for (const [s, v] of o)
     l[s] = v;
   return l;
-}, _e = /* @__PURE__ */ le(oe, [["__scopeId", "data-v-c6f67741"]]);
-function me(t = "test-plugin") {
+}, me = /* @__PURE__ */ le(oe, [["__scopeId", "data-v-c6f67741"]]);
+function fe(t = "test-plugin") {
   const o = u({
     id: "m1",
     revision: 1,
@@ -288,14 +288,15 @@ function me(t = "test-plugin") {
   };
 }
 export {
+  re as AI_REQUEST_TIMEOUT_MS,
   ie as API_VERSION,
   V as ApiError,
-  re as ConflictError,
-  _e as IntentTrigger,
-  ce as OfflineError,
+  ce as ConflictError,
+  me as IntentTrigger,
+  ue as OfflineError,
   ne as SECRET_SAUCE_UI_KEY,
-  de as Slot,
-  me as createFakeSecretSauceUI,
-  ue as useSecretSauce,
-  ve as useSortOptions
+  _e as Slot,
+  fe as createFakeSecretSauceUI,
+  ve as useSecretSauce,
+  de as useSortOptions
 };

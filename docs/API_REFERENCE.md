@@ -44,6 +44,7 @@ Every error, including validation errors, unknown routes and unhandled exception
 | 500 | `plugin_error` | Unhandled exception in a plugin route; `details.plugin_id` names it. |
 | 500 | `internal_error` | Unhandled kernel exception. |
 | 503 | `unavailable` | Server still booting, or a required service (such as AI) is not available. |
+| 504 | `ai_timeout` | An AI Call took longer than 90 seconds. |
 
 ---
 

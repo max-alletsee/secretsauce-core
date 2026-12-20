@@ -52,7 +52,7 @@ export function createApiClient(
   async function request<T>(
     method: string,
     path: string,
-    opts: { body?: unknown; query?: Record<string, any>; isUpload?: boolean } = {}
+    opts: { body?: unknown; query?: Record<string, any>; isUpload?: boolean; timeoutMs?: number } = {}
   ): Promise<T> {
     const url = formatUrl(path, opts.query)
     const headers: Record<string, string> = {}
@@ -70,7 +70,7 @@ export function createApiClient(
     }
 
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), opts.isUpload ? uploadTimeoutMs : timeoutMs)
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? (opts.isUpload ? uploadTimeoutMs : timeoutMs))
     let response: Response
     try {
       response = await fetch(url, {
@@ -112,7 +112,8 @@ export function createApiClient(
 
   return {
     get: <T>(path: string, query?: Record<string, any>) => request<T>('GET', path, { query }),
-    post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
+    post: <T>(path: string, body?: unknown, options?: { timeoutMs?: number }) =>
+      request<T>('POST', path, { body, timeoutMs: options?.timeoutMs }),
     patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
     put: <T>(path: string, body: unknown) => request<T>('PUT', path, { body }),
     delete: async (path: string, query?: Record<string, any>) => {

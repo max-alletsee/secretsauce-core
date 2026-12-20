@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
-import { useSecretSauce } from '@secretsauce/ui'
+import { AI_REQUEST_TIMEOUT_MS, useSecretSauce } from '@secretsauce/ui'
 const emit = defineEmits<{ scheduled: [entry: any] }>()
 const ss = useSecretSauce()
 const days = ref(5), mealType = ref(''), promptText = ref(''), showForm = ref(true)
@@ -56,7 +56,7 @@ async function generateCandidates() {
   loading.value = true; errorMessage.value = ''; emptyMessage.value = ''
   try {
     const step = Math.max(1, Number(days.value) || 5)
-    const result = await ss.api.post<any>('/api/x/core-meal-planner-ai/generate', { days: step, prompt: promptText.value.trim() || undefined, meal_types: [mealType.value] })
+    const result = await ss.api.post<any>('/api/x/core-meal-planner-ai/generate', { days: step, prompt: promptText.value.trim() || undefined, meal_types: [mealType.value] }, { timeoutMs: AI_REQUEST_TIMEOUT_MS })
     const items = Array.isArray(result?.suggestions) ? result.suggestions : []
     suggestions.value = items
     batchSize.value = step

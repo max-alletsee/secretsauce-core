@@ -1,6 +1,6 @@
-import { defineComponent as j, ref as g, resolveComponent as f, openBlock as S, createElementBlock as I, createElementVNode as u, toDisplayString as $, createVNode as p, createBlock as A, withCtx as F, createTextVNode as M, createCommentVNode as w, watch as P, Fragment as U } from "vue";
-import { useSecretSauce as D } from "@secretsauce/ui";
-const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /* @__PURE__ */ j({
+import { defineComponent as U, ref as g, resolveComponent as f, openBlock as V, createElementBlock as w, createElementVNode as u, toDisplayString as M, createVNode as p, createBlock as A, withCtx as $, createTextVNode as E, createCommentVNode as I, watch as D, Fragment as N } from "vue";
+import { useSecretSauce as F, AI_REQUEST_TIMEOUT_MS as O } from "@secretsauce/ui";
+const P = { class: "translate-dialog" }, z = { class: "dialog-actions" }, L = /* @__PURE__ */ U({
   inheritAttrs: !1,
   __name: "TranslateDialog",
   props: {
@@ -9,11 +9,11 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
   emits: ["resolve", "cancel"],
   setup(s, { emit: i }) {
     var c, v, h;
-    const t = s, d = i, n = D(), _ = (c = n.store.currentMember.value) == null ? void 0 : c.preferred_language, a = g(_ && _ !== t.context.recipe.language ? _ : ((h = (v = n.store.household.value) == null ? void 0 : v.languages.translations) == null ? void 0 : h[0]) || "de"), C = [{ id: "en", label: "English" }, { id: "de", label: "German" }, { id: "es", label: "Spanish" }, { id: "fr", label: "French" }, { id: "it", label: "Italian" }, { id: "pt", label: "Portuguese" }, { id: "nl", label: "Dutch" }, { id: "ja", label: "Japanese" }, { id: "zh", label: "Chinese" }], b = g(!1), y = g(""), e = g(!1);
+    const t = s, d = i, n = F(), _ = (c = n.store.currentMember.value) == null ? void 0 : c.preferred_language, a = g(_ && _ !== t.context.recipe.language ? _ : ((h = (v = n.store.household.value) == null ? void 0 : v.languages.translations) == null ? void 0 : h[0]) || "de"), C = [{ id: "en", label: "English" }, { id: "de", label: "German" }, { id: "es", label: "Spanish" }, { id: "fr", label: "French" }, { id: "it", label: "Italian" }, { id: "pt", label: "Portuguese" }, { id: "nl", label: "Dutch" }, { id: "ja", label: "Japanese" }, { id: "zh", label: "Chinese" }], b = g(!1), y = g(""), e = g(!1);
     async function l() {
       b.value = !0, y.value = "", e.value = !1;
       try {
-        const o = await n.api.post("/api/x/core-translator/translate", { recipe_id: t.context.recipe.id, target_language: a.value });
+        const o = await n.api.post("/api/x/core-translator/translate", { recipe_id: t.context.recipe.id, target_language: a.value }, { timeoutMs: O });
         n.notify({ level: "success", message: "Recipe translated" }), d("resolve", o), n.navigate(`/recipes/${o.id}`);
       } catch (o) {
         e.value = (o == null ? void 0 : o.code) === "unavailable", y.value = (o == null ? void 0 : o.message) || "Translation failed";
@@ -25,12 +25,12 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
       d("cancel"), n.navigate("/settings?section=core-ai-provider");
     }
     return (o, r) => {
-      const B = f("Select"), k = f("Button"), x = f("Message");
-      return S(), I("div", z, [
+      const B = f("Select"), k = f("Button"), T = f("Message");
+      return V(), w("div", P, [
         u(
           "p",
           null,
-          $(s.context.recipe.title),
+          M(s.context.recipe.title),
           1
           /* TEXT */
         ),
@@ -45,18 +45,18 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
           "aria-label": "Target language",
           inputId: "target-language",
           modelValue: a.value,
-          "onUpdate:modelValue": r[0] || (r[0] = (T) => a.value = T),
+          "onUpdate:modelValue": r[0] || (r[0] = (x) => a.value = x),
           options: C,
           optionLabel: "label",
           optionValue: "id",
           fluid: ""
         }, null, 8, ["modelValue"]),
-        e.value ? (S(), A(x, {
+        e.value ? (V(), A(T, {
           key: 0,
           severity: "warn"
         }, {
-          default: F(() => [
-            r[2] || (r[2] = M(
+          default: $(() => [
+            r[2] || (r[2] = E(
               "AI isn’t set up yet. ",
               -1
               /* CACHED */
@@ -69,26 +69,26 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
           ]),
           _: 1
           /* STABLE */
-        })) : y.value ? (S(), A(x, {
+        })) : y.value ? (V(), A(T, {
           key: 1,
           severity: "error"
         }, {
-          default: F(() => [
-            M(
-              $(y.value),
+          default: $(() => [
+            E(
+              M(y.value),
               1
               /* TEXT */
             )
           ]),
           _: 1
           /* STABLE */
-        })) : w("v-if", !0),
-        u("div", E, [
+        })) : I("v-if", !0),
+        u("div", z, [
           p(k, {
             label: "Cancel",
             severity: "secondary",
             disabled: b.value,
-            onClick: r[1] || (r[1] = (T) => d("cancel"))
+            onClick: r[1] || (r[1] = (x) => d("cancel"))
           }, null, 8, ["disabled"]),
           p(k, {
             label: "Translate recipe",
@@ -101,22 +101,22 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
       ]);
     };
   }
-}), N = (s, i) => {
+}), j = (s, i) => {
   const t = s.__vccOpts || s;
   for (const [d, n] of i)
     t[d] = n;
   return t;
-}, O = /* @__PURE__ */ N(L, [["__scopeId", "data-v-c3854657"]]), G = {
+}, R = /* @__PURE__ */ j(L, [["__scopeId", "data-v-f40a940b"]]), G = {
   key: 0,
   class: "plugin-inline-settings"
-}, J = { class: "settings-grid" }, R = { class: "toggle-row" }, q = { class: "settings-actions" }, H = /* @__PURE__ */ j({
+}, J = { class: "settings-grid" }, Q = { class: "toggle-row" }, q = { class: "settings-actions" }, H = /* @__PURE__ */ U({
   inheritAttrs: !1,
   __name: "TranslatorPluginSettings",
   props: {
     context: {}
   },
   setup(s) {
-    const i = D(), t = g(!1), d = g(!1), n = g(""), _ = g(["default"]), a = g({
+    const i = F(), t = g(!1), d = g(!1), n = g(""), _ = g(["default"]), a = g({
       auto_translate_members: !1,
       translate_model_key: "default",
       translate_all_model_key: "default"
@@ -141,7 +141,7 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
         n.value = (e == null ? void 0 : e.message) || "Failed to load translator settings";
       }
     }
-    P(t, (e) => {
+    D(t, (e) => {
       e && b();
     });
     async function y() {
@@ -162,10 +162,10 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
       }
     }
     return (e, l) => {
-      var o, r, B, k, x, T;
+      var o, r, B, k, T, x;
       const m = f("Button"), c = f("Message"), v = f("Select"), h = f("ToggleSwitch");
-      return ((r = (o = s.context) == null ? void 0 : o.plugin) == null ? void 0 : r.id) === "core-translator" ? (S(), I(
-        U,
+      return ((r = (o = s.context) == null ? void 0 : o.plugin) == null ? void 0 : r.id) === "core-translator" ? (V(), w(
+        N,
         { key: 0 },
         [
           p(m, {
@@ -175,23 +175,23 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
             outlined: !t.value,
             disabled: ((k = (B = s.context) == null ? void 0 : B.plugin) == null ? void 0 : k.state) !== "active",
             class: "btn-translator-settings-toggle",
-            onClick: l[0] || (l[0] = (V) => t.value = !t.value)
+            onClick: l[0] || (l[0] = (S) => t.value = !t.value)
           }, null, 8, ["label", "icon", "outlined", "disabled"]),
-          t.value && ((T = (x = s.context) == null ? void 0 : x.plugin) == null ? void 0 : T.state) === "active" ? (S(), I("div", G, [
-            n.value ? (S(), A(c, {
+          t.value && ((x = (T = s.context) == null ? void 0 : T.plugin) == null ? void 0 : x.state) === "active" ? (V(), w("div", G, [
+            n.value ? (V(), A(c, {
               key: 0,
               severity: "error"
             }, {
-              default: F(() => [
-                M(
-                  $(n.value),
+              default: $(() => [
+                E(
+                  M(n.value),
                   1
                   /* TEXT */
                 )
               ]),
               _: 1
               /* STABLE */
-            })) : w("v-if", !0),
+            })) : I("v-if", !0),
             u("div", J, [
               u("div", null, [
                 l[4] || (l[4] = u(
@@ -205,7 +205,7 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
                   inputId: "translator-single-model-key",
                   "aria-label": "Single recipe translation model key",
                   modelValue: a.value.translate_model_key,
-                  "onUpdate:modelValue": l[1] || (l[1] = (V) => a.value.translate_model_key = V),
+                  "onUpdate:modelValue": l[1] || (l[1] = (S) => a.value.translate_model_key = S),
                   options: C(a.value.translate_model_key),
                   optionLabel: "label",
                   optionValue: "value",
@@ -224,18 +224,18 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
                   inputId: "translator-bulk-model-key",
                   "aria-label": "Bulk translation model key",
                   modelValue: a.value.translate_all_model_key,
-                  "onUpdate:modelValue": l[2] || (l[2] = (V) => a.value.translate_all_model_key = V),
+                  "onUpdate:modelValue": l[2] || (l[2] = (S) => a.value.translate_all_model_key = S),
                   options: C(a.value.translate_all_model_key),
                   optionLabel: "label",
                   optionValue: "value",
                   fluid: ""
                 }, null, 8, ["modelValue", "options"])
               ]),
-              u("div", R, [
+              u("div", Q, [
                 p(h, {
                   inputId: "translator-auto-members",
                   modelValue: a.value.auto_translate_members,
-                  "onUpdate:modelValue": l[3] || (l[3] = (V) => a.value.auto_translate_members = V)
+                  "onUpdate:modelValue": l[3] || (l[3] = (S) => a.value.auto_translate_members = S)
                 }, null, 8, ["modelValue"]),
                 l[6] || (l[6] = u(
                   "label",
@@ -255,15 +255,15 @@ const z = { class: "translate-dialog" }, E = { class: "dialog-actions" }, L = /*
                 onClick: y
               }, null, 8, ["loading"])
             ])
-          ])) : w("v-if", !0)
+          ])) : I("v-if", !0)
         ],
         64
         /* STABLE_FRAGMENT */
-      )) : w("v-if", !0);
+      )) : I("v-if", !0);
     };
   }
-}), Q = /* @__PURE__ */ N(H, [["__scopeId", "data-v-690d9999"]]);
-function Y(s) {
+}), W = /* @__PURE__ */ j(H, [["__scopeId", "data-v-690d9999"]]);
+function Z(s) {
   s.intent.provider({
     hub: "recipe:actions",
     id: "ai-translate",
@@ -271,15 +271,15 @@ function Y(s) {
     kind: "ui",
     icon: "language",
     order: 30,
-    component: O,
+    component: R,
     isAvailable: (i) => {
       var t;
       return !!((t = i == null ? void 0 : i.recipe) != null && t.id);
     }
-  }), s.slot("plugin_manager.plugin.actions", Q, { order: 10 });
+  }), s.slot("plugin_manager.plugin.actions", W, { order: 10 });
 }
 export {
-  O as TranslateDialog,
-  Q as TranslatorPluginSettings,
-  Y as default
+  R as TranslateDialog,
+  W as TranslatorPluginSettings,
+  Z as default
 };

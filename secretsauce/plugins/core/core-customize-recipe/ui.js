@@ -1,6 +1,6 @@
-import { defineComponent as Z, resolveComponent as V, openBlock as i, createBlock as q, withCtx as D, createElementVNode as a, createCommentVNode as x, ref as B, watch as pe, createElementBlock as s, Fragment as w, renderList as E, normalizeClass as W, toDisplayString as h, withDirectives as he, vModelText as ye, createVNode as S, createTextVNode as P, nextTick as ke, computed as F, unref as U, onMounted as _e } from "vue";
-import { useSecretSauce as J } from "@secretsauce/ui";
-const ze = /* @__PURE__ */ Z({
+import { defineComponent as Z, resolveComponent as V, openBlock as i, createBlock as q, withCtx as D, createElementVNode as a, createCommentVNode as x, ref as A, watch as pe, createElementBlock as s, Fragment as w, renderList as j, normalizeClass as W, toDisplayString as h, withDirectives as he, vModelText as ye, createVNode as S, createTextVNode as U, nextTick as ke, computed as E, unref as P, onMounted as _e } from "vue";
+import { useSecretSauce as J, AI_REQUEST_TIMEOUT_MS as ze } from "@secretsauce/ui";
+const be = /* @__PURE__ */ Z({
   __name: "CustomizeDetailButton",
   props: {
     context: {}
@@ -54,14 +54,14 @@ const ze = /* @__PURE__ */ Z({
   for (const [y, r] of d)
     n[y] = r;
   return n;
-}, be = /* @__PURE__ */ H(ze, [["__scopeId", "data-v-f1ad3225"]]), xe = { class: "customize-chat-panel" }, Ce = { class: "shorthand-picker" }, Re = { class: "action-grid" }, $e = ["data-action-id", "disabled", "onClick"], Ie = { key: 0 }, Se = {
+}, xe = /* @__PURE__ */ H(be, [["__scopeId", "data-v-f1ad3225"]]), Ce = { class: "customize-chat-panel" }, Re = { class: "shorthand-picker" }, $e = { class: "action-grid" }, Ie = ["data-action-id", "disabled", "onClick"], Se = { key: 0 }, we = {
   key: 0,
   class: "chat-log",
   "aria-live": "polite"
-}, we = { class: "chat-role" }, Ae = { class: "chat-composer" }, Be = ["disabled"], Te = {
+}, Te = { class: "chat-role" }, Ae = { class: "chat-composer" }, Be = ["disabled"], Ve = {
   key: 3,
   class: "loading-state"
-}, Ve = /* @__PURE__ */ Z({
+}, Oe = /* @__PURE__ */ Z({
   __name: "CustomizeChatPanel",
   props: {
     recipe: {},
@@ -69,7 +69,7 @@ const ze = /* @__PURE__ */ Z({
   },
   emits: ["customized", "openSettings"],
   setup(e, { expose: d, emit: n }) {
-    const y = e, r = n, u = J(), k = B([]), _ = B(""), $ = B(""), A = B(null), I = B([]), v = B(!1), o = B(""), f = B(!1);
+    const y = e, r = n, u = J(), k = A([]), _ = A(""), $ = A(""), T = A(null), I = A([]), v = A(!1), o = A(""), f = A(!1);
     async function b() {
       o.value = "";
       try {
@@ -87,7 +87,7 @@ const ze = /* @__PURE__ */ Z({
     );
     async function c(m) {
       var C;
-      _.value = m.id, $.value = m.prompt || m.title || "", await ke(), (C = A.value) == null || C.focus();
+      _.value = m.id, $.value = m.prompt || m.title || "", await ke(), (C = T.value) == null || C.focus();
     }
     async function t() {
       const m = $.value.trim();
@@ -100,7 +100,7 @@ const ze = /* @__PURE__ */ Z({
           custom_prompt: m,
           messages: N,
           recipe: y.recipe
-        }, R = await u.api.post("/api/x/core-customize-recipe/customize", g);
+        }, R = await u.api.post("/api/x/core-customize-recipe/customize", g, { timeoutMs: ze });
         I.value.push({ role: "user", content: m }), R != null && R.adaptation_summary && I.value.push({ role: "assistant", content: R.adaptation_summary }), $.value = "", _.value = "", r("customized", R);
       } catch (g) {
         (g == null ? void 0 : g.code) === "unavailable" || (g == null ? void 0 : g.status) === 503 ? f.value = !0 : o.value = (g == null ? void 0 : g.message) || "Customization failed";
@@ -116,8 +116,8 @@ const ze = /* @__PURE__ */ Z({
     }
     return d({ clearHistory: z, selectShorthand: c, sendPrompt: t }), (m, C) => {
       const O = V("Button"), N = V("Message"), g = V("ProgressSpinner");
-      return i(), s("div", xe, [
-        a("div", Ce, [
+      return i(), s("div", Ce, [
+        a("div", Re, [
           C[2] || (C[2] = a(
             "label",
             { class: "shorthand-label" },
@@ -125,17 +125,17 @@ const ze = /* @__PURE__ */ Z({
             -1
             /* CACHED */
           )),
-          a("div", Re, [
+          a("div", $e, [
             (i(!0), s(
               w,
               null,
-              E(k.value, (R) => (i(), s("button", {
+              j(k.value, (R) => (i(), s("button", {
                 key: R.id,
                 type: "button",
                 class: W(["action-chip", { active: _.value === R.id }]),
                 "data-action-id": R.id,
                 disabled: v.value,
-                onClick: (T) => c(R)
+                onClick: (B) => c(R)
               }, [
                 a(
                   "strong",
@@ -146,31 +146,31 @@ const ze = /* @__PURE__ */ Z({
                 ),
                 R.description ? (i(), s(
                   "small",
-                  Ie,
+                  Se,
                   h(R.description),
                   1
                   /* TEXT */
                 )) : x("v-if", !0)
-              ], 10, $e))),
+              ], 10, Ie))),
               128
               /* KEYED_FRAGMENT */
             ))
           ])
         ]),
-        I.value.length ? (i(), s("div", Se, [
+        I.value.length ? (i(), s("div", we, [
           (i(!0), s(
             w,
             null,
-            E(I.value, (R, T) => (i(), s(
+            j(I.value, (R, B) => (i(), s(
               "div",
               {
-                key: T,
+                key: B,
                 class: W(["chat-bubble", `chat-bubble-${R.role}`])
               },
               [
                 a(
                   "span",
-                  we,
+                  Te,
                   h(R.role === "user" ? "You" : "Chef AI"),
                   1
                   /* TEXT */
@@ -193,7 +193,7 @@ const ze = /* @__PURE__ */ Z({
         a("div", Ae, [
           he(a("textarea", {
             ref_key: "chatInputEl",
-            ref: A,
+            ref: T,
             "onUpdate:modelValue": C[0] || (C[0] = (R) => $.value = R),
             class: "chat-input",
             rows: "2",
@@ -217,7 +217,7 @@ const ze = /* @__PURE__ */ Z({
           severity: "warn"
         }, {
           default: D(() => [
-            C[3] || (C[3] = P(
+            C[3] || (C[3] = U(
               " AI isn’t set up yet. ",
               -1
               /* CACHED */
@@ -236,7 +236,7 @@ const ze = /* @__PURE__ */ Z({
           severity: "error"
         }, {
           default: D(() => [
-            P(
+            U(
               h(o.value),
               1
               /* TEXT */
@@ -245,7 +245,7 @@ const ze = /* @__PURE__ */ Z({
           _: 1
           /* STABLE */
         })) : x("v-if", !0),
-        v.value ? (i(), s("div", Te, [
+        v.value ? (i(), s("div", Ve, [
           S(g, { style: { width: "2rem", height: "2rem" } }),
           C[4] || (C[4] = a(
             "p",
@@ -258,8 +258,8 @@ const ze = /* @__PURE__ */ Z({
       ]);
     };
   }
-}), ve = /* @__PURE__ */ H(Ve, [["__scopeId", "data-v-4245684b"]]);
-function Q(e) {
+}), ve = /* @__PURE__ */ H(Oe, [["__scopeId", "data-v-a2fc794a"]]);
+function K(e) {
   return (e || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "");
 }
 function G(e, d = 1) {
@@ -292,37 +292,37 @@ function X(e, d) {
   for (let f = k - 1; f >= 0; f--)
     for (let b = _ - 1; b >= 0; b--)
       r[f] === u[b] ? $[f][b] = 1 + $[f + 1][b + 1] : $[f][b] = Math.max($[f + 1][b], $[f][b + 1]);
-  const A = [];
+  const T = [];
   let I = 0, v = 0;
   for (; I < k && v < _; )
-    r[I] === u[v] ? (A.push({ type: "same", word: r[I] }), I++, v++) : $[I + 1][v] >= $[I][v + 1] ? (A.push({ type: "removed", word: r[I] }), I++) : (A.push({ type: "added", word: u[v] }), v++);
+    r[I] === u[v] ? (T.push({ type: "same", word: r[I] }), I++, v++) : $[I + 1][v] >= $[I][v + 1] ? (T.push({ type: "removed", word: r[I] }), I++) : (T.push({ type: "added", word: u[v] }), v++);
   for (; I < k; )
-    A.push({ type: "removed", word: r[I++] });
+    T.push({ type: "removed", word: r[I++] });
   for (; v < _; )
-    A.push({ type: "added", word: u[v++] });
+    T.push({ type: "added", word: u[v++] });
   const o = [];
-  for (const f of A) {
+  for (const f of T) {
     const b = o[o.length - 1];
     b && b.type === f.type ? b.text += ` ${f.word}` : o.push({ type: f.type, text: f.word });
   }
   return o;
 }
-function Oe(e = [], d = []) {
+function Me(e = [], d = []) {
   var f, b, c;
   const n = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Map();
   let u = -1;
   for (let t = 0; t < d.length; t++) {
-    const l = Q((f = d[t]) == null ? void 0 : f.name);
+    const l = K((f = d[t]) == null ? void 0 : f.name);
     if (!l) continue;
     let z = -1;
     for (let m = u + 1; m < e.length; m++)
-      if (!n.has(m) && Q((b = e[m]) == null ? void 0 : b.name) === l) {
+      if (!n.has(m) && K((b = e[m]) == null ? void 0 : b.name) === l) {
         z = m;
         break;
       }
     if (z === -1) {
       for (let m = 0; m < e.length; m++)
-        if (!n.has(m) && Q((c = e[m]) == null ? void 0 : c.name) === l) {
+        if (!n.has(m) && K((c = e[m]) == null ? void 0 : c.name) === l) {
           z = m;
           break;
         }
@@ -336,7 +336,7 @@ function Oe(e = [], d = []) {
     l !== void 0 && l > _ && (k.push({ oIdx: l, cIdx: t }), _ = l);
   }
   const $ = [];
-  function A(t, l) {
+  function T(t, l) {
     const z = Number((t == null ? void 0 : t.quantity) ?? 0) !== Number((l == null ? void 0 : l.quantity) ?? 0) || Number((t == null ? void 0 : t.quantity_max) ?? 0) !== Number((l == null ? void 0 : l.quantity_max) ?? 0) || ((t == null ? void 0 : t.unit) || "") !== ((l == null ? void 0 : l.unit) || ""), m = ((t == null ? void 0 : t.notes) || "").trim() !== ((l == null ? void 0 : l.notes) || "").trim();
     return z || m ? {
       kind: "modified",
@@ -358,11 +358,11 @@ function Oe(e = [], d = []) {
     for (let g = z; g < m; g++) O.push(g);
     const N = Math.min(C.length, O.length);
     for (let g = 0; g < N; g++) {
-      const R = e[C[g]], T = d[O[g]];
-      Q(R == null ? void 0 : R.name) === Q(T == null ? void 0 : T.name) ? $.push(A(R, T)) : $.push({
+      const R = e[C[g]], B = d[O[g]];
+      K(R == null ? void 0 : R.name) === K(B == null ? void 0 : B.name) ? $.push(T(R, B)) : $.push({
         kind: "substituted",
         original: R,
-        customized: T
+        customized: B
       });
     }
     for (let g = N; g < C.length; g++)
@@ -378,85 +378,85 @@ function Oe(e = [], d = []) {
   }
   let v = 0, o = 0;
   for (const t of k)
-    I(v, t.oIdx, o, t.cIdx), $.push(A(e[t.oIdx], d[t.cIdx])), v = t.oIdx + 1, o = t.cIdx + 1;
+    I(v, t.oIdx, o, t.cIdx), $.push(T(e[t.oIdx], d[t.cIdx])), v = t.oIdx + 1, o = t.cIdx + 1;
   return I(v, e.length, o, d.length), $;
 }
-const Me = { class: "customized-recipe-preview" }, Ne = {
+const Ne = { class: "customized-recipe-preview" }, Ue = {
   key: 0,
   class: "adaptation-summary"
-}, Pe = { class: "preview-header" }, Ue = { class: "preview-title" }, De = {
+}, Pe = { class: "preview-header" }, De = { class: "preview-title" }, qe = {
   key: 0,
   class: "diff-removed"
-}, qe = {
+}, Ee = {
   key: 1,
   class: "diff-added"
 }, Fe = { key: 2 }, je = {
   key: 0,
   class: "preview-description"
-}, Ee = {
-  key: 0,
-  class: "diff-removed"
 }, Ze = {
-  key: 1,
-  class: "diff-added"
-}, He = { key: 2 }, Ge = { class: "meta-badges" }, Ke = { class: "meta-badge" }, Qe = { class: "diff-removed" }, We = { class: "diff-added" }, Ye = { key: 1 }, Je = {
-  key: 0,
-  class: "meta-badge"
-}, Xe = {
   key: 0,
   class: "diff-removed"
+}, He = {
+  key: 1,
+  class: "diff-added"
+}, Ge = { key: 2 }, Qe = { class: "meta-badges" }, Ke = { class: "meta-badge" }, We = { class: "diff-removed" }, Ye = { class: "diff-added" }, Je = { key: 1 }, Xe = {
+  key: 0,
+  class: "meta-badge"
 }, Le = {
+  key: 0,
+  class: "diff-removed"
+}, et = {
   key: 1,
   class: "diff-added"
-}, et = { key: 1 }, tt = {
+}, tt = { key: 1 }, it = {
   key: 1,
   class: "meta-badge"
-}, it = {
-  key: 0,
-  class: "diff-removed"
 }, nt = {
-  key: 1,
-  class: "diff-added"
-}, st = { key: 1 }, ot = { class: "content-grid" }, at = { class: "ingredients-section" }, lt = { class: "ingredient-checklist" }, ct = ["for"], ut = {
-  key: 0,
-  class: "notes"
-}, dt = {
   key: 0,
   class: "diff-removed"
+}, st = {
+  key: 1,
+  class: "diff-added"
+}, ot = { key: 1 }, at = { class: "content-grid" }, lt = { class: "ingredients-section" }, ct = { class: "ingredient-checklist" }, ut = ["for"], dt = {
+  key: 0,
+  class: "notes"
 }, rt = {
-  key: 1,
-  class: "diff-added"
-}, mt = { key: 1 }, pt = {
   key: 0,
   class: "diff-removed"
-}, vt = {
+}, mt = {
   key: 1,
   class: "diff-added"
+}, pt = { key: 1 }, vt = {
+  key: 0,
+  class: "diff-removed"
 }, ft = {
+  key: 1,
+  class: "diff-added"
+}, gt = {
   key: 3,
   class: "notes"
-}, gt = { class: "diff-removed" }, ht = { class: "diff-added" }, yt = {
+}, ht = { class: "diff-removed" }, yt = { class: "diff-added" }, kt = {
   key: 3,
   class: "diff-removed"
-}, kt = {
+}, _t = {
   key: 4,
   class: "diff-added"
-}, _t = { class: "steps-section" }, zt = { class: "steps-list" }, bt = {
+}, zt = { class: "steps-section" }, bt = { class: "steps-list" }, xt = {
   key: 0,
   class: "diff-removed"
-}, xt = {
+}, Ct = {
   key: 1,
   class: "diff-added"
-}, Ct = { key: 2 }, Rt = {
+}, Rt = { key: 2 }, $t = {
   key: 0,
   class: "step-timers"
-}, $t = {
+}, It = {
   key: 0,
   class: "diff-removed"
-}, It = {
+}, St = {
   key: 1,
   class: "diff-added"
-}, St = /* @__PURE__ */ Z({
+}, wt = /* @__PURE__ */ Z({
   __name: "CustomizedRecipePreview",
   props: {
     originalRecipe: {},
@@ -467,31 +467,31 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
   },
   emits: ["update:checkedIngredients"],
   setup(e, { emit: d }) {
-    const n = e, y = d, r = F(() => {
+    const n = e, y = d, r = E(() => {
       var v;
       return n.currentServings ? n.currentServings / (((v = n.originalRecipe) == null ? void 0 : v.servings) || 1) : 1;
-    }), u = F(() => {
+    }), u = E(() => {
       var v;
       return n.currentServings ? n.currentServings / (((v = n.customizedRecipe) == null ? void 0 : v.servings) || 1) : 1;
-    }), k = F(
+    }), k = E(
       () => {
         var v, o;
         return X(((v = n.originalRecipe) == null ? void 0 : v.title) || "", ((o = n.customizedRecipe) == null ? void 0 : o.title) || "");
       }
-    ), _ = F(
+    ), _ = E(
       () => {
         var v, o;
         return X(((v = n.originalRecipe) == null ? void 0 : v.description) || "", ((o = n.customizedRecipe) == null ? void 0 : o.description) || "");
       }
-    ), $ = F(
+    ), $ = E(
       () => {
         var v, o;
-        return Oe(
+        return Me(
           ((v = n.originalRecipe) == null ? void 0 : v.ingredients) || [],
           ((o = n.customizedRecipe) == null ? void 0 : o.ingredients) || []
         );
       }
-    ), A = F(() => {
+    ), T = E(() => {
       var c, t;
       const v = ((c = n.originalRecipe) == null ? void 0 : c.steps) || [], o = ((t = n.customizedRecipe) == null ? void 0 : t.steps) || [], f = Math.max(v.length, o.length), b = [];
       for (let l = 0; l < f; l++) {
@@ -520,10 +520,10 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       y("update:checkedIngredients", f);
     }
     return (v, o) => {
-      var c, t, l, z, m, C, O, N, g, R, T, L, ee, te, ie, ne, se, oe, ae;
+      var c, t, l, z, m, C, O, N, g, R, B, L, ee, te, ie, ne, se, oe, ae;
       const f = V("Checkbox"), b = V("Tag");
-      return i(), s("div", Me, [
-        (c = e.customizedRecipe) != null && c.adaptation_summary ? (i(), s("div", Ne, [
+      return i(), s("div", Ne, [
+        (c = e.customizedRecipe) != null && c.adaptation_summary ? (i(), s("div", Ue, [
           o[1] || (o[1] = a(
             "i",
             {
@@ -552,23 +552,23 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           ])
         ])) : x("v-if", !0),
         a("div", Pe, [
-          a("h2", Ue, [
+          a("h2", De, [
             (i(!0), s(
               w,
               null,
-              E(k.value, (p, M) => (i(), s(
+              j(k.value, (p, M) => (i(), s(
                 w,
                 { key: M },
                 [
                   p.type === "removed" ? (i(), s(
                     "s",
-                    De,
+                    qe,
                     h(p.text),
                     1
                     /* TEXT */
                   )) : p.type === "added" ? (i(), s(
                     "span",
-                    qe,
+                    Ee,
                     h(p.text),
                     1
                     /* TEXT */
@@ -583,7 +583,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     w,
                     { key: 3 },
                     [
-                      P(h(" "))
+                      U(h(" "))
                     ],
                     64
                     /* STABLE_FRAGMENT */
@@ -600,25 +600,25 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             (i(!0), s(
               w,
               null,
-              E(_.value, (p, M) => (i(), s(
+              j(_.value, (p, M) => (i(), s(
                 w,
                 { key: M },
                 [
                   p.type === "removed" ? (i(), s(
                     "s",
-                    Ee,
+                    Ze,
                     h(p.text),
                     1
                     /* TEXT */
                   )) : p.type === "added" ? (i(), s(
                     "span",
-                    Ze,
+                    He,
                     h(p.text),
                     1
                     /* TEXT */
                   )) : (i(), s(
                     "span",
-                    He,
+                    Ge,
                     h(p.text),
                     1
                     /* TEXT */
@@ -627,7 +627,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     w,
                     { key: 3 },
                     [
-                      P(h(" "))
+                      U(h(" "))
                     ],
                     64
                     /* STABLE_FRAGMENT */
@@ -640,7 +640,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               /* KEYED_FRAGMENT */
             ))
           ])) : x("v-if", !0),
-          a("div", Ge, [
+          a("div", Qe, [
             a("span", Ke, [
               o[2] || (o[2] = a(
                 "strong",
@@ -655,14 +655,14 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 [
                   a(
                     "s",
-                    Qe,
+                    We,
                     h(e.originalRecipe.servings),
                     1
                     /* TEXT */
                   ),
                   a(
                     "span",
-                    We,
+                    Ye,
                     h(e.customizedRecipe.servings),
                     1
                     /* TEXT */
@@ -672,13 +672,13 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 /* STABLE_FRAGMENT */
               )) : (i(), s(
                 "span",
-                Ye,
+                Je,
                 h(((z = e.customizedRecipe) == null ? void 0 : z.servings) ?? ((m = e.originalRecipe) == null ? void 0 : m.servings) ?? 2),
                 1
                 /* TEXT */
               ))
             ]),
-            ((C = e.originalRecipe) == null ? void 0 : C.prep_time_minutes) != null || ((O = e.customizedRecipe) == null ? void 0 : O.prep_time_minutes) != null ? (i(), s("span", Je, [
+            ((C = e.originalRecipe) == null ? void 0 : C.prep_time_minutes) != null || ((O = e.customizedRecipe) == null ? void 0 : O.prep_time_minutes) != null ? (i(), s("span", Xe, [
               o[3] || (o[3] = a(
                 "strong",
                 null,
@@ -692,14 +692,14 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 [
                   ((R = e.originalRecipe) == null ? void 0 : R.prep_time_minutes) != null ? (i(), s(
                     "s",
-                    Xe,
+                    Le,
                     h(e.originalRecipe.prep_time_minutes) + " min",
                     1
                     /* TEXT */
                   )) : x("v-if", !0),
-                  ((T = e.customizedRecipe) == null ? void 0 : T.prep_time_minutes) != null ? (i(), s(
+                  ((B = e.customizedRecipe) == null ? void 0 : B.prep_time_minutes) != null ? (i(), s(
                     "span",
-                    Le,
+                    et,
                     h(e.customizedRecipe.prep_time_minutes) + " min",
                     1
                     /* TEXT */
@@ -709,13 +709,13 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 /* STABLE_FRAGMENT */
               )) : (i(), s(
                 "span",
-                et,
+                tt,
                 h((L = e.customizedRecipe) == null ? void 0 : L.prep_time_minutes) + " min",
                 1
                 /* TEXT */
               ))
             ])) : x("v-if", !0),
-            ((ee = e.originalRecipe) == null ? void 0 : ee.cook_time_minutes) != null || ((te = e.customizedRecipe) == null ? void 0 : te.cook_time_minutes) != null ? (i(), s("span", tt, [
+            ((ee = e.originalRecipe) == null ? void 0 : ee.cook_time_minutes) != null || ((te = e.customizedRecipe) == null ? void 0 : te.cook_time_minutes) != null ? (i(), s("span", it, [
               o[4] || (o[4] = a(
                 "strong",
                 null,
@@ -729,14 +729,14 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 [
                   ((se = e.originalRecipe) == null ? void 0 : se.cook_time_minutes) != null ? (i(), s(
                     "s",
-                    it,
+                    nt,
                     h(e.originalRecipe.cook_time_minutes) + " min",
                     1
                     /* TEXT */
                   )) : x("v-if", !0),
                   ((oe = e.customizedRecipe) == null ? void 0 : oe.cook_time_minutes) != null ? (i(), s(
                     "span",
-                    nt,
+                    st,
                     h(e.customizedRecipe.cook_time_minutes) + " min",
                     1
                     /* TEXT */
@@ -746,7 +746,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 /* STABLE_FRAGMENT */
               )) : (i(), s(
                 "span",
-                st,
+                ot,
                 h((ae = e.customizedRecipe) == null ? void 0 : ae.cook_time_minutes) + " min",
                 1
                 /* TEXT */
@@ -754,8 +754,8 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             ])) : x("v-if", !0)
           ])
         ]),
-        a("div", ot, [
-          a("section", at, [
+        a("div", at, [
+          a("section", lt, [
             o[6] || (o[6] = a(
               "h3",
               null,
@@ -763,12 +763,12 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               -1
               /* CACHED */
             )),
-            a("ul", lt, [
+            a("ul", ct, [
               (i(!0), s(
                 w,
                 null,
-                E($.value, (p, M) => {
-                  var j, K, le, ce, ue, de, re, me;
+                j($.value, (p, M) => {
+                  var F, Q, le, ce, ue, de, re, me;
                   return i(), s(
                     "li",
                     {
@@ -779,14 +779,14 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                       e.interactiveCheckboxes ? (i(), q(f, {
                         key: 0,
                         inputId: `cust-ingredient-${M}`,
-                        modelValue: !!((j = e.checkedIngredients) != null && j[M]),
+                        modelValue: !!((F = e.checkedIngredients) != null && F[M]),
                         disabled: p.kind === "removed",
                         binary: "",
                         "onUpdate:modelValue": (ge) => I(M, ge)
                       }, null, 8, ["inputId", "modelValue", "disabled", "onUpdate:modelValue"])) : x("v-if", !0),
                       a("label", {
                         for: e.interactiveCheckboxes ? `cust-ingredient-${M}` : void 0,
-                        class: W({ struck: e.interactiveCheckboxes && ((K = e.checkedIngredients) == null ? void 0 : K[M]) })
+                        class: W({ struck: e.interactiveCheckboxes && ((Q = e.checkedIngredients) == null ? void 0 : Q[M]) })
                       }, [
                         p.kind === "unchanged" ? (i(), s(
                           w,
@@ -795,18 +795,18 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                             a(
                               "strong",
                               null,
-                              h(U(G)(p.customized, u.value)),
+                              h(P(G)(p.customized, u.value)),
                               1
                               /* TEXT */
                             ),
-                            P(
+                            U(
                               " " + h((le = p.customized) == null ? void 0 : le.name) + " ",
                               1
                               /* TEXT */
                             ),
                             (ce = p.customized) != null && ce.notes ? (i(), s(
                               "span",
-                              ut,
+                              dt,
                               " (" + h(p.customized.notes) + ")",
                               1
                               /* TEXT */
@@ -822,17 +822,17 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                               w,
                               { key: 0 },
                               [
-                                U(G)(p.original, r.value) ? (i(), s(
+                                P(G)(p.original, r.value) ? (i(), s(
                                   "s",
-                                  dt,
-                                  h(U(G)(p.original, r.value)),
+                                  rt,
+                                  h(P(G)(p.original, r.value)),
                                   1
                                   /* TEXT */
                                 )) : x("v-if", !0),
-                                U(G)(p.customized, u.value) ? (i(), s(
+                                P(G)(p.customized, u.value) ? (i(), s(
                                   "span",
-                                  rt,
-                                  h(U(G)(p.customized, u.value)),
+                                  mt,
+                                  h(P(G)(p.customized, u.value)),
                                   1
                                   /* TEXT */
                                 )) : x("v-if", !0)
@@ -841,12 +841,12 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                               /* STABLE_FRAGMENT */
                             )) : (i(), s(
                               "strong",
-                              mt,
-                              h(U(G)(p.customized, u.value)),
+                              pt,
+                              h(P(G)(p.customized, u.value)),
                               1
                               /* TEXT */
                             )),
-                            P(
+                            U(
                               " " + h(" ") + h((ue = p.customized) == null ? void 0 : ue.name) + " ",
                               1
                               /* TEXT */
@@ -857,14 +857,14 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                               [
                                 (de = p.original) != null && de.notes ? (i(), s(
                                   "s",
-                                  pt,
+                                  vt,
                                   " (" + h(p.original.notes) + ")",
                                   1
                                   /* TEXT */
                                 )) : x("v-if", !0),
                                 (re = p.customized) != null && re.notes ? (i(), s(
                                   "span",
-                                  vt,
+                                  ft,
                                   " (" + h(p.customized.notes) + ")",
                                   1
                                   /* TEXT */
@@ -874,7 +874,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                               /* STABLE_FRAGMENT */
                             )) : (me = p.customized) != null && me.notes ? (i(), s(
                               "span",
-                              ft,
+                              gt,
                               " (" + h(p.customized.notes) + ")",
                               1
                               /* TEXT */
@@ -888,20 +888,20 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                           [
                             a(
                               "s",
-                              gt,
-                              h(U(Y)(p.original, r.value)),
+                              ht,
+                              h(P(Y)(p.original, r.value)),
                               1
                               /* TEXT */
                             ),
-                            o[5] || (o[5] = P(
+                            o[5] || (o[5] = U(
                               " " + h(" ") + " ",
                               -1
                               /* CACHED */
                             )),
                             a(
                               "span",
-                              ht,
-                              h(U(Y)(p.customized, u.value)),
+                              yt,
+                              h(P(Y)(p.customized, u.value)),
                               1
                               /* TEXT */
                             )
@@ -910,18 +910,18 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                           /* STABLE_FRAGMENT */
                         )) : p.kind === "removed" ? (i(), s(
                           "s",
-                          yt,
-                          h(U(Y)(p.original, r.value)),
+                          kt,
+                          h(P(Y)(p.original, r.value)),
                           1
                           /* TEXT */
                         )) : p.kind === "added" ? (i(), s(
                           "span",
-                          kt,
-                          h(U(Y)(p.customized, u.value)),
+                          _t,
+                          h(P(Y)(p.customized, u.value)),
                           1
                           /* TEXT */
                         )) : x("v-if", !0)
-                      ], 10, ct)
+                      ], 10, ut)
                     ],
                     2
                     /* CLASS */
@@ -932,7 +932,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               ))
             ])
           ]),
-          a("section", _t, [
+          a("section", zt, [
             o[7] || (o[7] = a(
               "h3",
               null,
@@ -940,11 +940,11 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               -1
               /* CACHED */
             )),
-            a("ol", zt, [
+            a("ol", bt, [
               (i(!0), s(
                 w,
                 null,
-                E(A.value, (p, M) => (i(), s(
+                j(T.value, (p, M) => (i(), s(
                   "li",
                   {
                     key: M,
@@ -955,34 +955,34 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                       (i(!0), s(
                         w,
                         null,
-                        E(p.segments, (j, K) => (i(), s(
+                        j(p.segments, (F, Q) => (i(), s(
                           w,
-                          { key: K },
+                          { key: Q },
                           [
-                            j.type === "removed" ? (i(), s(
+                            F.type === "removed" ? (i(), s(
                               "s",
-                              bt,
-                              h(j.text),
+                              xt,
+                              h(F.text),
                               1
                               /* TEXT */
-                            )) : j.type === "added" ? (i(), s(
+                            )) : F.type === "added" ? (i(), s(
                               "span",
-                              xt,
-                              h(j.text),
+                              Ct,
+                              h(F.text),
                               1
                               /* TEXT */
                             )) : (i(), s(
                               "span",
-                              Ct,
-                              h(j.text),
+                              Rt,
+                              h(F.text),
                               1
                               /* TEXT */
                             )),
-                            K < p.segments.length - 1 ? (i(), s(
+                            Q < p.segments.length - 1 ? (i(), s(
                               w,
                               { key: 3 },
                               [
-                                P(h(" "))
+                                U(h(" "))
                               ],
                               64
                               /* STABLE_FRAGMENT */
@@ -995,21 +995,21 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                         /* KEYED_FRAGMENT */
                       ))
                     ]),
-                    p.origTimer != null || p.custTimer != null ? (i(), s("div", Rt, [
+                    p.origTimer != null || p.custTimer != null ? (i(), s("div", $t, [
                       p.origTimer !== p.custTimer ? (i(), s(
                         w,
                         { key: 0 },
                         [
                           p.origTimer != null ? (i(), s(
                             "s",
-                            $t,
+                            It,
                             h(p.origTimer) + " min",
                             1
                             /* TEXT */
                           )) : x("v-if", !0),
                           p.custTimer != null ? (i(), s(
                             "span",
-                            It,
+                            St,
                             h(p.custTimer) + " min",
                             1
                             /* TEXT */
@@ -1037,19 +1037,19 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), fe = /* @__PURE__ */ H(St, [["__scopeId", "data-v-41d576fc"]]), wt = {
+}), fe = /* @__PURE__ */ H(wt, [["__scopeId", "data-v-8720e8a6"]]), Tt = {
   key: 0,
   class: "customize-detail-panel"
 }, At = {
   key: 0,
   class: "chat-drawer-card"
-}, Bt = { class: "chat-drawer-header" }, Tt = { class: "customized-version-bar" }, Vt = { class: "version-actions" }, Ot = /* @__PURE__ */ Z({
+}, Bt = { class: "chat-drawer-header" }, Vt = { class: "customized-version-bar" }, Ot = { class: "version-actions" }, Mt = /* @__PURE__ */ Z({
   __name: "CustomizeDetailPanel",
   props: {
     context: {}
   },
   setup(e) {
-    const d = e, n = J(), y = B(!1), r = B(""), u = B(null), k = F(() => {
+    const d = e, n = J(), y = A(!1), r = A(""), u = A(null), k = E(() => {
       var o, f;
       return ((o = d.context) == null ? void 0 : o.customizedRecipe) || ((f = d.context) == null ? void 0 : f.recipe);
     });
@@ -1060,7 +1060,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       var o;
       r.value = "", (o = u.value) == null || o.clearHistory(), d.context.resetCustomization();
     }
-    function A() {
+    function T() {
       var o;
       d.context.setCustomizeOpen(!1), (o = n.navigate) == null || o.call(n, "/settings?section=core-ai-provider");
     }
@@ -1107,7 +1107,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
     return (o, f) => {
       var t, l;
       const b = V("Button"), c = V("Message");
-      return (t = e.context) != null && t.customizeOpen || (l = e.context) != null && l.customizedRecipe ? (i(), s("div", wt, [
+      return (t = e.context) != null && t.customizeOpen || (l = e.context) != null && l.customizedRecipe ? (i(), s("div", Tt, [
         e.context.customizeOpen ? (i(), s("div", At, [
           a("div", Bt, [
             f[2] || (f[2] = a(
@@ -1132,7 +1132,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             recipe: k.value,
             active: e.context.customizeOpen,
             onCustomized: _,
-            onOpenSettings: A
+            onOpenSettings: T
           }, null, 8, ["recipe", "active"])
         ])) : x("v-if", !0),
         r.value ? (i(), q(c, {
@@ -1140,7 +1140,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           severity: "error"
         }, {
           default: D(() => [
-            P(
+            U(
               h(r.value),
               1
               /* TEXT */
@@ -1153,7 +1153,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           w,
           { key: 2 },
           [
-            a("div", Tt, [
+            a("div", Vt, [
               f[3] || (f[3] = a(
                 "span",
                 { class: "version-badge" },
@@ -1161,7 +1161,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                 -1
                 /* CACHED */
               )),
-              a("div", Vt, [
+              a("div", Ot, [
                 S(b, {
                   label: "Reset to Original",
                   icon: "pi pi-undo",
@@ -1209,10 +1209,10 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ])) : x("v-if", !0);
     };
   }
-}), Mt = /* @__PURE__ */ H(Ot, [["__scopeId", "data-v-943582d6"]]), Nt = { class: "dialog-content" }, Pt = { class: "dialog-actions" }, Ut = {
+}), Nt = /* @__PURE__ */ H(Mt, [["__scopeId", "data-v-1a933520"]]), Ut = { class: "dialog-content" }, Pt = { class: "dialog-actions" }, Dt = {
   key: 0,
   class: "commit-actions"
-}, Dt = /* @__PURE__ */ Z({
+}, qt = /* @__PURE__ */ Z({
   inheritAttrs: !1,
   __name: "CustomizeRecipeDialog",
   props: {
@@ -1221,7 +1221,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
   },
   emits: ["update:visible", "resolved"],
   setup(e, { emit: d }) {
-    const n = e, y = d, r = J(), u = B(null), k = B(!1), _ = B(""), $ = B(null), A = F(() => {
+    const n = e, y = d, r = J(), u = A(null), k = A(!1), _ = A(""), $ = A(null), T = E(() => {
       var c;
       return u.value || ((c = n.context) == null ? void 0 : c.recipe);
     });
@@ -1309,7 +1309,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               disabled: k.value,
               onClick: o
             }, null, 8, ["disabled"]),
-            u.value ? (i(), s("div", Ut, [
+            u.value ? (i(), s("div", Dt, [
               S(z, {
                 label: "Save as New Recipe",
                 icon: "pi pi-copy",
@@ -1329,11 +1329,11 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           ])
         ]),
         default: D(() => [
-          a("div", Nt, [
+          a("div", Ut, [
             S(ve, {
               ref_key: "chatRef",
               ref: $,
-              recipe: A.value,
+              recipe: T.value,
               active: n.visible,
               onCustomized: I,
               onOpenSettings: v
@@ -1343,7 +1343,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
               severity: "error"
             }, {
               default: D(() => [
-                P(
+                U(
                   h(_.value),
                   1
                   /* TEXT */
@@ -1364,13 +1364,13 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       }, 8, ["visible"]);
     };
   }
-}), qt = /* @__PURE__ */ H(Dt, [["__scopeId", "data-v-dabc3076"]]), Ft = { class: "customize-recipe-trigger-container" }, jt = /* @__PURE__ */ Z({
+}), Et = /* @__PURE__ */ H(qt, [["__scopeId", "data-v-dabc3076"]]), Ft = { class: "customize-recipe-trigger-container" }, jt = /* @__PURE__ */ Z({
   __name: "CustomizeRecipeButton",
   props: {
     context: {}
   },
   setup(e) {
-    const d = e, n = B(!1), y = F(() => {
+    const d = e, n = A(!1), y = E(() => {
       var u, k;
       const r = (u = d.context) == null ? void 0 : u.recipe;
       return !!(r && ((k = r.title) != null && k.trim() || r.ingredients && r.ingredients.length > 0));
@@ -1412,7 +1412,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           _: 1
           /* STABLE */
         }, 8, ["disabled"]),
-        S(qt, {
+        S(Et, {
           visible: n.value,
           "onUpdate:visible": u[1] || (u[1] = (_) => n.value = _),
           context: d.context
@@ -1420,21 +1420,21 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), Et = /* @__PURE__ */ H(jt, [["__scopeId", "data-v-4c6cb481"]]), Zt = { class: "customize-settings" }, Ht = { class: "settings-header" }, Gt = { class: "header-actions" }, Kt = { class: "model-key-row" }, Qt = {
+}), Zt = /* @__PURE__ */ H(jt, [["__scopeId", "data-v-4c6cb481"]]), Ht = { class: "customize-settings" }, Gt = { class: "settings-header" }, Qt = { class: "header-actions" }, Kt = { class: "model-key-row" }, Wt = {
   key: 1,
   class: "loading-state"
-}, Wt = {
+}, Yt = {
   key: 2,
   class: "actions-list"
-}, Yt = { class: "card-header" }, Jt = { class: "card-title-group" }, Xt = { class: "index-badge" }, Lt = { class: "card-tools" }, ei = { class: "card-body" }, ti = { class: "form-group" }, ii = { class: "form-group" }, ni = { class: "footer-actions" }, si = /* @__PURE__ */ Z({
+}, Jt = { class: "card-header" }, Xt = { class: "card-title-group" }, Lt = { class: "index-badge" }, ei = { class: "card-tools" }, ti = { class: "card-body" }, ii = { class: "form-group" }, ni = { class: "form-group" }, si = { class: "footer-actions" }, oi = /* @__PURE__ */ Z({
   __name: "CustomizeSettings",
   setup(e) {
-    const d = J(), n = B([]), y = B("default"), r = B(["default"]), u = B(!1), k = B(!1), _ = B("");
+    const d = J(), n = A([]), y = A("default"), r = A(["default"]), u = A(!1), k = A(!1), _ = A("");
     function $(c) {
       const t = r.value.length ? r.value : ["default"], l = t.map((z) => ({ value: z, label: z }));
       return c && !t.includes(c) && l.unshift({ value: c, label: `${c} (missing — uses default)` }), l;
     }
-    async function A() {
+    async function T() {
       u.value = !0, _.value = "";
       try {
         const [c, t, l] = await Promise.all([
@@ -1497,11 +1497,11 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       }
     }
     return _e(() => {
-      A();
+      T();
     }), (c, t) => {
       const l = V("Button"), z = V("Message"), m = V("Select"), C = V("ProgressSpinner"), O = V("InputText"), N = V("Textarea");
-      return i(), s("div", Zt, [
-        a("div", Ht, [
+      return i(), s("div", Ht, [
+        a("div", Gt, [
           t[1] || (t[1] = a(
             "div",
             null,
@@ -1512,7 +1512,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             -1
             /* CACHED */
           )),
-          a("div", Gt, [
+          a("div", Qt, [
             S(l, {
               label: "Reset to Defaults",
               icon: "pi pi-refresh",
@@ -1538,7 +1538,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
           severity: "error"
         }, {
           default: D(() => [
-            P(
+            U(
               h(_.value),
               1
               /* TEXT */
@@ -1567,35 +1567,35 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             fluid: ""
           }, null, 8, ["modelValue", "options"])
         ]),
-        u.value ? (i(), s("div", Qt, [
+        u.value ? (i(), s("div", Wt, [
           S(C, { style: { width: "2rem", height: "2rem" } })
-        ])) : (i(), s("div", Wt, [
+        ])) : (i(), s("div", Yt, [
           (i(!0), s(
             w,
             null,
-            E(n.value, (g, R) => (i(), s("div", {
+            j(n.value, (g, R) => (i(), s("div", {
               key: g.id,
               class: "action-card"
             }, [
-              a("div", Yt, [
-                a("div", Jt, [
+              a("div", Jt, [
+                a("div", Xt, [
                   a(
                     "span",
-                    Xt,
+                    Lt,
                     "#" + h(R + 1),
                     1
                     /* TEXT */
                   ),
                   S(O, {
                     modelValue: g.title,
-                    "onUpdate:modelValue": (T) => g.title = T,
+                    "onUpdate:modelValue": (B) => g.title = B,
                     placeholder: "Action Title",
                     class: "title-input",
                     size: "small",
                     fluid: ""
                   }, null, 8, ["modelValue", "onUpdate:modelValue"])
                 ]),
-                a("div", Lt, [
+                a("div", ei, [
                   S(l, {
                     icon: "pi pi-arrow-up",
                     text: "",
@@ -1604,7 +1604,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     class: "btn-move-up",
                     "aria-label": "Move up",
                     disabled: R === 0,
-                    onClick: (T) => I(R, -1)
+                    onClick: (B) => I(R, -1)
                   }, null, 8, ["disabled", "onClick"]),
                   S(l, {
                     icon: "pi pi-arrow-down",
@@ -1614,7 +1614,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     class: "btn-move-down",
                     "aria-label": "Move down",
                     disabled: R === n.value.length - 1,
-                    onClick: (T) => I(R, 1)
+                    onClick: (B) => I(R, 1)
                   }, null, 8, ["disabled", "onClick"]),
                   S(l, {
                     icon: "pi pi-trash",
@@ -1625,12 +1625,12 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                     class: "btn-remove-action",
                     "aria-label": "Remove action",
                     disabled: n.value.length <= 1,
-                    onClick: (T) => v(R)
+                    onClick: (B) => v(R)
                   }, null, 8, ["disabled", "onClick"])
                 ])
               ]),
-              a("div", ei, [
-                a("div", ti, [
+              a("div", ti, [
+                a("div", ii, [
                   t[3] || (t[3] = a(
                     "label",
                     null,
@@ -1640,13 +1640,13 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                   )),
                   S(O, {
                     modelValue: g.description,
-                    "onUpdate:modelValue": (T) => g.description = T,
+                    "onUpdate:modelValue": (B) => g.description = B,
                     placeholder: "Brief explanation shown on card",
                     fluid: "",
                     size: "small"
                   }, null, 8, ["modelValue", "onUpdate:modelValue"])
                 ]),
-                a("div", ii, [
+                a("div", ni, [
                   t[4] || (t[4] = a(
                     "label",
                     null,
@@ -1656,7 +1656,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
                   )),
                   S(N, {
                     modelValue: g.prompt,
-                    "onUpdate:modelValue": (T) => g.prompt = T,
+                    "onUpdate:modelValue": (B) => g.prompt = B,
                     placeholder: "Instruction given to AI...",
                     rows: "3",
                     fluid: "",
@@ -1669,7 +1669,7 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             /* KEYED_FRAGMENT */
           ))
         ])),
-        a("div", ni, [
+        a("div", si, [
           S(l, {
             label: "Save Actions",
             icon: "pi pi-check",
@@ -1683,22 +1683,22 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       ]);
     };
   }
-}), oi = /* @__PURE__ */ H(si, [["__scopeId", "data-v-8eaf9def"]]), ai = {
+}), ai = /* @__PURE__ */ H(oi, [["__scopeId", "data-v-40ee444b"]]), li = {
   key: 0,
   class: "customize-inline-settings"
-}, li = /* @__PURE__ */ Z({
+}, ci = /* @__PURE__ */ Z({
   inheritAttrs: !1,
   __name: "CustomizePluginSettings",
   props: {
     context: {}
   },
   setup(e) {
-    const d = B(!1);
+    const d = A(!1);
     function n() {
       d.value = !d.value;
     }
     return (y, r) => {
-      var k, _, $, A, I, v;
+      var k, _, $, T, I, v;
       const u = V("Button");
       return ((_ = (k = e.context) == null ? void 0 : k.plugin) == null ? void 0 : _.id) === "core-customize-recipe" ? (i(), s(
         w,
@@ -1709,12 +1709,12 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
             icon: d.value ? "pi pi-chevron-up" : "pi pi-cog",
             size: "small",
             outlined: !d.value,
-            disabled: ((A = ($ = e.context) == null ? void 0 : $.plugin) == null ? void 0 : A.state) !== "active",
+            disabled: ((T = ($ = e.context) == null ? void 0 : $.plugin) == null ? void 0 : T.state) !== "active",
             class: "btn-customize-settings-toggle",
             onClick: n
           }, null, 8, ["label", "icon", "outlined", "disabled"]),
-          d.value && ((v = (I = e.context) == null ? void 0 : I.plugin) == null ? void 0 : v.state) === "active" ? (i(), s("div", ai, [
-            S(oi)
+          d.value && ((v = (I = e.context) == null ? void 0 : I.plugin) == null ? void 0 : v.state) === "active" ? (i(), s("div", li, [
+            S(ai)
           ])) : x("v-if", !0)
         ],
         64
@@ -1722,18 +1722,18 @@ const Me = { class: "customized-recipe-preview" }, Ne = {
       )) : x("v-if", !0);
     };
   }
-}), ci = /* @__PURE__ */ H(li, [["__scopeId", "data-v-348a3bf5"]]);
-function ri(e) {
-  e.slot("recipe.detail.actions", be, { order: 10 }), e.slot("recipe.detail.customize", Mt, { order: 10 }), e.slot("recipe.edit.actions", Et, { order: 10 }), e.slot("plugin_manager.plugin.actions", ci, { order: 10 });
+}), ui = /* @__PURE__ */ H(ci, [["__scopeId", "data-v-348a3bf5"]]);
+function mi(e) {
+  e.slot("recipe.detail.actions", xe, { order: 10 }), e.slot("recipe.detail.customize", Nt, { order: 10 }), e.slot("recipe.edit.actions", Zt, { order: 10 }), e.slot("plugin_manager.plugin.actions", ui, { order: 10 });
 }
 export {
   ve as CustomizeChatPanel,
-  be as CustomizeDetailButton,
-  Mt as CustomizeDetailPanel,
-  ci as CustomizePluginSettings,
-  Et as CustomizeRecipeButton,
-  qt as CustomizeRecipeDialog,
-  oi as CustomizeSettings,
+  xe as CustomizeDetailButton,
+  Nt as CustomizeDetailPanel,
+  ui as CustomizePluginSettings,
+  Zt as CustomizeRecipeButton,
+  Et as CustomizeRecipeDialog,
+  ai as CustomizeSettings,
   fe as CustomizedRecipePreview,
-  ri as default
+  mi as default
 };

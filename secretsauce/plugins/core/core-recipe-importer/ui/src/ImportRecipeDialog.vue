@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useSecretSauce } from '@secretsauce/ui'
+import { AI_REQUEST_TIMEOUT_MS, useSecretSauce } from '@secretsauce/ui'
 
 defineOptions({ inheritAttrs: false })
 defineProps<{ context?: unknown }>()
@@ -56,7 +56,7 @@ async function extract() {
   try {
     const source = mode.value === 'photo' ? 'image' : mode.value
     const body = source === 'url' ? { url: url.value.trim() } : source === 'text' ? { text: text.value.trim() } : { image_base64: photo.value, mime_type: mime.value }
-    draft.value = await ss.api.post(`/api/x/core-recipe-importer/parse-${source}`, { ...body, auto_save: false })
+    draft.value = await ss.api.post(`/api/x/core-recipe-importer/parse-${source}`, { ...body, auto_save: false }, { timeoutMs: AI_REQUEST_TIMEOUT_MS })
     resetDraftSource(draft.value?.source)
   } catch (failure) { showFailure(failure) }
   finally { extracting.value = false }

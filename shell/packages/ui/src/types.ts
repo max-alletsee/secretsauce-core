@@ -50,9 +50,12 @@ export interface RouteDef {
   nav?: { label: string; icon?: string; order: number }
 }
 
+// Two AI Calls at the server's 90 s limit (AI_CALL_TIMEOUT_SECONDS): the meal planner may retry once.
+export const AI_REQUEST_TIMEOUT_MS = 200_000
+
 export interface ApiClient {
   get<T>(path: string, query?: Record<string, string | number | boolean | string[]>): Promise<T>
-  post<T>(path: string, body?: unknown): Promise<T>
+  post<T>(path: string, body?: unknown, options?: { timeoutMs?: number }): Promise<T>
   patch<T>(path: string, body: unknown): Promise<T>
   put<T>(path: string, body: unknown): Promise<T>
   delete(path: string, query?: Record<string, string | number>): Promise<void>

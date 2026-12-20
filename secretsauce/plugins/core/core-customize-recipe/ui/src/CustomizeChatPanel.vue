@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { useSecretSauce } from '@secretsauce/ui'
+import { AI_REQUEST_TIMEOUT_MS, useSecretSauce } from '@secretsauce/ui'
 
 export interface ChatTurn {
   role: 'user' | 'assistant'
@@ -76,7 +76,7 @@ async function sendPrompt() {
       messages: priorMessages,
       recipe: props.recipe,
     }
-    const result = await ss.api.post<any>('/api/x/core-customize-recipe/customize', payload)
+    const result = await ss.api.post<any>('/api/x/core-customize-recipe/customize', payload, { timeoutMs: AI_REQUEST_TIMEOUT_MS })
     messages.value.push({ role: 'user', content: text })
     if (result?.adaptation_summary) {
       messages.value.push({ role: 'assistant', content: result.adaptation_summary })

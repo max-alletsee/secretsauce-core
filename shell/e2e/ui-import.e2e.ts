@@ -47,6 +47,31 @@ test('Photo reads real file bytes and sends base64 and MIME without saving the d
   await expect(page.getByRole('button', { name: 'Save recipe', exact: true })).toHaveCount(0)
 })
 
+test('Photo import waits for an AI answer slower than the normal 30 s request limit', async ({ page }) => {
+  await page.clock.install()
+  await login(page)
+  await page.getByRole('link', { name: 'Recipes', exact: true }).first().click()
+  await page.getByRole('button', { name: 'New recipe', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Import with AI…' }).click()
+  await page.getByRole('tab', { name: 'Photo', exact: true }).click()
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS0AAAAASUVORK5CYII=', 'base64')
+  await page.getByLabel('Recipe photo').setInputFiles({ name: 'recipe.png', mimeType: 'image/png', buffer: bytes })
+  let answered!: () => void, release!: () => void
+  const answer = new Promise<void>(resolve => { answered = resolve })
+  const released = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/core-recipe-importer/parse-image', async route => {
+    const response = await route.fetch()
+    answered()
+    await released
+    await route.fulfill({ response }).catch(() => {}) // fails when the page already gave up; the assertion below reports it
+  })
+  await page.getByRole('button', { name: 'Extract recipe', exact: true }).click()
+  await answer
+  await page.clock.fastForward(180_000) // two AI Calls at the server's 90 s limit
+  release()
+  await expect(page.getByRole('dialog')).toContainText('Chickpeas')
+})
+
 test('unconfigured AI explains how to configure it', async ({ page }) => {
   await login(page)
   await page.request.put('/api/x/core-ai-provider/settings', { data: { provider: 'openai', openai_api_key: '' } })

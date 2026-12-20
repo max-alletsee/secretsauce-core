@@ -1,3 +1,4 @@
+import asyncio
 import base64
 from datetime import datetime, timedelta, timezone
 import json
@@ -15,6 +16,8 @@ from secretsauce.errors import SecretSauceError, ValidationError
 from secretsauce.secrets import MASK_STRING
 
 DEFAULT_MODEL = "gemini-3.8-flash"
+# The shell waits for two of these per AI request (AI_REQUEST_TIMEOUT_MS): the meal planner may retry once.
+AI_CALL_TIMEOUT_SECONDS = 90
 MODEL_CLASSES = ("llm", "decision")
 
 # AI Call Log status codes: how the requested Model Key was (or wasn't) served.
@@ -90,6 +93,17 @@ def _now_iso() -> str:
 class AIUnavailableError(SecretSauceError):
     code = "unavailable"
     status_code = 503
+
+
+class AITimeoutError(SecretSauceError):
+    code = "ai_timeout"
+    status_code = 504
+
+    def __init__(self) -> None:
+        super().__init__(
+            f"The AI model took longer than {AI_CALL_TIMEOUT_SECONDS:g} seconds to answer. "
+            "Try again, or choose a faster model in the AI settings."
+        )
 
 
 class BudgetExceededError(RuntimeError):
@@ -482,11 +496,14 @@ class AIService:
         await self._ensure_can_send(settings, provider, calling_plugin, call_type, model_key, model)
 
         try:
-            text, in_tokens, out_tokens, reported_cost = await self._send_completion(
-                settings, provider, model, schema, prompt, images
-            )
-        except Exception:
+            async with asyncio.timeout(AI_CALL_TIMEOUT_SECONDS):
+                text, in_tokens, out_tokens, reported_cost = await self._send_completion(
+                    settings, provider, model, schema, prompt, images
+                )
+        except Exception as exc:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
+            if isinstance(exc, TimeoutError):
+                raise AITimeoutError() from exc
             raise
 
         # The provider has billed the call by now, even if its answer turns out unreadable.
@@ -555,11 +572,14 @@ class AIService:
         await self._ensure_can_send(settings, provider, calling_plugin, call_type, model_key, model)
 
         try:
-            answers, in_tokens, out_tokens, reported_cost = await self._send_decision(
-                settings, provider, model, state, questions
-            )
-        except Exception:
+            async with asyncio.timeout(AI_CALL_TIMEOUT_SECONDS):
+                answers, in_tokens, out_tokens, reported_cost = await self._send_decision(
+                    settings, provider, model, state, questions
+                )
+        except Exception as exc:
             await self._record_call(calling_plugin, call_type, provider, model_key, model, STATUS_ERROR)
+            if isinstance(exc, TimeoutError):
+                raise AITimeoutError() from exc
             raise
 
         cost = await self._call_cost(settings, model, in_tokens, out_tokens, reported_cost)
@@ -641,7 +661,7 @@ class AIService:
             "x-goog-api-key": api_key,
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=60.0) as http_client:
+        async with httpx.AsyncClient(timeout=AI_CALL_TIMEOUT_SECONDS) as http_client:
             resp = await http_client.post(
                 "https://generativelanguage.googleapis.com/v1beta/decisions",
                 json=payload,
@@ -699,7 +719,7 @@ class AIService:
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=60.0) as http_client:
+        async with httpx.AsyncClient(timeout=AI_CALL_TIMEOUT_SECONDS) as http_client:
             resp = await http_client.post(
                 "https://openrouter.ai/api/alpha/decisions",
                 json=payload,
@@ -772,7 +792,7 @@ class AIService:
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient(timeout=60.0) as http_client:
+        async with httpx.AsyncClient(timeout=AI_CALL_TIMEOUT_SECONDS) as http_client:
             resp = await http_client.post(
                 "https://api.openai.com/v1/decisions",
                 json=payload,
@@ -956,7 +976,7 @@ class AIService:
             "Content-Type": "application/json",
         }
 
-        async with httpx.AsyncClient(timeout=60.0) as http_client:
+        async with httpx.AsyncClient(timeout=AI_CALL_TIMEOUT_SECONDS) as http_client:
             resp = await http_client.post(
                 f"{base_url.rstrip('/')}/chat/completions",
                 json=payload,
